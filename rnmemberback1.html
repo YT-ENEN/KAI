@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f5f7">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>銳能會員管理工作台 | REBORN ENTERTAINMENT</title>
-<!-- REBORN v5.2 單檔（會員 × 交流賽 × 聯賽 × 銳能 PASS × 停權 × 郵件）。只在下方 GAS_API_URL 維護服務網址，使用者看不到設定入口。 -->
+<!-- REBORN v5.2.1 單檔（會員 × 交流賽 × 聯賽 × 銳能 PASS × 停權 × 郵件 × QR 點數）。只在下方 GAS_API_URL 維護服務網址，使用者看不到設定入口。 -->
 <style>
 :root{--bg:#f5f5f7;--paper:#fff;--ink:#1d1d1f;--muted:#6e6e73;--gold:#b87c00;--yellow:#ffd21c;--gold-light:#fff6d4;--line:#e8e8ed;--green:#23804b;--red:#b62d2d;--radius:24px;--shadow:0 8px 32px rgba(0,0,0,.025);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}button,input,select,textarea{font:inherit}button{cursor:pointer}button,a,input,select,textarea{touch-action:manipulation}button:disabled{cursor:default;opacity:.45}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:40px;letter-spacing:-1.6px;line-height:1.25;font-weight:700}h2{font-size:21px;line-height:1.4;letter-spacing:-.5px}h3{font-size:16px;line-height:1.5}p{color:var(--muted)}svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}button:focus-visible,a:focus-visible{outline:3px solid #c58c00;outline-offset:4px}input:focus,select:focus,textarea:focus{outline:0;border-color:#b98b00;box-shadow:0 0 0 4px #ffd21c26}[hidden],.hidden{display:none!important}.muted{color:var(--muted)}.micro{font-size:12px}.eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1px}.stack{display:grid;gap:20px}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.end{justify-content:flex-end}.grow{flex:1;min-width:0}.gap8{gap:8px}.break-text{overflow-wrap:anywhere}.brand{display:flex;align-items:center;gap:10px;flex:none}.brand-mark{width:32px;height:34px;display:grid;place-items:center;flex:none}.brand-mark svg{width:23px;height:29px;fill:currentColor}.brand-mark img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}.brand-name{font-size:16px;font-weight:800;letter-spacing:1px;line-height:1.2}.brand small{display:block;font-size:8px;letter-spacing:1.3px;color:var(--muted);font-weight:500;margin-top:3px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:100px;background:var(--paper);padding:10px 19px;color:var(--ink);font-weight:500;transition:background .18s,transform .18s,border-color .18s;white-space:nowrap;min-height:42px}.btn:hover{background:#f5f5f7;border-color:#d3d3d7}.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.primary:hover{background:#3a3a3c}.btn.gold{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}.btn.gold:hover{background:#f2c600}.btn.danger{background:#fff0f0;color:var(--red);border-color:#f6d4d4}.btn.good{background:#edf8f1;color:var(--green);border-color:#d8efdf}.btn.small{padding:6px 13px;font-size:12px;min-height:34px}.btn.square{width:38px;height:38px;padding:0;min-height:38px}.btn.full{width:100%;padding:13px;min-height:48px}.text-btn{padding:0;color:#976800;font-weight:500;background:none;border:0;font-size:13px}.text-btn:hover{text-decoration:underline}.btn .icon{width:17px;height:17px}.card{padding:28px;background:var(--paper);border:1px solid transparent;border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.card-head p{margin-top:5px;font-size:12px}.section-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:12px}.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.5;padding:5px 10px;border-radius:100px;white-space:nowrap;background:#f5f5f7;color:#646469;font-weight:500}.badge.pending,.badge.gold{background:var(--gold-light);color:#8d6200}.badge.completed{background:#edf8f1;color:var(--green)}.badge.rejected{background:#fff0f0;color:var(--red)}.badge.dark{background:var(--ink);color:#fff}.avatar{width:36px;height:36px;border-radius:50%;background:#f5f5f7;color:#4b4b50;display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}.avatar.large{width:64px;height:64px;font-size:24px;background:var(--gold-light)}.field{display:grid;gap:8px;font-size:12px;font-weight:500;margin-bottom:18px;color:#4b4b50}.field input,.field select,.field textarea{width:100%;min-width:0;background:#fff;border:1px solid #d5d5d9;border-radius:12px;padding:13px 14px;color:var(--ink);font-weight:400;min-height:48px}.field input:disabled,.field select:disabled{background:#f5f5f7;color:var(--muted)}.field small{font-size:11px;font-weight:400;color:var(--muted)}.field textarea{resize:vertical;min-height:85px}.fields2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fields2 .field{margin-bottom:0}.field.last{margin-bottom:0}.inline-error{font-size:12px;color:var(--red);background:#fff0f0;padding:12px 14px;border-radius:12px;margin:12px 0;white-space:pre-wrap}.inline-error:empty{display:none}.hint{border:1px solid #f6eac0;border-radius:16px;background:#fffae9;color:#836100;padding:15px 18px;font-size:12px}.hint p{color:inherit}.empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:13px}.empty .icon{width:30px;height:30px;color:#a5a5aa;margin-bottom:12px}.empty strong{display:block;font-size:14px;color:#4b4b50;margin-bottom:5px}.tabs{display:flex;gap:3px;padding:4px;background:#ececef;border-radius:100px;max-width:100%;overflow-x:auto}.tabs button{background:none;color:var(--muted);border:0;border-radius:100px;padding:8px 16px;white-space:nowrap;font-size:12px;font-weight:500}.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #0000000c}.progress{height:5px;border-radius:8px;background:#eeeeef;overflow:hidden;margin:16px 0}.progress span{display:block;height:100%;background:var(--yellow);border-radius:8px;transition:width .3s}.line-item{padding:18px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.line-item:last-child{border-bottom:0}.line-item strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}.line-item p{font-size:11px;margin-top:4px}.amount{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px}th{font-weight:500;color:var(--muted);font-size:11px;padding:14px 16px;background:#fafafa;border-bottom:1px solid var(--line)}td{padding:18px 16px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child,th:first-child{padding-left:24px}td strong{font-weight:500}.table-card{padding:0;overflow:hidden}.table-card .card-head{padding:24px;margin-bottom:0}.table-card tbody tr:hover{background:#fdfbf3}.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.search{position:relative;display:flex;align-items:center;max-width:360px;min-width:150px}.search>.icon{position:absolute;left:14px;width:16px;height:16px;color:#a1a1a7}.search input{width:100%;padding:11px 13px 11px 40px;border:1px solid #dcdce0;border-radius:100px;background:white;font-size:13px;min-width:0;min-height:42px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px}.page-head p{margin-top:12px;font-size:14px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.divider{height:1px;background:var(--line);margin:24px 0}.footer-note{text-align:center;font-size:10px;color:#8e8e93;margin:56px 0 0;letter-spacing:.2px}.check-label{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--muted)}input[type=checkbox]{accent-color:#a87800;width:17px;height:17px;flex:none;margin:2px 0}.connection{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.dot{width:5px;height:5px;border-radius:50%;background:#53a66a;flex:none}.connection.busy .dot{background:#c79700}.connection.bad .dot{background:#d44b4b}.net-banner{padding:12px 20px;background:#fff7d6;color:#715400;display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;position:relative;z-index:90}.net-banner button{background:none;border:0;color:inherit;text-decoration:underline;white-space:nowrap}.mobile-brand{display:none}
@@ -108,6 +108,34 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
 @media(max-width:640px){.lk-head{gap:12px}.lk-when{width:60px}.lk-claim{flex-wrap:wrap}}
 @media(min-width:1151px){.sidebar{overflow-y:auto;scrollbar-width:thin}}
 @media(min-width:1151px) and (max-height:1000px){.sidebar{padding-top:24px;padding-bottom:20px}.sidebar .nav-link{padding:9px 14px}}
+/* v5.2.1 後台：交流賽每個時段各自的群組連結 */
+.slot-block{background:#f8f8f9;border-radius:14px;padding:8px 8px 10px 14px;margin-bottom:8px}
+.slot-block .slot-row{background:none;padding:0;margin:0;border-radius:0}
+.slot-link{display:flex;align-items:center;gap:8px;margin-top:8px}
+.slot-link .icon{width:16px;height:16px;color:#a78500;flex:none}
+.slot-link input{flex:1;min-width:0;border:1px solid #d5d5d9;border-radius:10px;padding:8px 10px;min-height:40px;background:#fff;font-size:12px}
+.slot-link input:placeholder-shown{border-color:#e8c94d;background:#fffdf5}
+/* v5.2.1 後台：側欄項目變多，矮螢幕可捲動並收緊間距 */
+@media(min-width:641px){.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(min-width:641px) and (max-height:900px){.sidebar{padding-top:24px}.sidebar>.brand{margin-bottom:22px}.nav-links{gap:2px}.nav-link{padding:9px 14px}.sidebar-foot{padding-top:16px}}
+/* v5.2.1 後台：QR 點數 */
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.qr-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:9px;min-width:0}
+.qr-card.used,.qr-card.void{background:#fafafa}.qr-card.used .qr-thumb,.qr-card.void .qr-thumb{opacity:.25}
+.qr-thumb{width:100%;aspect-ratio:1;border-radius:12px;background:#fff;border:1px solid #f0f0f2;display:block;cursor:zoom-in}
+.qr-card .mono{font-size:13px;font-weight:600;letter-spacing:.4px;overflow-wrap:anywhere}
+.qr-card .micro{line-height:1.5;overflow-wrap:anywhere}
+.qr-card-actions{display:flex;gap:6px;margin-top:auto}.qr-card-actions .btn:first-child{flex:1}.qr-card-actions .btn.square{flex:none}
+.qr-summary{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:10px}
+.qr-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.seg{display:inline-flex;background:#ececef;border-radius:100px;padding:3px;gap:2px}
+.seg label{position:relative;font-size:12px;padding:7px 14px;border-radius:100px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#fff;color:var(--ink);box-shadow:0 1px 5px #0000000c}
+.qr-preview{display:block;width:100%;max-width:400px;margin:0 auto;border-radius:16px;box-shadow:0 10px 40px #0000001f}
+.qr-pts{font-weight:650;color:#8d6200;font-size:15px}
+.qr-total{font-size:12px;color:#836100;background:#fffae9;border-radius:12px;padding:10px 14px;margin:14px 0 0}
+@media(max-width:640px){.qr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qr-card{padding:10px;border-radius:14px}.qr-card .mono{font-size:11px}.qr-card-actions{flex-wrap:wrap}.qr-card-actions .btn:first-child{flex:1 1 100%}.qr-card-actions .btn.square{flex:1;width:auto}.qr-toolbar>.row{width:100%}.qr-toolbar>.row .btn{flex:1}}
 
 </style>
 </head>
@@ -115,14 +143,14 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
 
 <div id="net-banner" class="net-banner" hidden><span id="net-text"></span><button data-action="sync">重新同步</button></div>
 <div id="auth" class="auth-page"><header class="auth-nav"><div data-brand></div><nav class="auth-nav-links"><span class="auth-admin-note">REBORN OPERATIONS</span><a href="rnmembership.html">會員中心 ↗</a></nav></header><div class="auth-layout"><section class="auth-hero"><div class="eyebrow">銳能娛樂 · 管理工作台</div><h1>每一個細節，<br>都能<em>從容掌握。</em></h1><p>會員、賽事與獎勵。<br>讓每一次精彩，都有清楚的安排。</p><div class="admin-hero-visual" aria-hidden="true"><div class="mini-window-head"><i></i><i></i><i></i></div><div class="mini-stats"><div class="mini-stat"><span>MEMBERS</span><b>RN</b></div><div class="mini-stat"><span>MATCHES</span><b>↗</b></div><div class="mini-stat"><span>REWARDS</span><b>＋</b></div></div><div class="mini-chart"><i style="height:25%"></i><i style="height:42%"></i><i style="height:30%"></i><i style="height:57%"></i><i style="height:46%"></i><i style="height:70%"></i><i style="height:61%"></i><i style="height:88%"></i></div></div><div class="auth-features"><div><span data-icon="tasks"></span><strong>批次處理申請</strong><p>補登、兌換，集中完成</p></div><div><span data-icon="users"></span><strong>掌握會員資料</strong><p>搜尋、綁定、匯出</p></div><div><span data-icon="shield"></span><strong>每一步都可追查</strong><p>點數與操作完整記錄</p></div></div></section><section class="auth-box"><div class="auth-lock"><span data-icon="lock"></span></div><div class="eyebrow">ADMINISTRATOR ACCESS</div><h2>登入管理工作台。</h2><p>使用指定的 Google 帳號或管理密碼。</p><div id="google-login-button" class="google-button"></div><div class="auth-or">或使用管理密碼</div><form id="admin-login-form"><label class="field">管理密碼<input id="admin-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required autocomplete="current-password" placeholder="輸入 6～12 位數字"></label><div id="admin-login-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">登入工作台<span data-icon="arrow"></span></button></form><div class="auth-note">僅限已授權的銳能管理人員。<br>首次綁定 Google 時，需確認目前管理密碼。</div><div class="auth-footer">© 2026 REBORN ENTERTAINMENT</div></section></div></div>
-<div id="app" hidden><aside class="sidebar"><div data-brand></div><div class="nav-caption">WORKSPACE</div><nav class="nav-links" aria-label="管理工作台導覽"><button class="nav-link active" data-action="view" data-view="dashboard"><span data-icon="home"></span>工作台總覽</button><button class="nav-link" data-action="view" data-view="tasks"><span data-icon="tasks"></span>補登與兌換<span class="counter" id="nav-pending" hidden></span></button><button class="nav-link" data-action="view" data-view="scrims"><span data-icon="ticket"></span>交流賽收款<span class="counter" id="nav-scrims" hidden></span></button><button class="nav-link" data-action="view" data-view="leagues"><span data-icon="trophy"></span>聯賽報名<span class="counter" id="nav-leagues" hidden></span></button><button class="nav-link" data-action="view" data-view="pass"><span data-icon="star"></span>銳能 PASS<span class="counter" id="nav-pass" hidden></span></button><button class="nav-link" data-action="view" data-view="lookup"><span data-icon="search"></span>賽事查詢</button><button class="nav-link" data-action="view" data-view="members"><span data-icon="users"></span>會員資料</button><button class="nav-link" data-action="view" data-view="bans"><span data-icon="lock"></span>停權管理</button><button class="nav-link" data-action="view" data-view="events"><span data-icon="calendar"></span>賽事排程</button><button class="nav-link" data-action="view" data-view="store"><span data-icon="gift"></span>商城管理</button><button class="nav-link" data-action="view" data-view="points"><span data-icon="coins"></span>點數管理</button><button class="nav-link" data-action="view" data-view="content"><span data-icon="megaphone"></span>消息與橫幅</button><button class="nav-link" data-action="view" data-view="files"><span data-icon="folder"></span>雲端檔案</button><button class="nav-link" data-action="view" data-view="mail"><span data-icon="mail"></span>郵件中心</button><button class="nav-link" data-action="view" data-view="settings"><span data-icon="settings"></span>系統設定</button></nav><div class="sidebar-foot"><div class="row"><span class="avatar"><span data-icon="shield"></span></span><div><strong style="font-size:12px">銳能管理員</strong><p class="micro">ADMINISTRATOR</p></div></div><button class="nav-link" data-action="logout"><span data-icon="logout"></span>登出工作台</button><span class="micro muted" style="font-size:9px;letter-spacing:1px">REBORN OPERATIONS / V5.2</span></div></aside>
+<div id="app" hidden><aside class="sidebar"><div data-brand></div><div class="nav-caption">WORKSPACE</div><nav class="nav-links" aria-label="管理工作台導覽"><button class="nav-link active" data-action="view" data-view="dashboard"><span data-icon="home"></span>工作台總覽</button><button class="nav-link" data-action="view" data-view="tasks"><span data-icon="tasks"></span>補登與兌換<span class="counter" id="nav-pending" hidden></span></button><button class="nav-link" data-action="view" data-view="scrims"><span data-icon="ticket"></span>交流賽收款<span class="counter" id="nav-scrims" hidden></span></button><button class="nav-link" data-action="view" data-view="leagues"><span data-icon="trophy"></span>聯賽報名<span class="counter" id="nav-leagues" hidden></span></button><button class="nav-link" data-action="view" data-view="pass"><span data-icon="star"></span>銳能 PASS<span class="counter" id="nav-pass" hidden></span></button><button class="nav-link" data-action="view" data-view="lookup"><span data-icon="search"></span>賽事查詢</button><button class="nav-link" data-action="view" data-view="members"><span data-icon="users"></span>會員資料</button><button class="nav-link" data-action="view" data-view="bans"><span data-icon="lock"></span>停權管理</button><button class="nav-link" data-action="view" data-view="events"><span data-icon="calendar"></span>賽事排程</button><button class="nav-link" data-action="view" data-view="store"><span data-icon="gift"></span>商城管理</button><button class="nav-link" data-action="view" data-view="points"><span data-icon="coins"></span>點數管理</button><button class="nav-link" data-action="view" data-view="qr"><span data-icon="qr"></span>QR 點數</button><button class="nav-link" data-action="view" data-view="content"><span data-icon="megaphone"></span>消息與橫幅</button><button class="nav-link" data-action="view" data-view="files"><span data-icon="folder"></span>雲端檔案</button><button class="nav-link" data-action="view" data-view="mail"><span data-icon="mail"></span>郵件中心</button><button class="nav-link" data-action="view" data-view="settings"><span data-icon="settings"></span>系統設定</button></nav><div class="sidebar-foot"><div class="row"><span class="avatar"><span data-icon="shield"></span></span><div><strong style="font-size:12px">銳能管理員</strong><p class="micro">ADMINISTRATOR</p></div></div><button class="nav-link" data-action="logout"><span data-icon="logout"></span>登出工作台</button><span class="micro muted" style="font-size:9px;letter-spacing:1px">REBORN OPERATIONS / V5.2.1</span></div></aside>
  <div class="workspace"><header class="topbar"><div class="desktop-crumb micro muted">銳能娛樂 <span style="margin:0 10px;color:#c1c6bb">/</span> <span id="crumb">工作台總覽</span></div><div data-mobile-brand></div><div class="row"><span class="top-date" id="top-date"></span><div class="connection"><span class="dot"></span>正在連線…</div><button class="btn square" data-action="sync" title="重新同步" aria-label="重新同步"><span data-icon="refresh"></span></button><button class="btn square" data-action="logout" title="登出" aria-label="登出"><span data-icon="logout"></span></button></div></header>
   <main class="content"><section id="page-dashboard"><div id="dashboard-content"></div></section>
    <section id="page-tasks" hidden><div class="page-head"><div><div class="eyebrow">APPLICATIONS & FULFILLMENT</div><h1 style="margin-top:8px">把每一筆申請，處理好</h1><p>審核參賽補登、派發虛寶，或核銷兌換憑證。</p></div><div class="row wrap"><button class="btn" data-action="export-csv" data-kind="tasks">匯出 CSV</button><button class="btn" data-action="scan" data-mode="task"><span data-icon="scan"></span>掃描申請</button></div></div><div class="toolbar"><div class="tabs" id="task-kind-tabs"><button class="active" data-action="task-kind" data-kind="all">全部申請</button><button data-action="task-kind" data-kind="Claim">賽事補登</button><button data-action="task-kind" data-kind="Redeem">商品兌換</button></div><div class="row grow end"><select id="task-status" aria-label="申請狀態" class="filter-select"><option value="Pending">待處理</option><option value="Completed">已完成</option><option value="Rejected">已駁回</option><option value="all">所有狀態</option></select><label class="search"><span data-icon="search"></span><input id="task-search" aria-label="搜尋申請" placeholder="會員 ID、申請編號或遊戲 UID"></label></div></div><div id="task-batch-toolbar" class="batch-toolbar" hidden><strong id="task-selected-total" class="micro">已選 0 筆</strong><div class="row gap8 wrap"><button id="batch-approve" class="btn primary small" data-action="batch-review" data-mode="approve">核准補登</button><button id="batch-complete" class="btn primary small" data-action="batch-review" data-mode="complete">完成兌換</button><button class="btn danger small" data-action="batch-review" data-mode="reject">駁回</button><button class="text-btn micro" data-action="clear-task-selection">清除選取</button></div></div><article class="card table-card" id="tasks-table"></article></section>
    <section id="page-members" hidden><div class="page-head"><div><div class="eyebrow">MEMBER DIRECTORY</div><h1 style="margin-top:8px">每位會員，都有完整紀錄</h1><p>搜尋會員編號、遊戲 UID、暱稱或信箱，追查參賽與點數歷史。</p></div><div class="row wrap"><button class="btn" data-action="export-csv" data-kind="members">匯出 CSV</button><button class="btn" data-action="scan" data-mode="member"><span data-icon="scan"></span>掃描會員卡</button></div></div><div class="toolbar"><label class="search grow" style="max-width:440px"><span data-icon="search"></span><input id="member-search" aria-label="搜尋會員" placeholder="搜尋 REBORN ID、UID、暱稱或信箱"></label><select id="member-auth-filter" class="filter-select" aria-label="Google 綁定篩選"><option value="all">全部登入方式</option><option value="google">已綁定 Google</option><option value="password">尚未綁定 Google</option></select><span class="micro muted" id="member-total"></span></div><article class="card table-card" id="members-table"></article></section>
    <section id="page-events" hidden><div class="page-head"><div><div class="eyebrow">MATCH SCHEDULE</div><h1 style="margin-top:8px">補登賽事排程</h1><p>會員系統以外舉辦的賽事或過往賽事，在這裡建立補登選單（會員可一次勾選多個時段）。透過「交流賽收款」與「聯賽報名」上架的賽事，報名後會自動帶入一鍵補登。</p></div><button class="btn primary" data-action="edit-event"><span data-icon="plus"></span>新增賽事</button></div><div class="toolbar"><div class="tabs" id="event-filter-tabs"><button class="active" data-action="event-filter" data-filter="current">目前賽事</button><button data-action="event-filter" data-filter="archived">封存紀錄</button></div><span class="micro muted">所有時間使用台灣時間 UTC+8</span></div><div class="three-col" id="events-grid"></div></section>
    <section id="page-store" hidden><div class="page-head"><div><div class="eyebrow">REWARDS MANAGEMENT</div><h1 style="margin-top:8px">為會員，準備值得期待的獎勵</h1><p>管理商品與兌換點數；鑽石和虛寶會自動要求填寫遊戲 UID。</p></div><button class="btn primary" data-action="edit-item"><span data-icon="plus"></span>新增商品</button></div><div class="toolbar"><div class="tabs" id="store-filter-tabs"><button class="active" data-action="store-filter" data-filter="active">已上架</button><button data-action="store-filter" data-filter="inactive">已下架</button></div></div><div class="three-col" id="store-grid"></div></section>
-   <section id="page-points" hidden><div class="page-head"><div><div class="eyebrow">POINTS OPERATIONS</div><h1 style="margin-top:8px">每一筆點數，都清楚有據</h1><p>選取會員批次發放，或從會員詳細資料進行單筆扣點。</p></div><button class="btn" data-action="scan" data-mode="member"><span data-icon="scan"></span>掃描會員</button></div><div class="points-layout"><article class="card table-card"><div class="card-head"><h2>選擇發放對象</h2><span class="badge gold" id="selected-count">已選 0 位</span></div><div style="padding:0 20px 16px"><label class="search" style="max-width:none"><span data-icon="search"></span><input id="points-search" aria-label="搜尋發放對象" placeholder="搜尋會員 ID、暱稱或信箱"></label></div><div id="points-members-table"></div></article><div class="stack" style="align-content:start"><article class="card"><div class="card-head"><h2>批次發放點數</h2><span data-icon="coins"></span></div><form id="batch-form"><label class="field">每人發放點數<input id="batch-points" type="number" inputmode="numeric" required min="1" max="1000000" step="1" placeholder="例如：50"></label><label class="field">發放原因<input id="batch-reason" required maxlength="160" placeholder="例如：秋季盃參賽獎勵"></label><div class="selection-box"><span class="micro muted">目前選取會員</span><div id="selected-preview" class="micro" style="margin-top:7px">尚未選取</div><button class="text-btn micro" style="margin-top:10px" data-action="clear-selection" type="button">清除選取</button></div><div id="batch-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit" style="margin-top:18px" id="batch-submit" disabled>確認發放名單<span data-icon="arrow"></span></button></form></article><div class="hint">勾選「全選」只會選取目前這一頁。可跨頁保留選取，每次最多發放給 200 位會員。</div></div></div></section>
+   <section id="page-points" hidden><div class="page-head"><div><div class="eyebrow">POINTS OPERATIONS</div><h1 style="margin-top:8px">每一筆點數，都清楚有據</h1><p>選取會員批次發放，或從會員詳細資料進行單筆扣點。</p></div><button class="btn" data-action="scan" data-mode="member"><span data-icon="scan"></span>掃描會員</button></div><div class="points-layout"><article class="card table-card"><div class="card-head"><h2>選擇發放對象</h2><span class="badge gold" id="selected-count">已選 0 位</span></div><div style="padding:0 20px 16px"><label class="search" style="max-width:none"><span data-icon="search"></span><input id="points-search" aria-label="搜尋發放對象" placeholder="搜尋會員 ID、暱稱或信箱"></label></div><div id="points-members-table"></div></article><div class="stack" style="align-content:start"><article class="card"><div class="card-head"><h2>批次發放點數</h2><span data-icon="coins"></span></div><form id="batch-form"><label class="field">每人發放點數<input id="batch-points" type="number" inputmode="numeric" required min="1" max="1000000" step="1" placeholder="例如：50"></label><label class="field">發放原因<input id="batch-reason" required maxlength="160" placeholder="例如：秋季盃參賽獎勵"></label><div class="selection-box"><span class="micro muted">目前選取會員</span><div id="selected-preview" class="micro" style="margin-top:7px">尚未選取</div><button class="text-btn micro" style="margin-top:10px" data-action="clear-selection" type="button">清除選取</button></div><div id="batch-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit" style="margin-top:18px" id="batch-submit" disabled>確認發放名單<span data-icon="arrow"></span></button></form></article><div class="hint">勾選「全選」只會選取目前這一頁。可跨頁保留選取，每次最多發放給 200 位會員。</div><div class="hint"><strong>想讓會員自己掃碼領點？</strong><p style="margin-top:5px">到「QR 點數」產生一次性 QR，會員掃描後直接入帳，不需要審核。</p><button class="text-btn" style="margin-top:8px" data-action="view" data-view="qr">前往 QR 點數 →</button></div></div></div></section>
    <section id="page-settings" hidden><div class="page-head"><div><div class="eyebrow">SYSTEM PREFERENCES</div><h1 style="margin-top:8px">系統設定</h1><p>管理登入安全與後台操作紀錄。</p></div></div><div class="two-col"><article class="card"><div class="card-head"><h2>變更管理密碼</h2><span data-icon="lock"></span></div><form id="pin-form"><label class="field">目前管理密碼<input id="current-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" maxlength="12" required autocomplete="current-password"></label><label class="field">新管理密碼<input id="new-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required placeholder="自訂 6～12 位數字" autocomplete="new-password"></label><label class="field">確認新管理密碼<input id="confirm-pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required autocomplete="new-password"></label><div id="pin-error" class="inline-error" role="alert"></div><button class="btn primary" type="submit">更新密碼<span data-icon="check"></span></button><p class="micro" style="margin-top:18px">可使用前導 0。更新後，其他裝置的管理工作階段會失效。</p></form></article><div class="stack" style="align-content:start"><article class="card"><div class="card-head"><h2>Google 登入與帳號安全</h2><span data-icon="shield"></span></div><p class="micro">管理員 Google 登入僅開放給指定帳號，首次綁定需確認管理密碼。</p><p class="micro" style="margin-top:12px">會員初次綁定需確認原會員密碼，原點數與紀錄完整保留。可在會員詳細資料協助重設忘記的密碼。</p><div id="security-summary"></div></article><article class="card"><h2>資料延續與操作方式</h2><details style="margin-top:15px"><summary class="micro">關於舊會員與舊補登</summary><p class="micro" style="margin-top:10px">保留原有試算表資料，新增的補登會詳細記錄場次。舊申請依原先文字資訊顯示；原先未記錄的日期、時段無法自動補回。</p></details><details style="margin-top:15px"><summary class="micro">忘記管理密碼</summary><p class="micro" style="margin-top:10px">已綁定 Google 的管理員仍可使用 Google 登入。如需重設管理密碼，請由系統擁有者依設定教學處理。</p></details><details style="margin-top:15px"><summary class="micro">會員等級如何計算</summary><p class="micro" style="margin-top:10px">等級以歷史累積點數計算。兌換、扣點與兌換退款不會重複增加累積點數；原有超銳能黑卡資格會保留。</p></details></article></div></div><article class="card" style="margin-top:24px"><div class="card-head"><div><h2>網站與報名設定</h2><p>信件連結、官方 LINE 與交流賽報名頁公告</p></div><span data-icon="settings"></span></div><form id="site-form"><div class="fields2"><label class="field">會員中心網址<input id="site-url" type="url" maxlength="500" placeholder="https://www.rebormnent.com/rnmembership.html"><small>報名確認信、收據與提醒信的按鈕會連到這裡。</small></label><label class="field">官方 LINE 連結<input id="site-line" type="url" maxlength="300" placeholder="https://lin.ee/…"></label></div><label class="field" style="margin-top:16px">交流賽報名頁公告<textarea id="site-notice" maxlength="500" placeholder="報名須知、匯款提醒…"></textarea></label><div id="site-error" class="inline-error" role="alert"></div><button class="btn primary" type="submit">儲存設定<span data-icon="check"></span></button></form></article><article class="card" style="margin-top:24px"><div class="card-head"><h2>後台操作紀錄</h2><button class="text-btn" data-action="load-audit">重新載入 →</button></div><div id="audit-panel"></div></article></section>
    <section id="page-scrims" hidden><div class="page-head"><div><div class="eyebrow">SCRIM REGISTRATION & PAYMENTS</div><h1 style="margin-top:8px">交流賽場次與收款</h1><p>一次上架多個時段並設定雙時段優惠、核對匯款、整理名單。確認收款時會自動寄出電子收據。</p></div><div class="row wrap"><button class="btn" data-action="edit-offer"><span data-icon="plus"></span>雙時段優惠</button><button class="btn primary" data-action="edit-scrim"><span data-icon="plus"></span>上架時段</button></div></div>
     <div class="stat-grid" id="scrim-stats"></div>
@@ -161,6 +189,11 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
     <div class="toolbar"><div class="tabs" id="file-tabs"><button class="active" data-action="file-kind" data-kind="all">全部檔案</button><button data-action="file-kind" data-kind="image">圖片</button></div><label class="search"><span data-icon="search"></span><input id="file-search" placeholder="搜尋檔名" aria-label="搜尋檔名"></label></div>
     <div id="files-panel"></div>
    </section>
+   <section id="page-qr" hidden><div class="page-head"><div><div class="eyebrow">POINTS QR</div><h1 style="margin-top:8px">QR 點數</h1><p>產生一次性的點數 QR，會員在會員中心掃描後點數直接入帳，不需要審核。每張 QR 只能使用一次，可下載成 PNG 印出或傳給會員。</p></div><button class="btn primary" data-action="qr-new"><span data-icon="plus"></span>產生 QR</button></div>
+    <div class="stat-grid" id="qr-stats"></div>
+    <div class="toolbar"><div class="tabs" id="qr-filter-tabs"><button class="active" data-action="qr-filter" data-filter="active">可使用</button><button data-action="qr-filter" data-filter="ended">已結束</button><button data-action="qr-filter" data-filter="all">全部</button></div><label class="search grow" style="max-width:420px"><span data-icon="search"></span><input id="qr-search" aria-label="搜尋 QR" placeholder="搜尋名稱，或貼上 QR 編號／連結"></label></div>
+    <article class="card table-card" id="qr-table"></article>
+   </section>
    <section id="page-mail" hidden><div class="page-head"><div><div class="eyebrow">EMAIL CENTER</div><h1 style="margin-top:8px">郵件中心</h1><p>報名確認、收據、補登提醒與電子報都從這裡寄出。系統每 15 分鐘自動處理佇列。</p></div><div class="row wrap"><button class="btn" data-action="mail-test"><span data-icon="send"></span>寄送測試信</button><button class="btn" data-action="mail-retry"><span data-icon="refresh"></span>重試失敗</button><button class="btn primary" data-action="mail-process"><span data-icon="mail"></span>立即寄送佇列</button></div></div>
     <div class="stat-grid" id="mail-stats"></div>
     <article class="card" style="margin-bottom:24px"><div class="card-head"><h2>自動寄送的信件</h2><span data-icon="mail"></span></div><div class="mail-kinds">
@@ -171,7 +204,7 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
      <div class="hint" style="margin-top:18px">Gmail 個人帳號每天約可寄 100 位收件人（Google Workspace 約 1,500）。系統會保留每日 <b id="mail-reserve">15</b> 封給確認信與收據，電子報超出配額時自動排到隔天繼續寄。</div></article>
     <article class="card table-card" id="mail-table"></article>
    </section>
-   <div class="footer-note">© 2026 REBORN ENTERTAINMENT · OPERATIONS WORKSPACE / V5.2</div>
+   <div class="footer-note">© 2026 REBORN ENTERTAINMENT · OPERATIONS WORKSPACE / V5.2.1</div>
   </main>
  </div>
 </div>
@@ -183,7 +216,7 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
 const ROLE = 'admin';
 // 將這一行改成「最新部署」的 /exec 網址；兩個 HTML 必須使用同一個後端。
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbytPnUBkbJ4jFW3VnTYqT6VEkxE_k9Eyy7kl43TeSoCBt-nRZipdMGLnU4hwRCUFqpW/exec';
-const API_VERSION = '5.2';
+const API_VERSION = '5.2.1';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n||0).toLocaleString('zh-TW');
@@ -229,7 +262,9 @@ const iconPaths = {
  trash:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
  send:'M22 2 11 13 M22 2l-7 20-4-9-9-4Z',
  megaphone:'M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1 M17 9a4 4 0 0 1 0 6 M7 14l1 5h3',
- star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z'
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z',
+ qr:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2.5v2.5H14z M17.5 17.5H20V20h-2.5z M14 20h.01 M20 14h.01 M7 7h.01 M17 7h.01 M7 17h.01',
+ download:'M12 4v11 M7 10l5 5 5-5 M4 20h16'
 };
 function icon(name){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${iconPaths[name]||iconPaths.gift}"/></svg>`;}
 function fillIcons(){document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
@@ -507,8 +542,8 @@ async function startCamera(btn){await busy(btn,async()=>{
   cameraInstance=new Html5Qrcode('qr-reader');await cameraInstance.start({facingMode:'environment'},{fps:10,qrbox:{width:210,height:160}},value=>consumeScan(value),()=>{});
  }
  },'scan-error').catch(()=>{});}
-async function consumeScan(value){if(scanBusy)return;scanBusy=true;try{await stopCamera();modalBusy=false;closeDialog();const text=String(value).trim();if(scannerMode==='member'){if(!/^REB-\d{6}$/.test(text))throw apiError('VALIDATION','這不是 REBORN 會員卡，請掃描會員 ID。');await loadDetail(text);}else{if(!/^TSK-[A-Za-z0-9_-]+$/.test(text))throw apiError('VALIDATION','這不是兌換申請編號，請出示實際領取憑證。');$('task-search').value=text;$('task-status').value='all';taskKind='all';document.querySelectorAll('#task-kind-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.kind==='all'));switchView('tasks');}}catch(e){toast(e.name==='NotAllowedError'?'未取得相機權限，可改用手動输入。':e.message);}finally{scanBusy=false;}}
-async function manualScan(btn){await busy(btn,async()=>{const value=$('scan-manual').value.trim();if(!value)throw apiError('VALIDATION','請輸入編號。');if(scannerMode==='member'&&!/^REB-\d{6}$/.test(value))throw apiError('VALIDATION','請輸入 REB- 開頭的 6 位數會員編號。');if(scannerMode==='task'&&!/^TSK-[A-Za-z0-9_-]+$/.test(value))throw apiError('VALIDATION','請輸入 TSK- 開頭的兌換申請編號。');await consumeScan(value);},'scan-error');}
+async function consumeScan(value){if(scanBusy)return;scanBusy=true;try{await stopCamera();modalBusy=false;closeDialog();const text=String(value).trim(),pq=qrNorm(text);if(pq){$('qr-search').value=pq;switchView('qr');toast('正在查詢 QR 點數 '+qrPretty(pq)+'。');return;}if(scannerMode==='member'){if(!/^REB-\d{6}$/.test(text))throw apiError('VALIDATION','這不是 REBORN 會員卡，請掃描會員 ID。');await loadDetail(text);}else{if(!/^TSK-[A-Za-z0-9_-]+$/.test(text))throw apiError('VALIDATION','這不是兌換申請編號，請出示實際領取憑證。');$('task-search').value=text;$('task-status').value='all';taskKind='all';document.querySelectorAll('#task-kind-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.kind==='all'));switchView('tasks');}}catch(e){toast(e.name==='NotAllowedError'?'未取得相機權限，可改用手動输入。':e.message);}finally{scanBusy=false;}}
+async function manualScan(btn){await busy(btn,async()=>{const value=$('scan-manual').value.trim();if(!value)throw apiError('VALIDATION','請輸入編號。');if(qrNorm(value))return consumeScan(value);if(scannerMode==='member'&&!/^REB-\d{6}$/.test(value))throw apiError('VALIDATION','請輸入 REB- 開頭的 6 位數會員編號。');if(scannerMode==='task'&&!/^TSK-[A-Za-z0-9_-]+$/.test(value))throw apiError('VALIDATION','請輸入 TSK- 開頭的兌換申請編號。');await consumeScan(value);},'scan-error');}
 $('modal').addEventListener('close',()=>stopCamera());
 
 let taskSelection = new Map();
@@ -637,7 +672,7 @@ function renderAdminExtras(){
 }
 function onExtraView(view){
  if(typeof v52View==='function')v52View(view);
- if(view==='scrims')loadScrims(scrimsLoaded);if(view==='leagues')loadLeagues(leaguesLoaded);if(view==='content')loadContent();if(view==='files')loadFiles(1);if(view==='mail')loadMail();
+ if(view==='scrims')loadScrims(scrimsLoaded);if(view==='leagues')loadLeagues(leaguesLoaded);if(view==='content')loadContent();if(view==='files')loadFiles(1);if(view==='mail')loadMail();if(view==='qr')loadQr(1);
  if(view==='settings'){const s=adminState.settings||{};$('site-url').value=s.memberSiteUrl||'';$('site-line').value=s.officialLine||'';$('site-notice').value=s.notice||'';}
 }
 // ---------- 圖片欄位與上傳 ----------
@@ -699,11 +734,18 @@ function renderScrimsPage(){
  const st=scrimData.stats||{};
  $('scrim-stats').innerHTML=statTile('開放報名',st.open||0,'目前會員可報名的場次','ticket')+statTile('已報名隊伍',st.teams||0,'目前場次的有效報名','users')+statTile('待核對匯款',st.reported||0,'會員已回報末五碼','coins')+statTile('今日賽事',st.today||0,'依比賽日期統計','calendar');
  const list=scrimData.scrims.filter(s=>scrimFilter==='all'||(scrimFilter==='archived'?s.state==='archived':s.state!=='archived')).sort((a,b)=>scrimFilter==='current'?(a.date+a.startTime).localeCompare(b.date+b.startTime):(b.date+b.startTime).localeCompare(a.date+a.startTime));
- $('scrims-table').innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>比賽日期</th><th>時段 / 場次</th><th>報名組數</th><th>收款</th><th>報名費</th><th>狀態</th><th>操作</th></tr></thead><tbody>${list.map(s=>`<tr><td><strong class="mono">${esc(s.date.slice(5).replace('-',' / '))}</strong><p class="micro muted">${esc(dayLabelA(s.date))}</p></td><td><strong>${esc(s.startTime)} – ${esc(s.endTime)}</strong><p class="micro muted">${esc(s.title)} · ${s.mapCount} 張 · 補登 ${num(s.points)} 點</p></td><td><strong>${s.count}</strong> <span class="micro muted">/ ${s.capacity} 組</span><div class="progress" style="margin:6px 0 0;width:90px"><span style="width:${Math.min(100,s.count/s.capacity*100)}%"></span></div></td><td><span class="micro">${s.paid} 已確認${s.reported?` · <b style="color:#2453a6">${s.reported} 待核對</b>`:''}</span><p class="micro muted">${moneyA(s.income)}</p></td><td class="mono">${moneyA(s.fee)}</td><td>${scrimBadge(s.state)}${s.state==='scheduled'?`<p class="micro muted">${esc(twDT(s.publishAt))} 上架</p>`:''}</td><td><div class="row gap8"><button class="btn ${s.reported?'gold':''} small" data-action="open-roster" data-id="${esc(s.id)}">名單${s.reported?' · 核對':''}</button><button class="btn small" data-action="edit-scrim" data-id="${esc(s.id)}">${icon('edit')}編輯</button></div></td></tr>`).join('')}</tbody></table></div>`:empty(scrimFilter==='archived'?'尚無歷史紀錄':'還沒有場次','按「新增場次」開始安排交流賽，會員頁會立即顯示。','ticket');
+ $('scrims-table').innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>比賽日期</th><th>時段 / 場次</th><th>報名組數</th><th>收款</th><th>報名費</th><th>狀態</th><th>操作</th></tr></thead><tbody>${list.map(s=>`<tr><td><strong class="mono">${esc(s.date.slice(5).replace('-',' / '))}</strong><p class="micro muted">${esc(dayLabelA(s.date))}</p></td><td><strong>${esc(s.startTime)} – ${esc(s.endTime)}</strong><p class="micro muted">${esc(s.title)} · ${s.mapCount} 張 · 補登 ${num(s.points)} 點 · ${s.groupUrl?`<a class="text-btn micro" href="${esc(s.groupUrl)}" target="_blank" rel="noopener">群組</a>`:'<b style="color:var(--red)">未設群組</b>'}</p></td><td><strong>${s.count}</strong> <span class="micro muted">/ ${s.capacity} 組</span><div class="progress" style="margin:6px 0 0;width:90px"><span style="width:${Math.min(100,s.count/s.capacity*100)}%"></span></div></td><td><span class="micro">${s.paid} 已確認${s.reported?` · <b style="color:#2453a6">${s.reported} 待核對</b>`:''}</span><p class="micro muted">${moneyA(s.income)}</p></td><td class="mono">${moneyA(s.fee)}</td><td>${scrimBadge(s.state)}${s.state==='scheduled'?`<p class="micro muted">${esc(twDT(s.publishAt))} 上架</p>`:''}</td><td><div class="row gap8"><button class="btn ${s.reported?'gold':''} small" data-action="open-roster" data-id="${esc(s.id)}">名單${s.reported?' · 核對':''}</button><button class="btn small" data-action="edit-scrim" data-id="${esc(s.id)}">${icon('edit')}編輯</button></div></td></tr>`).join('')}</tbody></table></div>`:empty(scrimFilter==='archived'?'尚無歷史紀錄':'還沒有場次','按「新增場次」開始安排交流賽，會員頁會立即顯示。','ticket');
  const byId=Object.fromEntries(scrimData.scrims.map(s=>[s.id,s]));
  $('offers-panel').innerHTML=scrimData.offers.length?scrimData.offers.map(o=>{const pair=o.scrimIds.map(id=>byId[id]),orig=pair.reduce((n,s)=>n+Number(s?.fee||0),0);return `<div class="line-item"><span class="avatar">${icon('plus')}</span><div class="grow"><strong>${esc(pair[0]?.date||'場次已不存在')} · ${pair.map(s=>esc(s?.startTime||'—')).join(' ＋ ')}</strong><p>原價 ${moneyA(orig)} · 合報 ${moneyA(o.totalPrice)} · 省 ${moneyA(Math.max(0,orig-o.totalPrice))}</p></div><span class="badge ${o.enabled?'completed':''}">${o.enabled?'啟用中':'已停用'}</span><button class="btn small" data-action="edit-offer" data-id="${esc(o.id)}">編輯</button></div>`;}).join(''):empty('還沒有雙時段優惠','先建立同一天的兩個場次，再設定合報總價。','plus');
 }
 function lastBank(){const s=[...scrimData.scrims].sort((a,b)=>String(b.date+b.startTime).localeCompare(a.date+a.startTime)).find(x=>x.bankAccount);return s||{};}
+// 新時段預設帶入「上次同一開始時間」用過的群組；沒有就依最近一天的第幾個時段帶入。
+function guessGroup(start,i){
+ const list=scrimData.scrims.filter(s=>s.groupUrl).sort((a,b)=>String(b.date+b.startTime).localeCompare(a.date+a.startTime));
+ const same=list.find(s=>s.startTime===start);if(same)return same.groupUrl;
+ const day=list.length?list[0].date:'',last=list.filter(s=>s.date===day).sort((a,b)=>a.startTime.localeCompare(b.startTime));
+ return (last[i]||last[last.length-1]||{}).groupUrl||'';
+}
 function scrimInput(id,label,type,value,attrs=''){return `<label class="field">${label}<input id="${id}" type="${type}" value="${esc(value??'')}" ${attrs}></label>`;}
 async function editScrim(id){
  if(!scrimsLoaded)await loadScrims(true);
@@ -994,18 +1036,18 @@ function editScrimBatch(){
  const date=hour>=19?addDaysA(today,1):today;let disc=100;
  const lastOffer=scrimData.offers.filter(o=>o.enabled).slice(-1)[0];
  if(lastOffer){const pair=lastOffer.scrimIds.map(id=>scrimData.scrims.find(s=>s.id===id));if(pair.every(Boolean)){const d=pair.reduce((n,s)=>n+Number(s.fee),0)-Number(lastOffer.totalPrice);if(d>0)disc=d;}}
- batchSlots=[{startTime:'20:00',endTime:'21:40',fee:300},{startTime:'21:50',endTime:'23:30',fee:300}];
+ batchSlots=[{startTime:'20:00',endTime:'21:40',fee:300},{startTime:'21:50',endTime:'23:30',fee:300}].map((s,i)=>Object.assign(s,{groupUrl:guessGroup(s.startTime,i)}));
  openDialog('上架交流賽時段',`<form id="scrim-batch-form"><div class="dialog-body">
  <div class="form-section"><span>01</span>比賽日期與時段</div>
  <div class="fields2">${scrimInput('sb-title','場次名稱','text','上帝視角交流賽','required maxlength="50"')}${scrimInput('sb-date','比賽日期','date',date,'required')}</div>
  <div class="fields2" style="margin-top:16px"><label class="field">每個時段開放組數<select id="sb-capacity"><option value="12">12 組</option><option value="15" selected>15 組</option></select></label>${scrimInput('sb-maps','地圖數','number',5,'min="1" max="20" required')}</div>
- <div class="field-row-head"><span>時段與報名費 <small class="micro muted">一次可上架 1～6 個時段</small></span><button type="button" class="btn small" data-action="sb-add-slot"><span>＋</span>新增時段</button></div>
- <div id="sb-slots"></div>
+ <div class="field-row-head"><span>時段、報名費與 LINE 群組 <small class="micro muted">一次可上架 1～6 個時段，每個時段可放自己的群組</small></span><button type="button" class="btn small" data-action="sb-add-slot"><span>＋</span>新增時段</button></div>
+ <div id="sb-slots"></div><div class="row between wrap" style="margin:0 0 14px;gap:8px"><span class="micro muted" id="sb-group-hint"></span><button type="button" class="text-btn micro" data-action="sb-same-group">全部時段改用時段 1 的群組</button></div>
  <div class="offer-box" id="sb-offer-box"><label class="check-label"><input type="checkbox" id="sb-offer" checked><span><b>同時建立雙時段優惠</b>：兩個不重疊的時段一起報名，每組折抵</span></label><div class="row gap8" style="margin-top:10px;padding-left:26px"><span class="micro muted">NT$</span><input id="sb-discount" type="number" min="1" step="1" value="${disc}" class="mini-input" aria-label="雙時段折抵金額"><span class="micro muted">元</span></div><div id="sb-offer-preview" class="offer-preview"></div></div>
  <div class="fields2" style="margin-top:18px"><label class="field">報名截止<select id="sb-close"><option value="0">開賽時截止</option><option value="15">開賽前 15 分鐘</option><option value="30">開賽前 30 分鐘</option><option value="60">開賽前 1 小時</option><option value="120">開賽前 2 小時</option></select></label><label class="field">匯款期限<select id="sb-due"><option value="close">同報名截止</option><option value="start">開賽時</option><option value="end">比賽結束時</option></select></label></div>
  <div class="fields2" style="margin-top:16px">${scrimInput('sb-points','完賽補登點數','number',adminState.settings?.scrimPoints||50,'min="0" max="1000000" step="1" required')}${scrimInput('sb-claim','補登截止（留白＝比賽日後 7 天）','datetime-local','','')}</div>
- <div class="divider"></div><div class="form-section"><span>02</span>匯款與群組</div><div class="fields2">${scrimInput('sb-bank','銀行名稱','text',bank.bankName||'','maxlength="40"')}${scrimInput('sb-code','銀行代碼','text',bank.bankCode||'','maxlength="3" inputmode="numeric"')}</div><div class="fields2" style="margin-top:16px">${scrimInput('sb-account','銀行帳號','text',bank.bankAccount||'','maxlength="30" inputmode="numeric"')}${scrimInput('sb-holder','戶名','text',bank.bankHolder||'','maxlength="40"')}</div>
- <div style="margin-top:16px">${scrimInput('sb-group','LINE 賽事群組連結（所有時段共用）','url',bank.groupUrl||'','maxlength="500" placeholder="https://line.me/…"')}</div><label class="field">匯款備註（會寫進確認信）<textarea id="sb-note" maxlength="240">${esc(bank.transferNote||'匯款完成後，請到會員中心「我的報名」回報帳號末五碼，並加入當日賽事群組。')}</textarea></label>
+ <div class="divider"></div><div class="form-section"><span>02</span>匯款資料</div><div class="fields2">${scrimInput('sb-bank','銀行名稱','text',bank.bankName||'','maxlength="40"')}${scrimInput('sb-code','銀行代碼','text',bank.bankCode||'','maxlength="3" inputmode="numeric"')}</div><div class="fields2" style="margin-top:16px">${scrimInput('sb-account','銀行帳號','text',bank.bankAccount||'','maxlength="30" inputmode="numeric"')}${scrimInput('sb-holder','戶名','text',bank.bankHolder||'','maxlength="40"')}</div>
+ <label class="field" style="margin-top:16px">匯款備註（會寫進確認信）<textarea id="sb-note" maxlength="240">${esc(bank.transferNote||'匯款完成後，請到會員中心「我的報名」回報帳號末五碼，並加入當日賽事群組。')}</textarea></label>
  <div class="divider"></div><div class="form-section"><span>03</span>開放報名方式</div><div class="publish-options"><label class="publish-option"><input type="radio" name="sb-mode" value="now" checked>立即上架</label><label class="publish-option"><input type="radio" name="sb-mode" value="scheduled">預約上架</label><label class="publish-option"><input type="radio" name="sb-mode" value="draft">儲存草稿</label></div><div id="sb-schedule" style="margin-top:14px" hidden>${scrimInput('sb-publish','預約上架時間','datetime-local','')}</div>
  <p class="micro muted" style="margin-top:12px">每個時段額滿自動截止；比賽隔日 00:00 從會員頁下架。之後可在列表中個別編輯每個時段。</p><div id="scrim-batch-error" class="inline-error" role="alert"></div></div>
  <div class="dialog-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn primary" type="submit" id="sb-submit">上架</button></div></form>`,'',true);
@@ -1014,7 +1056,7 @@ function editScrimBatch(){
 const minOf=t=>{const m=/^(\d{2}):(\d{2})$/.exec(t||'');return m?Number(m[1])*60+Number(m[2]):NaN;};
 const hhmm=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function renderBatchSlots(){
- $('sb-slots').innerHTML=batchSlots.map((s,i)=>`<div class="slot-row" data-i="${i}"><span class="slot-no">時段 ${i+1}</span><input type="time" class="sb-start" value="${esc(s.startTime)}" aria-label="時段 ${i+1} 開始"><span class="muted">–</span><input type="time" class="sb-end" value="${esc(s.endTime)}" aria-label="時段 ${i+1} 結束"><span class="micro muted">NT$</span><input type="number" class="sb-fee mini-input" min="0" step="1" value="${esc(s.fee)}" aria-label="時段 ${i+1} 報名費"><button type="button" class="btn square small" data-action="sb-remove-slot" data-i="${i}" aria-label="移除時段 ${i+1}" ${batchSlots.length<2?'disabled':''}>${icon('close')}</button></div>`).join('');
+ $('sb-slots').innerHTML=batchSlots.map((s,i)=>`<div class="slot-block" data-i="${i}"><div class="slot-row"><span class="slot-no">時段 ${i+1}</span><input type="time" class="sb-start" value="${esc(s.startTime)}" aria-label="時段 ${i+1} 開始"><span class="muted">–</span><input type="time" class="sb-end" value="${esc(s.endTime)}" aria-label="時段 ${i+1} 結束"><span class="micro muted">NT$</span><input type="number" class="sb-fee mini-input" min="0" step="1" value="${esc(s.fee)}" aria-label="時段 ${i+1} 報名費"><button type="button" class="btn square small" data-action="sb-remove-slot" data-i="${i}" aria-label="移除時段 ${i+1}" ${batchSlots.length<2?'disabled':''}>${icon('close')}</button></div><label class="slot-link">${icon('users')}<input type="url" class="sb-group" maxlength="500" inputmode="url" autocomplete="off" placeholder="時段 ${i+1} 的 LINE 群組連結 https://line.me/…" value="${esc(s.groupUrl||'')}" aria-label="時段 ${i+1} 的 LINE 群組連結"></label></div>`).join('');
  updateBatchPreview();
 }
 function batchPairs(){
@@ -1022,7 +1064,8 @@ function batchPairs(){
  list.forEach((x,i)=>list.slice(i+1).forEach(y=>{if(x.b<=y.a)pairs.push([x,y]);}));return pairs;
 }
 function updateBatchPreview(){
- const box=$('sb-offer-box');if(!box)return;const n=batchSlots.length,on=$('sb-offer').checked&&n>1,disc=Number($('sb-discount').value)||0,pairs=batchPairs();
+ const box=$('sb-offer-box');if(!box)return;
+ const gh=$('sb-group-hint');if(gh){const urls=batchSlots.map(s=>String(s.groupUrl||'').trim()),miss=urls.filter(u=>!/^https:\/\//i.test(u)).length,uniq=new Set(urls.filter(Boolean)).size;gh.textContent=miss?`還有 ${miss} 個時段沒有填群組連結`:batchSlots.length<2?'報名確認信會附上這個群組':uniq===1?'所有時段共用同一個群組':`${uniq} 個不同群組：會員報名哪個時段，就收到哪個群組`;gh.style.color=miss?'var(--red)':'';}const n=batchSlots.length,on=$('sb-offer').checked&&n>1,disc=Number($('sb-discount').value)||0,pairs=batchPairs();
  box.classList.toggle('off',n<2);$('sb-offer').disabled=n<2;
  $('sb-offer-preview').innerHTML=n<2?'<span class="micro muted">新增第二個時段，就能設定雙時段優惠。</span>':!on?'<span class="micro muted">不建立優惠；之後仍可在「雙時段優惠」手動設定。</span>':pairs.length?pairs.map(([x,y])=>{const o=x.fee+y.fee,bad=disc>o;return `<div class="pair-line ${bad?'bad':''}"><span>${esc(x.startTime)} ＋ ${esc(y.startTime)}</span><span>原價 ${moneyA(o)} → <b>${bad?'折抵超過原價':moneyA(o-disc)}</b></span></div>`;}).join(''):'<span class="micro" style="color:var(--red)">目前的時段彼此重疊，無法組成雙時段。</span>';
  const btn=$('sb-submit');if(btn&&!btn.disabled)btn.textContent=`上架 ${n} 個時段${on&&pairs.length?`＋${pairs.length} 組雙時段優惠`:''}`;
@@ -1045,12 +1088,13 @@ document.addEventListener('click',e=>{
  else if(a==='league-state'){const l=leagueData.leagues.find(x=>x.id===b.dataset.id);busy(b,async()=>{const res=await api('adminSetLeagueState',{leagueId:l.id,revision:l.revision,manualState:b.dataset.state},true);modalBusy=false;closeDialog();toast(res.message);afterLeagueChange();},'league-error');}
  else if(a==='league-cancel'){const l=leagueData.leagues.find(x=>x.id===b.dataset.id);openDialog('取消聯賽',`<div class="dialog-body"><p style="font-size:14px">確定取消「${esc(l.title)}」？</p><p class="micro" style="margin-top:10px">會員頁會顯示「賽事已取消」並停止報名。目前 ${l.count} 隊正取、${l.waitCount} 隊候補，報名資料會保留，已收款項請由賽務處理並另行公告。</p><div id="confirm-error" class="inline-error" role="alert"></div></div>`,`<div class="dialog-foot"><button class="btn" data-action="edit-league" data-id="${esc(l.id)}">返回</button><button class="btn danger" data-action="confirm-league-cancel" data-id="${esc(l.id)}">確認取消聯賽</button></div>`);}
  else if(a==='confirm-league-cancel'){const l=leagueData.leagues.find(x=>x.id===b.dataset.id);busy(b,async()=>{const res=await api('adminSetLeagueState',{leagueId:l.id,revision:l.revision,manualState:'cancelled'},true);modalBusy=false;closeDialog();toast(res.message);afterLeagueChange();},'confirm-error');}
- else if(a==='sb-add-slot'){if(batchSlots.length>=6)return toast('一次最多上架 6 個時段。');const last=batchSlots[batchSlots.length-1]||{endTime:'19:50',fee:300},st=(minOf(last.endTime)||1190)+10,en=Math.min(st+100,1439);if(st>=1430)return toast('最後一個時段已接近午夜，請調整時間後再新增。');batchSlots.push({startTime:hhmm(st),endTime:hhmm(en),fee:last.fee});renderBatchSlots();}
+ else if(a==='sb-add-slot'){if(batchSlots.length>=6)return toast('一次最多上架 6 個時段。');const last=batchSlots[batchSlots.length-1]||{endTime:'19:50',fee:300},st=(minOf(last.endTime)||1190)+10,en=Math.min(st+100,1439);if(st>=1430)return toast('最後一個時段已接近午夜，請調整時間後再新增。');batchSlots.push({startTime:hhmm(st),endTime:hhmm(en),fee:last.fee,groupUrl:guessGroup(hhmm(st),batchSlots.length)});renderBatchSlots();}
+ else if(a==='sb-same-group'){const g=String(batchSlots[0]?.groupUrl||'').trim();if(!g)return toast('請先填寫時段 1 的群組連結。');batchSlots.forEach(s=>s.groupUrl=g);renderBatchSlots();toast('所有時段已改用同一個群組。');}
  else if(a==='sb-remove-slot'){batchSlots.splice(Number(b.dataset.i),1);renderBatchSlots();}
 });
 document.addEventListener('input',e=>{
- const row=e.target.closest('.slot-row');
- if(row){const s=batchSlots[Number(row.dataset.i)];if(s){if(e.target.classList.contains('sb-start'))s.startTime=e.target.value;else if(e.target.classList.contains('sb-end'))s.endTime=e.target.value;else if(e.target.classList.contains('sb-fee'))s.fee=e.target.value;}updateBatchPreview();return;}
+ const row=e.target.closest('.slot-block');
+ if(row){const s=batchSlots[Number(row.dataset.i)];if(s){if(e.target.classList.contains('sb-start'))s.startTime=e.target.value;else if(e.target.classList.contains('sb-end'))s.endTime=e.target.value;else if(e.target.classList.contains('sb-fee'))s.fee=e.target.value;else if(e.target.classList.contains('sb-group'))s.groupUrl=e.target.value;}updateBatchPreview();return;}
  if(e.target.id==='sb-discount')updateBatchPreview();
  if(e.target.id&&/^lg-(rs|re|rf|ds|de|df|start|end)$/.test(e.target.id))renderLeagueTimeline();
 });
@@ -1075,11 +1119,13 @@ document.addEventListener('submit',e=>{
   const res=await api('adminSaveLeague',{league},true);modalBusy=false;closeDialog();toast(res.message);afterLeagueChange();},'league-error');
  if(f.id==='lreg-form')busy(b,async()=>{const res=await api('adminPatchLeagueReg',{regId:f.dataset.id,revision:Number(f.dataset.revision),teamName:$('lr-team').value.trim(),lineName:$('lr-line').value.trim(),lineId:$('lr-line-id').value.trim(),paymentState:$('lr-pay').value,roster:$('lr-roster').value.trim(),memo:$('lr-memo').value.trim()},true);toast(res.message);modalBusy=false;await afterLeagueChange(true);},'lreg-error');
  if(f.id==='scrim-batch-form')busy(b,async()=>{const mode=f.querySelector('[name="sb-mode"]:checked').value,v=id=>$(id).value.trim();
-  const slots=batchSlots.map(s=>({startTime:s.startTime,endTime:s.endTime,fee:s.fee===''?NaN:Number(s.fee)}));
+  const slots=batchSlots.map(s=>({startTime:s.startTime,endTime:s.endTime,fee:s.fee===''?NaN:Number(s.fee),groupUrl:String(s.groupUrl||'').trim()}));
   if(slots.some(s=>!s.startTime||!s.endTime||!Number.isFinite(s.fee)))throw apiError('VALIDATION','請填寫每個時段的開始、結束時間與報名費。');
+  const noGroup=slots.findIndex(s=>s.groupUrl?!/^https:\/\/\S+$/i.test(s.groupUrl):mode!=='draft');
+  if(noGroup>=0)throw apiError('VALIDATION',`時段 ${noGroup+1}（${slots[noGroup].startTime}）請填寫 https:// 開頭的 LINE 群組連結。`);
   const offerOn=slots.length>1&&$('sb-offer').checked;
   const scrim={title:v('sb-title'),date:$('sb-date').value,capacity:Number($('sb-capacity').value),mapCount:Number($('sb-maps').value),points:Number($('sb-points').value),claimUntil:localIso($('sb-claim').value),closeBeforeMin:Number($('sb-close').value),dueMode:$('sb-due').value,
-   bankName:v('sb-bank'),bankCode:v('sb-code'),bankAccount:v('sb-account'),bankHolder:v('sb-holder'),groupUrl:v('sb-group'),transferNote:v('sb-note'),publishMode:mode,publishAt:localIso($('sb-publish').value),slots};
+   bankName:v('sb-bank'),bankCode:v('sb-code'),bankAccount:v('sb-account'),bankHolder:v('sb-holder'),transferNote:v('sb-note'),publishMode:mode,publishAt:localIso($('sb-publish').value),slots};
   if(mode==='scheduled'&&!scrim.publishAt)throw apiError('VALIDATION','請選擇預約上架時間。');
   const res=await api('adminSaveScrim',{scrim,offer:offerOn?{enabled:true,discount:Number($('sb-discount').value)}:null},true);modalBusy=false;closeDialog();toast(res.message);refreshAfterScrimChange();},'scrim-batch-error');
 });
@@ -1230,6 +1276,249 @@ document.addEventListener('submit',e=>{
 });
 function v52View(view){if(view==='lookup'&&!lookupData)loadLookup();if(view==='pass')loadPass(!!passData);if(view==='bans')loadBans();}
 function v52Extras(){const ps=adminState.passStats||{},c=$('nav-pass');if(c){c.hidden=!ps.pending;c.textContent=num(ps.pending||0);}if(currentView==='pass')loadPass(true);}
+
+// ===================== v5.2.1 後台：QR 點數（一次性 QR、會員掃描直接入點、下載 PNG／ZIP） =====================
+Object.assign(titles,{qr:'QR 點數'});
+Object.assign(auditLabels,{adminCreateQrBatch:'產生 QR 點數',adminUpdateQrBatch:'修改 QR 批次',adminVoidQr:'作廢 QR'});
+const QR_STATE={active:'可使用',expired:'已過期',void:'已作廢',done:'已全部領取'};
+const QR_CODE_STATE={unused:'未使用',used:'已領取',void:'已作廢'};
+const qrBadge=s=>`<span class="badge ${s==='active'?'completed':s==='done'?'dark':s==='void'?'rejected':''}">${esc(QR_STATE[s]||s)}</span>`;
+const qrCodeBadge=s=>`<span class="badge ${s==='used'?'completed':s==='void'?'rejected':'gold'}">${esc(QR_CODE_STATE[s]||s)}</span>`;
+const qrPretty=c=>String(c||'').replace(/^(.{4})(.{4})(.{4})$/,'$1-$2-$3');
+const qrNorm=v=>{let s=String(v||'').trim();const m=s.match(/[?&#]pt=([A-Za-z0-9-]{12,20})/);if(m)s=m[1];s=s.toUpperCase().replace(/[\s-]/g,'');return /^[2-9A-HJ-NP-Z]{12}$/.test(s)?s:'';};
+const qrTw=iso=>twA(iso,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+let qrFilter='active',qrPage=1,qrData=null,qrDetail=null,qrStyle=persistGet(localStorage,'rn_qr_style','card')==='plain'?'plain':'card';
+// 本地 QR 產生器（Byte 模式、版本 1–20、自動選遮罩）；不依賴 CDN，可在沒有網路的環境產生 PNG。
+function rnQr(text,ecl){
+ const ECC={L:[7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28],M:[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],Q:[13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30],H:[17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28]};
+ const BLK={L:[1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8],M:[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16],Q:[1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20],H:[1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25]};
+ const FMT={L:1,M:0,Q:3,H:2},LEVELS=['L','M','Q','H'];
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((y>>>i)&1)*x;}return z;};
+ const divisor=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1];}root=mul(root,2);}return r;};
+ const remainder=(data,div)=>{const r=div.map(()=>0);data.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,i)=>{r[i]^=mul(c,f);});});return r;};
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;};
+ const capacity=(v,e)=>(Math.floor(raw(v)/8)-ECC[e][v-1]*BLK[e][v-1])*8;
+ const bytes=Array.from(new TextEncoder().encode(String(text)));
+ let e=LEVELS.indexOf(ecl)>=0?ecl:'M',ver=0;
+ const need=v=>4+(v<10?8:16)+bytes.length*8;
+ for(let v=1;v<=20;v++)if(need(v)<=capacity(v,e)){ver=v;break;}
+ if(!ver)throw new Error('QR 內容太長');
+ LEVELS.slice(LEVELS.indexOf(e)+1).forEach(hi=>{if(need(ver)<=capacity(ver,hi))e=hi;}); // 同一版本放得下就提高糾錯，印出來較耐髒污
+ const bits=[],push=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1);},cap=capacity(ver,e);
+ push(4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+ push(0,Math.min(4,cap-bits.length));push(0,(8-bits.length%8)%8);
+ for(let pad=0xec;bits.length<cap;pad^=0xec^0x11)push(pad,8);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b);}
+ const nb=BLK[e][ver-1],ecLen=ECC[e][ver-1],total=Math.floor(raw(ver)/8),nShort=nb-total%nb,shortLen=Math.floor(total/nb),div=divisor(ecLen),blocks=[];
+ for(let i=0,k=0;i<nb;i++){const len=shortLen-ecLen+(i<nShort?0:1),dat=data.slice(k,k+len);k+=len;const ec=remainder(dat,div);if(i<nShort)dat.push(0);blocks.push(dat.concat(ec));}
+ const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-ecLen||j>=nShort)cw.push(b[i]);});
+ const size=ver*4+17,mod=Array.from({length:size},()=>new Array(size).fill(false)),fn=Array.from({length:size},()=>new Array(size).fill(false));
+ const set=(x,y,d)=>{mod[y][x]=d;fn[y][x]=true;};
+ for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4);}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ if(ver>1){const n=Math.floor(ver/7)+2,step=Math.floor((ver*8+n*3+5)/(n*4-4))*2,pos=[6];for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+  pos.forEach((ax,i)=>pos.forEach((ay,j)=>{if(i===0&&j===0||i===0&&j===n-1||i===n-1&&j===0)return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}));}
+ const format=m=>{const d=FMT[e]<<3|m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412,bit=i=>((b>>>i)&1)!==0;
+  for(let i=0;i<=5;i++)set(8,i,bit(i));set(8,7,bit(6));set(8,8,bit(7));set(7,8,bit(8));for(let i=9;i<15;i++)set(14-i,8,bit(i));
+  for(let i=0;i<8;i++)set(size-1-i,8,bit(i));for(let i=8;i<15;i++)set(8,size-15+i,bit(i));set(8,size-8,true);};
+ format(0);
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1f25);const b=ver<<12|r;for(let i=0;i<18;i++){const d=((b>>>i)&1)!==0,a=size-11+i%3,c=Math.floor(i/3);set(a,c,d);set(c,a,d);}}
+ let k=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,y=((right+1)&2)===0?size-1-vert:vert;if(!fn[y][x]&&k<cw.length*8){mod[y][x]=((cw[k>>>3]>>>(7-(k&7)))&1)!==0;k++;}}}
+ const masks=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&masks[m](x,y))mod[y][x]=!mod[y][x];};
+ // 遮罩評分依 ISO/IEC 18004（N1 連續同色、N2 2×2 色塊、N3 類定位圖樣、N4 深淺比例），選最好掃的遮罩。
+ const penalty=()=>{let s=0,dark=0;
+  const push=(len,h)=>{if(h[0]===0)len+=size;h.pop();h.unshift(len);};
+  const finders=h=>{const n=h[1],core=n>0&&h[2]===n&&h[3]===n*3&&h[4]===n&&h[5]===n;return (core&&h[0]>=n*4&&h[6]>=n?1:0)+(core&&h[6]>=n*4&&h[0]>=n?1:0);};
+  const lines=get=>{for(let i=0;i<size;i++){let color=false,run=0;const h=[0,0,0,0,0,0,0];
+   for(let j=0;j<size;j++){if(get(i,j)===color){run++;if(run===5)s+=3;else if(run>5)s++;}else{push(run,h);if(!color)s+=finders(h)*40;color=get(i,j);run=1;}}
+   if(color){push(run,h);run=0;}push(run+size,h);s+=finders(h)*40;}};
+  lines((i,j)=>mod[i][j]);lines((i,j)=>mod[j][i]);
+  for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=mod[y][x];if(c===mod[y][x+1]&&c===mod[y+1][x]&&c===mod[y+1][x+1])s+=3;}
+  mod.forEach(r=>r.forEach(v=>{if(v)dark++;}));const total=size*size;s+=(Math.ceil(Math.abs(dark*20-total*10)/total)-1)*10;return s;};
+ let best=0,score=Infinity;
+ for(let m=0;m<8;m++){apply(m);format(m);const p=penalty();if(p<score){score=p;best=m;}apply(m);}
+ apply(best);format(best);
+ return {size,modules:mod,version:ver,ecl:e,mask:best};
+}
+const qrMatrixCache=new Map();
+function qrMatrix(text){if(!qrMatrixCache.has(text)){if(qrMatrixCache.size>400)qrMatrixCache.clear();qrMatrixCache.set(text,rnQr(text,'M'));}return qrMatrixCache.get(text);}
+// 以整數像素畫模組（含 4 格白邊），印刷與螢幕掃描都清楚。
+function drawQrModules(g,qr,x,y,box){
+ const n=qr.size+8,m=Math.max(1,Math.floor(box/n)),off=Math.floor((box-m*n)/2);
+ g.fillStyle='#ffffff';g.fillRect(x,y,box,box);g.fillStyle='#111111';
+ for(let r=0;r<qr.size;r++)for(let c=0;c<qr.size;c++)if(qr.modules[r][c])g.fillRect(x+off+(c+4)*m,y+off+(r+4)*m,m,m);
+}
+const QR_FONT='-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif',QR_MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+function canvasRound(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function canvasSpaced(g,text,x,y,sp,align='left'){const ch=[...text],w=ch.reduce((n,c)=>n+g.measureText(c).width,0)+sp*Math.max(0,ch.length-1),a=g.textAlign;let cx=align==='center'?x-w/2:align==='right'?x-w:x;g.textAlign='left';ch.forEach(c=>{g.fillText(c,cx,y);cx+=g.measureText(c).width+sp;});g.textAlign=a;return w;}
+function canvasLines(g,text,max,maxLines){
+ const chars=[...String(text)],out=[];let line='',i=0;
+ for(;i<chars.length;i++){const next=line+chars[i];if(g.measureText(next).width>max&&line){out.push(line);line=chars[i];if(out.length===maxLines){line='';break;}}else line=next;}
+ if(line)out.push(line);
+ if(i<chars.length){let l=out[out.length-1]||'';while(l&&g.measureText(l+'…').width>max)l=l.slice(0,-1);out[out.length-1]=l+'…';}
+ return out;
+}
+// 品牌卡片 1080×1440（直式，適合列印與傳 LINE）或純 QR 1024×1024。不使用外部圖片，畫布不會被污染。
+function qrCardCanvas(info,style){
+ const qr=qrMatrix(info.link),c=document.createElement('canvas');
+ if(style==='plain'){c.width=c.height=1024;drawQrModules(c.getContext('2d'),qr,0,0,1024);return c;}
+ const W=1080,H=1440,g=c.getContext('2d');c.width=W;c.height=H;
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#1d1d1f';g.fillRect(0,0,W,196);
+ g.save();g.translate(66,48);g.scale(3.35,3.35);g.fillStyle='#ffd21c';g.fill(new Path2D('M13 0 1 17h8L7 30l14-19h-9Z'));g.restore();
+ g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#ffffff';g.font=`800 60px ${QR_FONT}`;canvasSpaced(g,'REBORN',158,112,7);
+ g.fillStyle='#a1a1a6';g.font=`600 21px ${QR_FONT}`;canvasSpaced(g,'ENTERTAINMENT · 銳能娛樂',160,150,3);
+ canvasRound(g,W-300,70,236,56,28);g.fillStyle='#ffd21c';g.fill();g.fillStyle='#1d1d1f';g.font=`800 23px ${QR_FONT}`;canvasSpaced(g,'POINTS QR',W-182,107,3,'center');
+ g.fillStyle='#ffd21c';g.fillRect(0,196,W,12);
+ g.textAlign='center';g.fillStyle='#1d1d1f';g.font=`700 50px ${QR_FONT}`;
+ const lines=canvasLines(g,info.title,W-180,2);let y=300;lines.forEach((l,i)=>g.fillText(l,W/2,y+i*64));y+=(lines.length-1)*64+150;
+ const pts='+'+Number(info.points).toLocaleString('zh-TW');g.font=`800 132px ${QR_FONT}`;const pw=g.measureText(pts).width;g.font=`700 50px ${QR_FONT}`;const uw=g.measureText(' 點').width,px=W/2-(pw+uw)/2;
+ g.textAlign='left';g.fillStyle='#b87c00';g.font=`800 132px ${QR_FONT}`;g.fillText(pts,px,y);g.fillStyle='#1d1d1f';g.font=`700 50px ${QR_FONT}`;g.fillText(' 點',px+pw,y);
+ const copyH=148+(info.expiresAt?46:0),qy=y+52,box=Math.min(600,H-118-28-copyH-qy-22),qx=Math.round((W-box)/2);
+ canvasRound(g,qx-22,qy-22,box+44,box+44,40);g.fillStyle='#ffffff';g.fill();g.lineWidth=3;g.strokeStyle='#e8e8ed';g.stroke();
+ drawQrModules(g,qr,qx,qy,box);
+ let ty=qy+box+90;g.textAlign='center';g.fillStyle='#1d1d1f';g.font=`700 32px ${QR_FONT}`;g.fillText('打開銳能會員中心，按「掃碼領點數」',W/2,ty);
+ g.fillStyle='#6e6e73';g.font=`500 26px ${QR_FONT}`;g.fillText('也可以直接用手機相機掃描 · 每張限用一次',W/2,ty+=48);
+ if(info.expiresAt){g.fillStyle='#8d6200';g.font=`700 26px ${QR_FONT}`;g.fillText('使用期限：'+qrTw(info.expiresAt)+' 前',W/2,ty+=46);}
+ g.fillStyle='#f5f5f7';g.fillRect(0,H-118,W,118);
+ g.fillStyle='#1d1d1f';g.font=`700 40px ${QR_MONO}`;canvasSpaced(g,qrPretty(info.code),W/2,H-46,4,'center');
+ g.fillStyle='#8e8e93';g.font=`600 22px ${QR_FONT}`;g.textAlign='left';g.fillText(info.total>1?`No.${String(info.seq).padStart(2,'0')} / ${info.total}`:'REBORN',64,H-50);
+ g.textAlign='right';g.fillText(info.host||'',W-64,H-50);
+ return c;
+}
+function canvasBlob(c){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(apiError('VALIDATION','瀏覽器無法產生圖片，請換 Chrome 或 Safari 再試。')),'image/png'));}
+function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
+// 最小 ZIP（不壓縮；PNG 本身已壓縮）。ZIP 內檔名用英數字，Windows 與 Mac 解壓縮都不會亂碼。
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],central=[],d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();let offset=0;
+ files.forEach(f=>{
+  const name=enc.encode(f.name),crc=crc32(f.data),size=f.data.length,lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46));
+  [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,size,4],[22,size,4],[26,name.length,2],[28,0,2]].forEach(([o,v,n])=>n===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,size,4],[24,size,4],[28,name.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,offset,4]].forEach(([o,v,n])=>n===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  parts.push(new Uint8Array(lh.buffer),name,f.data);central.push(new Uint8Array(ch.buffer),name);offset+=30+name.length+size;
+ });
+ const csize=central.reduce((n,p)=>n+p.length,0),end=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,csize,4],[16,offset,4],[20,0,2]].forEach(([o,v,n])=>n===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+ return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+// ---------- 列表 ----------
+async function loadQr(page=1){
+ qrPage=page;const q=$('qr-search').value.trim(),filter=qrFilter;$('qr-table').innerHTML=loading();
+ try{const res=await api('adminListQrBatches',{page,pageSize:20,filter,q});if(page!==qrPage||filter!==qrFilter||q!==$('qr-search').value.trim())return;qrData=res;renderQr();}
+ catch(e){$('qr-table').innerHTML=empty('暫時無法載入 QR 點數',e.message,'qr')+`<div style="text-align:center;padding-bottom:20px"><button class="btn" data-action="qr-page" data-page="${page}">重試</button></div>`;}
+}
+function renderQr(){
+ const d=qrData,s=d.stats||{},m=d.match;
+ $('qr-stats').innerHTML=statTile('可使用的 QR',s.available||0,'尚未領取、仍在期限內','qr')+statTile('今日領取',s.usedToday||0,'依台灣時間統計','check')+statTile('累計領取',s.used||0,'每張只能領一次','users')+statTile('已發出點數',s.pointsIssued||0,'經由 QR 直接入帳','coins');
+ $('qr-table').innerHTML=(m?`<div class="hint" style="margin:22px 22px 0">QR <b class="mono">${esc(qrPretty(m.code))}</b> 目前狀態：<b>${esc(QR_CODE_STATE[m.status]||m.status)}</b>，按「查看與下載」可看是誰領的。</div>`:'')+
+  (d.batches.items.length?`<div class="table-wrap"><table><thead><tr><th>名稱</th><th>每張點數</th><th>領取情況</th><th>使用期限</th><th>狀態</th><th>操作</th></tr></thead><tbody>${d.batches.items.map(b=>`<tr><td style="white-space:normal;min-width:190px;max-width:340px"><strong>${esc(b.title)}</strong><p class="micro muted">${esc(twDT(b.createdAt))} 建立${b.perMember?' · 每人限領 1 張':''}${b.note?' · '+esc(b.note):''}</p></td><td><b class="qr-pts">${num(b.points)}</b> <span class="micro muted">點</span></td><td><strong>${b.used}</strong> <span class="micro muted">/ ${b.quantity} 張</span><div class="progress" style="margin:6px 0 0;width:110px"><span style="width:${b.quantity?Math.min(100,b.used/b.quantity*100):0}%"></span></div>${b.voided?`<p class="micro muted">作廢 ${b.voided} 張</p>`:''}</td><td class="micro ${b.expiresAt?'':'muted'}">${b.expiresAt?esc(twDT(b.expiresAt))+' 前':'不限'}</td><td>${qrBadge(b.state)}</td><td><button class="btn ${b.state==='active'?'gold':''} small" data-action="qr-open" data-id="${esc(b.id)}">${icon('qr')}查看與下載</button></td></tr>`).join('')}</tbody></table></div>`
+  :empty(!s.batches?'還沒有 QR 點數':$('qr-search').value.trim()?'找不到符合的 QR':qrFilter==='active'?'目前沒有可使用的 QR':'沒有已結束的 QR','按右上角「產生 QR」設定點數與張數，就能下載 PNG 發給會員。','qr'))+pageButtons(d.batches,'qr-page');
+}
+// ---------- 產生與編輯 ----------
+function qrFormFields(b){
+ return `<label class="field">名稱<input id="qr-title" required maxlength="60" value="${esc(b?.title||'')}" placeholder="例如：冬季盃現場簽到"><small>會員領取時會看到，也會寫進他的點數紀錄。</small></label>
+ ${b?'':`<div class="fields2"><label class="field">每張點數<input id="qr-points" type="number" inputmode="numeric" required min="1" max="100000" step="1" value="50"></label><label class="field">產生張數<input id="qr-qty" type="number" inputmode="numeric" required min="1" max="200" step="1" value="1"><small>一次最多 200 張，每張都不同、各限用一次。</small></label></div>`}
+ <label class="field" style="margin-top:${b?0:16}px">使用期限（選填）<input id="qr-expires" type="datetime-local" value="${esc(taipeiInput(b?.expiresAt))}"><small>留白＝不限期限；過期後掃描會顯示「已過期」。台灣時間。</small></label>
+ <label class="check-label"><input type="checkbox" id="qr-per-member" ${b?.perMember===false?'':'checked'}><span>同一位會員在這批只能領 1 張（避免一個人掃很多張）</span></label>
+ <label class="field" style="margin-top:16px">內部備註（選填）<input id="qr-note" maxlength="200" value="${esc(b?.note||'')}" placeholder="只有後台看得到，例如：入口處發放"></label>`;
+}
+function newQrBatch(){
+ openDialog('產生點數 QR',`<form id="qr-form"><div class="dialog-body">${qrFormFields(null)}<div class="hint">會員在會員中心按「掃碼領點數」掃描後，點數<b>立即入帳、不需要審核</b>。每張 QR 只能被領取一次。</div><div class="qr-total" id="qr-total"></div><div id="qr-error" class="inline-error" role="alert"></div></div><div class="dialog-foot"><button type="button" class="btn" data-action="close-modal">取消</button><button class="btn primary" type="submit">${icon('qr')}產生 QR</button></div></form>`);
+ updateQrTotal();$('qr-title').focus();
+}
+function updateQrTotal(){const el=$('qr-total');if(!el)return;const p=Number($('qr-points').value)||0,n=Number($('qr-qty').value)||0;el.textContent=p&&n?`共 ${num(n)} 張 × ${num(p)} 點，全部領完最多發出 ${num(n*p)} 點。`:'請填寫每張點數與張數。';}
+function editQrBatch(){
+ const b=qrDetail.batch;
+ openDialog('編輯 QR 批次',`<form id="qr-edit-form" data-id="${esc(b.id)}"><div class="dialog-body"><div class="review-summary"><div class="review-line"><span>每張點數</span><strong>${num(b.points)} 點（產生後不能修改）</strong></div><div class="review-line"><span>張數</span><strong>${b.quantity} 張 · 已領 ${b.used} 張</strong></div></div>${qrFormFields(b)}<p class="micro muted" style="margin-top:12px">修改名稱或期限不用重新印製，已發出去的 QR 會直接套用新設定。</p><div id="qr-error" class="inline-error" role="alert"></div></div><div class="dialog-foot"><button type="button" class="btn" data-action="qr-back">返回</button><button class="btn primary" type="submit">儲存</button></div></form>`);
+}
+// ---------- 批次明細、預覽、下載 ----------
+async function openQrBatch(id,keep=false){
+ if(!keep)openDialog('QR 點數',`<div class="dialog-body">${loading()}</div>`,'',true);
+ try{const res=await api('adminGetQrBatch',{batchId:id});if(!$('modal').open)return;qrDetail=res;renderQrBatch();}
+ catch(e){if($('modal').open)openDialog('QR 點數',`<div class="dialog-body">${empty('暫時無法載入這批 QR',e.message,'qr')}</div>`,'',true);}
+}
+function renderQrBatch(){
+ const {batch:b,codes}=qrDetail,unused=codes.filter(c=>c.status==='unused'),live=b.state==='active';
+ const dl=!live||!unused.length?'':unused.length===1?`<button class="btn primary small" data-action="qr-png" data-code="${esc(unused[0].code)}">${icon('download')}下載 PNG</button>`:`<button class="btn primary small" data-action="qr-zip">${icon('download')}下載未使用 PNG（${unused.length} 張 ZIP）</button>`;
+ openDialog(b.title,`<div class="dialog-body"><div class="row between wrap" style="gap:12px;align-items:flex-start"><div><div class="row gap8 wrap">${qrBadge(b.state)}<span class="badge gold">每張 ${num(b.points)} 點</span>${b.perMember?'<span class="badge">每人限領 1 張</span>':''}</div><div class="qr-summary"><span>${b.expiresAt?'期限 '+esc(twDT(b.expiresAt))+' 前':'不限期限'}</span><span>${esc(twDT(b.createdAt))} 建立</span>${b.note?`<span>備註：${esc(b.note)}</span>`:''}</div></div>${b.state!=='void'?`<button class="btn small" data-action="qr-edit">${icon('edit')}編輯</button>`:''}</div>
+ <div class="detail-stat-grid four"><div><small>未使用</small><b>${b.unused}</b></div><div><small>已領取</small><b>${b.used}</b> <span class="micro muted">/ ${b.quantity}</span></div><div><small>已發出點數</small><b>${num(b.pointsIssued)}</b></div><div><small>作廢</small><b>${b.voided}</b></div></div>
+ <div class="qr-toolbar"><div class="seg" role="radiogroup" aria-label="PNG 樣式"><label><input type="radio" name="qr-style" value="card" ${qrStyle==='card'?'checked':''}>品牌卡片</label><label><input type="radio" name="qr-style" value="plain" ${qrStyle==='plain'?'checked':''}>純 QR</label></div><div class="row gap8 wrap"><button class="btn small" data-action="qr-csv">匯出 CSV</button>${dl}</div></div>
+ <div class="qr-grid">${codes.map(c=>`<article class="qr-card ${esc(c.status)}"><canvas class="qr-thumb" data-qr="${esc(c.link)}" data-action="qr-preview" data-code="${esc(c.code)}" role="img" aria-label="預覽 No.${c.seq} 的 QR"></canvas><div class="row between"><b class="micro">No.${String(c.seq).padStart(2,'0')}</b>${qrCodeBadge(c.status)}</div><div class="mono">${esc(qrPretty(c.code))}</div>${c.status==='used'?`<p class="micro muted">${esc(c.gamerTag||c.usedBy)} · ${esc(twDT(c.usedAt))}</p>`:c.status==='void'?`<p class="micro muted">${esc(twDT(c.voidedAt))} 作廢</p>`:''}<div class="qr-card-actions"><button class="btn small" data-action="qr-png" data-code="${esc(c.code)}">${icon('download')}PNG</button><button class="btn small square" data-action="copy" data-value="${esc(c.link)}" title="複製 QR 連結" aria-label="複製 QR 連結">${icon('copy')}</button>${c.status==='unused'&&b.state!=='void'?`<button class="btn small square" data-action="qr-void" data-code="${esc(c.code)}" title="作廢這張" aria-label="作廢這張 QR">${icon('trash')}</button>`:''}</div></article>`).join('')}</div>
+ <p class="micro muted" style="margin-top:16px">點 QR 圖可以預覽下載後的樣子。QR 內容是會員中心網址，會員用會員中心掃碼、或直接用手機相機掃都可以領取。</p></div>`,
+ `<div class="dialog-foot">${b.unused&&b.state!=='void'?`<button class="btn danger" data-action="qr-void-batch">作廢未使用的 ${b.unused} 張</button>`:''}<button class="btn" data-action="close-modal">關閉</button></div>`,true);
+ paintQrThumbs();
+}
+function paintQrThumbs(){
+ const list=[...document.querySelectorAll('#modal canvas[data-qr]')],dpr=Math.min(3,window.devicePixelRatio||1);let i=0;
+ const step=()=>{const end=Math.min(list.length,i+12);for(;i<end;i++){const c=list[i];if(!c.isConnected)return;const w=Math.round((c.clientWidth||150)*dpr);c.width=c.height=w;drawQrModules(c.getContext('2d'),qrMatrix(c.dataset.qr),0,0,w);}if(i<list.length)requestAnimationFrame(step);};
+ requestAnimationFrame(step);
+}
+function qrInfo(c){const b=qrDetail.batch;let host='';try{host=new URL(c.link).host;}catch{}return {code:c.code,link:c.link,title:b.title,points:b.points,seq:c.seq,total:b.quantity,expiresAt:b.expiresAt,host};}
+const qrFileBase=()=>'銳能QR點數-'+String(qrDetail.batch.title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
+function previewQr(code){
+ const c=qrDetail.codes.find(x=>x.code===code);if(!c)return;const url=qrCardCanvas(qrInfo(c),qrStyle).toDataURL('image/png');
+ openDialog(`No.${String(c.seq).padStart(2,'0')} · ${qrPretty(c.code)}`,`<div class="dialog-body"><img class="qr-preview" src="${url}" alt="QR 點數 PNG 預覽"><p class="micro muted" style="text-align:center;margin-top:14px;overflow-wrap:anywhere">${esc(c.link)}</p></div>`,`<div class="dialog-foot"><button class="btn" data-action="qr-back">返回</button><button class="btn" data-action="copy" data-value="${esc(c.link)}">${icon('copy')}複製連結</button><button class="btn primary" data-action="qr-png" data-code="${esc(c.code)}">${icon('download')}下載 PNG</button></div>`);
+}
+async function downloadQrPng(code){
+ const c=qrDetail.codes.find(x=>x.code===code);if(!c)return;
+ saveBlob(await canvasBlob(qrCardCanvas(qrInfo(c),qrStyle)),`${qrFileBase()}-No${String(c.seq).padStart(2,'0')}-${c.code}${qrStyle==='plain'?'-純QR':''}.png`);
+ if(c.status!=='unused')toast('提醒：這張 QR 已'+(c.status==='used'?'被領取':'作廢')+'，掃描會無法領點。');
+}
+async function downloadQrZip(btn){
+ const list=qrDetail.codes.filter(c=>c.status==='unused');if(!list.length)return toast('這批沒有未使用的 QR。');
+ const files=[];
+ for(let i=0;i<list.length;i++){
+  btn.innerHTML=`<span class="spinner"></span> 產生中 ${i+1} / ${list.length}`;
+  const c=list[i],blob=await canvasBlob(qrCardCanvas(qrInfo(c),qrStyle));
+  files.push({name:`REBORN-QR-${String(c.seq).padStart(3,'0')}-${c.code}.png`,data:new Uint8Array(await blob.arrayBuffer())});
+  if(i%4===3)await new Promise(r=>setTimeout(r,0));
+ }
+ saveBlob(zipStore(files),`${qrFileBase()}-${list.length}張${qrStyle==='plain'?'-純QR':''}.zip`);toast(`已下載 ${list.length} 張 QR（ZIP）。`);
+}
+function qrCsv(){
+ const b=qrDetail.batch,rows=[['序號','QR 編號','狀態','領取會員','會員編號','領取時間','QR 內容（網址）','名稱','每張點數','使用期限'],...qrDetail.codes.map(c=>[c.seq,qrPretty(c.code),QR_CODE_STATE[c.status]||c.status,c.gamerTag,c.usedBy,twDT(c.usedAt),c.link,b.title,b.points,b.expiresAt?twDT(b.expiresAt):'不限'])];
+ saveBlob(new Blob(['﻿'+rows.map(r=>r.map(csvField).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),qrFileBase()+'.csv');
+}
+function qrConfirm(title,message,action,code){openDialog(title,`<div class="dialog-body"><p style="font-size:13px">${esc(message)}</p><div id="confirm-error" class="inline-error" role="alert"></div></div>`,`<div class="dialog-foot"><button class="btn" data-action="qr-back">返回</button><button class="btn danger" data-action="${action}" data-code="${esc(code||'')}">確認${esc(title)}</button></div>`);}
+async function afterQrChange(){modalBusy=false;await openQrBatch(qrDetail.batch.id,true);if(currentView==='qr')loadQr(qrPage);}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;
+ if(a==='qr-new')newQrBatch();
+ else if(a==='qr-filter'){qrFilter=b.dataset.filter;document.querySelectorAll('#qr-filter-tabs button').forEach(t=>t.classList.toggle('active',t===b));loadQr(1);}
+ else if(a==='qr-page')loadQr(Number(b.dataset.page));
+ else if(a==='qr-open')openQrBatch(b.dataset.id);
+ else if(a==='qr-back'){if(qrDetail)renderQrBatch();else closeDialog();}
+ else if(a==='qr-edit')editQrBatch();
+ else if(a==='qr-preview')previewQr(b.dataset.code);
+ else if(a==='qr-png')busy(b,()=>downloadQrPng(b.dataset.code));
+ else if(a==='qr-zip')busy(b,()=>downloadQrZip(b));
+ else if(a==='qr-csv')qrCsv();
+ else if(a==='qr-void')qrConfirm('作廢這張 QR',`作廢後 ${qrPretty(b.dataset.code)} 就無法領取；如果已經印出來，請一併回收。`,'qr-confirm-void',b.dataset.code);
+ else if(a==='qr-void-batch'){const x=qrDetail.batch;qrConfirm('作廢未使用',`這批還有 ${x.unused} 張未使用的 QR，作廢後全部無法領取。已被領取的 ${x.used} 張點數不受影響。`,'qr-confirm-void-batch');}
+ else if(a==='qr-confirm-void')busy(b,async()=>{const res=await api('adminVoidQr',{code:b.dataset.code},true);toast(res.message);await afterQrChange();},'confirm-error');
+ else if(a==='qr-confirm-void-batch')busy(b,async()=>{const res=await api('adminVoidQr',{batchId:qrDetail.batch.id},true);toast(res.message);await afterQrChange();},'confirm-error');
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='qr-search'){clearTimeout(searchTimers.qr);searchTimers.qr=setTimeout(()=>loadQr(1),400);}
+ if(e.target.id==='qr-points'||e.target.id==='qr-qty')updateQrTotal();
+});
+document.addEventListener('change',e=>{if(e.target.name==='qr-style'){qrStyle=e.target.value==='plain'?'plain':'card';persistSet(localStorage,'rn_qr_style',qrStyle);}});
+document.addEventListener('submit',e=>{
+ const f=e.target;if(!['qr-form','qr-edit-form'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type="submit"]');
+ const batch={title:$('qr-title').value.trim(),expiresAt:localIso($('qr-expires').value),perMember:$('qr-per-member').checked,note:$('qr-note').value.trim()};
+ if(f.id==='qr-form')busy(btn,async()=>{
+  batch.points=Number($('qr-points').value);batch.quantity=Number($('qr-qty').value);
+  if(!batch.title)throw apiError('VALIDATION','請填寫名稱。');
+  if(!Number.isSafeInteger(batch.points)||batch.points<1||batch.points>100000)throw apiError('VALIDATION','每張點數需為 1～100000 的整數。');
+  if(!Number.isSafeInteger(batch.quantity)||batch.quantity<1||batch.quantity>200)throw apiError('VALIDATION','張數需為 1～200 的整數。');
+  const res=await api('adminCreateQrBatch',{batch},true);toast(res.message);modalBusy=false;
+  if(currentView==='qr')loadQr(1);await openQrBatch(res.batchId);
+ },'qr-error');
+ if(f.id==='qr-edit-form')busy(btn,async()=>{const res=await api('adminUpdateQrBatch',{batchId:f.dataset.id,batch},true);toast(res.message);await afterQrChange();},'qr-error');
+});
 
 // Google 按鈕由官方 GIS 產生；Client ID 自後端讀取，無須放 Client Secret。
 let googleConfig = null, googleChallenge = null, googleMode = 'login';
