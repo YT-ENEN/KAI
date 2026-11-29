@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f5f7">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>銳能會員中心 | REBORN ENTERTAINMENT</title>
-<!-- REBORN v5.2 單檔（會員 × 交流賽／聯賽報名 × 多選補登 × 銳能 PASS × 電子郵件）。只在下方 GAS_API_URL 維護服務網址，使用者看不到設定入口。 -->
+<!-- REBORN v5.2.1 單檔（會員 × 交流賽／聯賽報名 × 多選補登 × 銳能 PASS × 電子郵件 × 掃碼領點數）。只在下方 GAS_API_URL 維護服務網址，使用者看不到設定入口。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f5f7;--paper:#fff;--ink:#1d1d1f;--muted:#6e6e73;--gold:#b87c00;--yellow:#ffd21c;--gold-light:#fff6d4;--line:#e8e8ed;--green:#23804b;--red:#b62d2d;--radius:24px;--shadow:0 8px 32px rgba(0,0,0,.025);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
@@ -198,6 +198,30 @@ dialog{width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:
  .league-body{padding:18px 20px 20px}.cover-fallback b{font-size:22px}.lp-body{padding:22px}.lp-title{font-size:21px}
  .reg-mode-head{padding:16px}.reg-mode-head .fee{font-size:21px}.manual-row{grid-template-columns:1fr 1fr;}.manual-row .m-group{grid-column:1}.manual-row .btn{justify-self:end}
  .claim-card{gap:12px;padding:16px}.claim-pts{margin-left:auto}}
+/* v5.2.1：掃碼領點數 */
+.topbar .btn.qr-top{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}.topbar .btn.qr-top:hover{background:#f2c600}
+.qr-strip{display:flex;align-items:center;gap:16px;width:100%;margin:24px 0 0;padding:18px 22px;border-radius:22px;border:1.5px dashed #e8c94d;background:#fffaf0;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s}
+.qr-strip:hover{background:#fff4d0}.qr-strip>.icon{width:30px;height:30px;color:#9c7a00}
+.qr-strip strong{display:block;font-size:15px}.qr-strip .micro{color:#836100}
+.qr-strip .btn{background:var(--ink);color:#fff;border-color:var(--ink);pointer-events:none}
+.qr-claim{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.qr-claim-ico{width:56px;height:56px;border-radius:18px;background:var(--yellow);display:grid;place-items:center;flex:none}.qr-claim-ico .icon{width:26px;height:26px}
+.qr-claim h2{font-size:19px}.qr-claim p{margin-top:4px}
+.qr-frame{position:relative;height:300px}
+.qr-frame video{position:absolute;inset:0}
+.qr-reticle{position:absolute;left:50%;top:50%;width:62%;max-width:220px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 0 0 999px #00000052;border:3px solid var(--yellow);pointer-events:none}
+.qr-frame #qr-reader{width:100%;height:100%;border:0!important}.qr-frame #qr-reader video{width:100%!important;height:100%!important;object-fit:cover}
+.qr-primer{display:grid;justify-items:center;gap:10px;padding:22px;max-width:360px}
+.qr-primer>.icon{width:32px;height:32px;color:#9c7a00}.qr-primer strong{font-size:15px;color:var(--ink)}.qr-primer .btn{margin-top:4px}
+.qr-scan-msg{min-height:20px;text-align:center;font-size:12px;color:var(--muted);margin-top:12px}.qr-scan-msg.bad{color:var(--red);font-weight:500}
+.qr-tips{margin-top:4px;font-size:12px;color:var(--muted)}.qr-tips summary{cursor:pointer;color:#8d6400;font-weight:500}.qr-tips .help-list{margin:8px 0 0}
+.qr-done{text-align:center}
+.qr-burst{width:78px;height:78px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--ink);animation:qrpop .55s cubic-bezier(.2,1.4,.4,1)}
+.qr-burst .icon{width:34px;height:34px}.qr-burst.bad{background:#fff0f0;color:var(--red)}
+.qr-plus{font-size:58px;font-weight:700;letter-spacing:-2px;line-height:1.1;color:#8d6400;font-variant-numeric:tabular-nums}.qr-plus small{font-size:18px;margin-left:6px;letter-spacing:0;color:var(--ink)}
+.qr-done h2{font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+@keyframes qrpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:640px){.qr-strip{padding:16px;gap:12px;margin-top:20px}.qr-strip .btn{display:none}.qr-claim{flex-wrap:wrap;gap:14px}.qr-claim .btn{width:100%}.qr-frame{height:min(64vh,340px)}}
 
 /* v5.2 會員卡（閃電卡面）、PASS 認證徽章、訂閱頁 */
 .pbadge{display:inline-block;vertical-align:-3px;margin-left:5px;flex:none;filter:drop-shadow(0 1px 1px #0002)}
@@ -315,12 +339,12 @@ button.pass-note{border:0;width:100%;text-align:left;cursor:pointer}
 <body class="member-ui">
 
 <div id="net-banner" class="net-banner" hidden><span id="net-text"></span><button data-action="sync">重新同步</button></div>
-<div id="auth" class="auth-page"><header class="auth-nav"><div data-brand></div><nav class="auth-nav-links"><a href="https://www.rebormnent.com/" target="_blank" rel="noopener">銳能官網</a><a href="https://lin.ee/xTKnekT" target="_blank" rel="noopener">官方 LINE ↗</a></nav></header><div class="auth-layout"><section class="auth-hero"><div class="eyebrow">銳能娛樂 · 會員中心</div><h1>每一次上場，<br>都有<em>新的可能。</em></h1><p>報名、參賽、累積、兌換。<br>一個帳號，串起你的銳能旅程。</p><div class="hero-card-stage" aria-hidden="true"><div class="hero-member-card"><svg class="hero-card-symbol" viewBox="0 0 22 30"><path d="M13 0 1 17h8L7 30l14-19h-9Z"/></svg><div class="hero-card-label">REBORN ENTERTAINMENT</div><div class="hero-card-title">MEMBERSHIP</div><div class="hero-card-sub">EVERY MOMENT COUNTS.</div><div class="hero-card-bottom"><span>YOUR NEXT CHAPTER.</span><span class="hero-card-tier">CORE MEMBER</span></div></div></div><div class="auth-features"><div><span data-icon="ticket"></span><strong>線上報名交流賽</strong><p>確認信、收據自動寄送</p></div><div><span data-icon="calendar"></span><strong>每場都能累積</strong><p>參賽補登，持續進階</p></div><div><span data-icon="gift"></span><strong>點數變成獎勵</strong><p>兌換喜歡的虛寶與好禮</p></div></div></section><section class="auth-box"><div class="eyebrow">REBORN ID</div><h2 id="auth-title">歡迎回來。</h2><p id="auth-sub">登入，讓精彩繼續。</p><div id="google-login-button" class="google-button"></div><div class="auth-or">或使用會員帳號</div><div class="tabs"><button class="active" data-action="auth-mode" data-mode="login">會員登入</button><button data-action="auth-mode" data-mode="register">建立帳號</button></div><form id="login-form"><label class="field">電子信箱<input type="email" id="login-email" required maxlength="254" placeholder="name@example.com" autocomplete="username"></label><label class="field">密碼<input type="password" id="login-password" required maxlength="128" placeholder="輸入會員密碼" autocomplete="current-password"></label><div id="login-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">登入會員<span data-icon="arrow"></span></button><p class="micro muted" style="text-align:center;margin-top:16px">忘記密碼？<a class="text-btn micro" href="https://lin.ee/xTKnekT" target="_blank" rel="noopener">聯絡官方 LINE</a></p></form><form id="register-form" hidden><label class="field">遊戲暱稱<input id="register-name" required maxlength="60" placeholder="你在遊戲中的名字" autocomplete="nickname"></label><label class="field">電子信箱<input id="register-email" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="email"></label><label class="field">密碼<input id="register-password" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="至少 6 個字元"></label><label class="field">確認密碼<input id="register-confirm" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="再輸入一次密碼"></label><label class="check-label" style="margin:4px 0 14px"><input type="checkbox" id="register-optin"><span>我想收到銳能最新消息（新場次、季盃與會員活動，隨時可取消）</span></label><div id="register-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">建立 REBORN ID<span data-icon="arrow"></span></button></form><div class="auth-note">首次建立會員，即享 <b style="color:#8d6400">50 點</b> 迎新紅利。<br>已有 Gmail 會員？使用同一 Google 帳號，確認原密碼即可綁定。</div><div class="auth-footer">© 2026 REBORN ENTERTAINMENT</div></section></div><div class="auth-legal">為你的下一次上場，準備更多精彩。 <a href="rn-member-privacy.html" target="_blank" rel="noopener" class="text-btn micro">會員隱私說明</a></div></div>
+<div id="auth" class="auth-page"><header class="auth-nav"><div data-brand></div><nav class="auth-nav-links"><a href="https://www.rebormnent.com/" target="_blank" rel="noopener">銳能官網</a><a href="https://lin.ee/xTKnekT" target="_blank" rel="noopener">官方 LINE ↗</a></nav></header><div class="auth-layout"><section class="auth-hero"><div class="eyebrow">銳能娛樂 · 會員中心</div><h1>每一次上場，<br>都有<em>新的可能。</em></h1><p>報名、參賽、累積、兌換。<br>一個帳號，串起你的銳能旅程。</p><div class="hero-card-stage" aria-hidden="true"><div class="hero-member-card"><svg class="hero-card-symbol" viewBox="0 0 22 30"><path d="M13 0 1 17h8L7 30l14-19h-9Z"/></svg><div class="hero-card-label">REBORN ENTERTAINMENT</div><div class="hero-card-title">MEMBERSHIP</div><div class="hero-card-sub">EVERY MOMENT COUNTS.</div><div class="hero-card-bottom"><span>YOUR NEXT CHAPTER.</span><span class="hero-card-tier">CORE MEMBER</span></div></div></div><div class="auth-features"><div><span data-icon="ticket"></span><strong>線上報名交流賽</strong><p>確認信、收據自動寄送</p></div><div><span data-icon="calendar"></span><strong>每場都能累積</strong><p>參賽補登，持續進階</p></div><div><span data-icon="gift"></span><strong>點數變成獎勵</strong><p>兌換喜歡的虛寶與好禮</p></div></div></section><section class="auth-box"><div class="eyebrow">REBORN ID</div><h2 id="auth-title">歡迎回來。</h2><p id="auth-sub">登入，讓精彩繼續。</p><div id="qr-login-hint" class="hint" hidden style="margin-bottom:22px"><strong>已收到你掃描的點數 QR</strong><p style="margin-top:4px">登入（或建立帳號後登入）就會自動入帳。</p></div><div id="google-login-button" class="google-button"></div><div class="auth-or">或使用會員帳號</div><div class="tabs"><button class="active" data-action="auth-mode" data-mode="login">會員登入</button><button data-action="auth-mode" data-mode="register">建立帳號</button></div><form id="login-form"><label class="field">電子信箱<input type="email" id="login-email" required maxlength="254" placeholder="name@example.com" autocomplete="username"></label><label class="field">密碼<input type="password" id="login-password" required maxlength="128" placeholder="輸入會員密碼" autocomplete="current-password"></label><div id="login-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">登入會員<span data-icon="arrow"></span></button><p class="micro muted" style="text-align:center;margin-top:16px">忘記密碼？<a class="text-btn micro" href="https://lin.ee/xTKnekT" target="_blank" rel="noopener">聯絡官方 LINE</a></p></form><form id="register-form" hidden><label class="field">遊戲暱稱<input id="register-name" required maxlength="60" placeholder="你在遊戲中的名字" autocomplete="nickname"></label><label class="field">電子信箱<input id="register-email" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="email"></label><label class="field">密碼<input id="register-password" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="至少 6 個字元"></label><label class="field">確認密碼<input id="register-confirm" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="再輸入一次密碼"></label><label class="check-label" style="margin:4px 0 14px"><input type="checkbox" id="register-optin"><span>我想收到銳能最新消息（新場次、季盃與會員活動，隨時可取消）</span></label><div id="register-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">建立 REBORN ID<span data-icon="arrow"></span></button></form><div class="auth-note">首次建立會員，即享 <b style="color:#8d6400">50 點</b> 迎新紅利。<br>已有 Gmail 會員？使用同一 Google 帳號，確認原密碼即可綁定。</div><div class="auth-footer">© 2026 REBORN ENTERTAINMENT</div></section></div><div class="auth-legal">為你的下一次上場，準備更多精彩。 <a href="rn-member-privacy.html" target="_blank" rel="noopener" class="text-btn micro">會員隱私說明</a></div></div>
 <div id="app" hidden>
  <aside class="sidebar"><div data-brand></div><div class="nav-caption">MEMBER CENTER</div><nav class="nav-links" aria-label="會員中心導覽">
   <button class="nav-link active" data-action="view" data-view="home"><span data-icon="home"></span>大廳</button><button class="nav-link" data-action="view" data-view="scrims"><span data-icon="ticket"></span>賽事報名</button><button class="nav-link" data-action="view" data-view="claim"><span data-icon="calendar"></span>賽事補登<span class="dot-badge" id="claim-badge" hidden></span></button><button class="nav-link" data-action="view" data-view="pass"><span data-icon="bolt"></span>銳能 PASS</button><button class="nav-link" data-action="view" data-view="rewards"><span data-icon="gift"></span>獎勵兌換</button><button class="nav-link" data-action="view" data-view="news"><span data-icon="bell"></span>最新消息<span class="dot-badge" id="news-badge" hidden></span></button><button class="nav-link" data-action="view" data-view="history"><span data-icon="history"></span>我的紀錄</button><button class="nav-link" data-action="view" data-view="profile"><span data-icon="user"></span>會員設定</button>
  </nav><div class="sidebar-foot"><div class="row"><span class="avatar" id="nav-avatar">R</span><div><strong id="nav-name" style="font-size:12px">銳能會員</strong><p id="nav-level" class="micro">REBORN ID</p></div></div><button class="nav-link" data-action="logout"><span data-icon="logout"></span>登出帳號</button><span class="micro muted" style="font-size:9px;letter-spacing:1px">REBORN · EVERY MOMENT COUNTS</span></div></aside>
- <div class="workspace"><header class="topbar"><div class="desktop-crumb micro muted">銳能娛樂 <span style="margin:0 10px;color:#c1c6bb">/</span> <span id="crumb">大廳</span></div><div data-mobile-brand></div><div class="row"><div class="connection"><span class="dot"></span>正在連線…</div><button class="btn square" data-action="view" data-view="news" title="最新消息" aria-label="最新消息"><span data-icon="bell"></span></button><button class="btn square" data-action="sync" title="重新同步" aria-label="重新同步"><span data-icon="refresh"></span></button><button class="btn square" data-action="logout" title="登出" aria-label="登出"><span data-icon="logout"></span></button></div></header>
+ <div class="workspace"><header class="topbar"><div class="desktop-crumb micro muted">銳能娛樂 <span style="margin:0 10px;color:#c1c6bb">/</span> <span id="crumb">大廳</span></div><div data-mobile-brand></div><div class="row"><div class="connection"><span class="dot"></span>正在連線…</div><button class="btn square qr-top" data-action="qr-scan" title="掃碼領點數" aria-label="掃碼領點數"><span data-icon="qrscan"></span></button><button class="btn square" data-action="view" data-view="news" title="最新消息" aria-label="最新消息"><span data-icon="bell"></span></button><button class="btn square" data-action="sync" title="重新同步" aria-label="重新同步"><span data-icon="refresh"></span></button><button class="btn square" data-action="logout" title="登出" aria-label="登出"><span data-icon="logout"></span></button></div></header>
   <main class="content">
    <section id="page-home"><div id="home-content"></div></section>
 
@@ -352,6 +376,7 @@ button.pass-note{border:0;width:100%;text-align:left;cursor:pointer}
    </section>
 
    <section id="page-claim" hidden><div class="page-head"><div><div class="eyebrow">MATCH PARTICIPATION</div><h1 style="margin-top:8px">記下這一次上場</h1><p>報名過的交流賽與聯賽會自動帶入，可以一次勾選多場、一鍵補登。</p></div><button class="btn gold" data-action="view" data-view="scrims">報名賽事<span data-icon="arrow"></span></button></div>
+    <article class="card qr-claim"><span class="qr-claim-ico"><span data-icon="qrscan"></span></span><div class="grow"><h2>QR 掃碼入點</h2><p class="micro">在賽事現場或活動拿到銳能點數 QR？掃描後點數直接入帳，不需要送審。每張 QR 限用一次。</p></div><button class="btn gold" data-action="qr-scan"><span data-icon="qrscan"></span>掃碼領點數</button></article>
     <article class="card" style="margin-bottom:24px"><div class="card-head"><div><h2>可一鍵補登的場次</h2><p>系統已帶入你報名過、已開賽且仍在補登期限內的交流賽與聯賽</p></div><span class="badge gold" id="claimable-count">0 場</span></div><div id="claimables-panel"></div></article>
     <div class="two-col claim-cols"><article class="card"><div class="card-head"><div><h2>其他賽事補登</h2><p>可一次勾選多個日期與時段，或手動填寫多場過往賽事</p></div><span class="badge">送審</span></div><form id="claim-form" novalidate>
      <div class="fields2"><label class="field">賽事類型<select id="claim-type"><option value="exchange">交流賽</option><option value="league">聯賽</option></select></label><label class="field">選擇賽事<select id="claim-event"></select></label></div>
@@ -384,7 +409,7 @@ button.pass-note{border:0;width:100%;text-align:left;cursor:pointer}
 const ROLE = 'member';
 // 將這一行改成「最新部署」的 /exec 網址；兩個 HTML 必須使用同一個後端。
 const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbytPnUBkbJ4jFW3VnTYqT6VEkxE_k9Eyy7kl43TeSoCBt-nRZipdMGLnU4hwRCUFqpW/exec';
-const API_VERSION = '5.2';
+const API_VERSION = '5.2.1';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n||0).toLocaleString('zh-TW');
@@ -432,7 +457,8 @@ const iconPaths = {
  megaphone:'M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1 M17 9a4 4 0 0 1 0 6 M7 14l1 5h3',
  pin:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
  bolt:'M13 2 4 14h7l-1 8 9-12h-7Z',
- star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z'
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z',
+ qrscan:'M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M7 12h10'
 };
 function icon(name){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${iconPaths[name]||iconPaths.gift}"/></svg>`;}
 function fillIcons(){document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));}
@@ -591,12 +617,12 @@ const money=n=>'NT$ '+num(n);
 const payBadge=(s,status)=>status==='cancelled'?'<span class="badge rejected">已取消</span>':`<span class="badge ${s==='confirmed'?'completed':s==='pending'?'pending':''}">${esc(PAY[s]||s)}</span>`;
 const linkify=s=>esc(s).replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
 const safeImg=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
-function showAuth(){ $('auth').hidden=false;$('app').hidden=true;queueMicrotask(()=>prepareGoogle());profileReady=false;scrimFormReady=false;state.user=null;clearInterval(carouselTimer); }
+function showAuth(){ $('auth').hidden=false;$('app').hidden=true;queueMicrotask(()=>prepareGoogle());updateQrLoginHint();profileReady=false;scrimFormReady=false;state.user=null;clearInterval(carouselTimer); }
 function onSessionExpired(){clearToken();showAuth();modalBusy=false;closeDialog();toast('登入已逾時，請重新登入。');}
 function showApp(){ $('auth').hidden=true;$('app').hidden=false; }
 async function syncData(silent=false){
  if(syncing)return syncing;
- syncing=(async()=>{const res=await api('memberBootstrap');const oldEvents=JSON.stringify(state.events);state={...state,...res};renderMember();if(oldEvents!==JSON.stringify(state.events))updateClaimEvents();lastSync=Date.now();if(!silent)toast('會員資料已同步。');maybeAskOptIn();})();
+ syncing=(async()=>{const res=await api('memberBootstrap');const oldEvents=JSON.stringify(state.events);state={...state,...res};renderMember();if(oldEvents!==JSON.stringify(state.events))updateClaimEvents();lastSync=Date.now();if(!silent)toast('會員資料已同步。');qrAfterLogin();maybeAskOptIn();})();
  try{await syncing;}finally{syncing=null;}
 }
 function renderMember(){
@@ -636,6 +662,7 @@ function renderHome(){
  ${unpaid?`<div class="hint row between wrap" style="margin-bottom:22px"><span><strong>你有 ${unpaid} 筆報名尚未匯款。</strong> 完成匯款並回報末五碼，名額才算確定。</span><button class="text-btn" data-action="goto-bookings">查看匯款資訊 →</button></div>`:''}
  <div class="member-home-grid">${memberCardHtml()}
  <div class="stack"><div class="quick-stats"><div class="card stat"><div class="stat-label">歷史累積點數 ${icon('coins')}</div><b>${num(u.lifetimePoints)}<span style="font-size:11px;font-weight:500;color:var(--muted);margin-left:5px">點</span></b><small>兌換後，升級進度依然保留</small></div><div class="card stat"><div class="stat-label">我的申請 ${icon('tasks')}</div><b>${num(state.tasks.total)}<span style="font-size:11px;font-weight:500;color:var(--muted);margin-left:5px">筆</span></b><small>近期有 ${pending} 筆等待處理</small></div></div><button class="quick-action" data-action="view" data-view="claim">${icon('calendar')}<div class="grow"><strong>${state.claimables.length?`有 ${state.claimables.length} 場可以一鍵補登`:'補登參賽點數'}</strong><p>${state.claimables.length?'報名過的場次已自動帶入':'選擇你的賽事與參賽時段'}</p></div>${icon('arrow')}</button><button class="quick-action" data-action="view" data-view="rewards">${icon('gift')}<div class="grow"><strong>探索會員獎勵</strong><p>鑽石虛寶、兌換券與精選周邊</p></div>${icon('arrow')}</button></div></div>
+ <button class="qr-strip" data-action="qr-scan">${icon('qrscan')}<span class="grow"><strong>現場拿到點數 QR？</strong><span class="micro">掃一下，點數直接入帳，不用等審核</span></span><span class="btn small">掃碼領點數 ${icon('arrow')}</span></button>
  <button class="scrim-banner" style="width:100%;border:0;text-align:left;cursor:pointer" data-action="view" data-view="scrims"><div><div class="eyebrow">YOUR NEXT MATCH</div><h2>${next?`${esc(dayLabel(next.date))} ${esc(next.startTime)} 開放報名中`:'下一場精彩，即將公布。'}</h2><p>${next?`${esc(next.title)} · ${money(next.fee)} / 隊 · 剩 ${next.remaining} 組`:'查看所有交流賽場次，報名後自動寄出確認信。'}</p></div><span class="btn">${next?'立即報名':'查看場次'} ${icon('arrow')}</span></button>
  ${leaguePromoHtml()}
  ${!myPass()&&state.passInfo?.open?`<button class="pass-promo" data-action="view" data-view="pass"><span class="pp-bolt" aria-hidden="true"><svg viewBox="0 0 22 30"><path d="${BOLT}"/></svg></span><span class="grow"><strong>銳能 PASS：補登點數 1.5 倍</strong><span>月票 NT$ ${num(state.passPlans.find(p=>p.id==='month')?.price||150)} 起，加上認證徽章與閃電會員卡${state.passInfo.founderLeft?`，創始會員剩 ${state.passInfo.founderLeft} 位`:''}。</span></span><span class="btn">了解 PASS ${icon('arrow')}</span></button>`:''}
@@ -682,12 +709,12 @@ function bookingRowHtml(b){const d=b.entries[0]||{};return `<div class="booking-
 function lregRowHtml(r){const d=r.matchStart||'';return `<div class="booking-row"><div class="booking-date league"><div><b>${esc(d.slice(8))}</b><span>${esc(d.slice(5,7))} 月</span></div></div><div class="grow"><strong>${esc(r.teamName)} · ${esc(r.title)}</strong><p>聯賽 · ${esc(r.modeLabel)} · ${esc(r.matchStart===r.matchEnd?dayLabel(r.matchStart):dayLabel(r.matchStart)+' 起')}${r.status==='active'?' · 正取第 '+r.slot+' 組':''}${r.amount?' · '+money(r.amount):''}</p></div>${lregBadge(r)}<button class="btn small" data-action="open-lreg" data-id="${esc(r.id)}">${r.status==='active'&&r.paymentState==='pending'?'匯款資訊':'查看'}</button></div>`;}
 function showBooking(id){
  const b=state.bookings.find(x=>x.bookingId===id);if(!b)return toast('找不到這筆報名，請重新同步。');
- const active=b.status==='active',paid=b.paymentState==='confirmed',dual=b.entries.length===2,groups=[...new Set(b.entries.map(e=>e.groupUrl).filter(Boolean))];
+ const active=b.status==='active',paid=b.paymentState==='confirmed',dual=b.entries.length===2,groups=[];b.entries.forEach(e=>{if(!e.groupUrl)return;const g=groups.find(x=>x.url===e.groupUrl);if(g)g.times.push(e.startTime);else groups.push({url:e.groupUrl,times:[e.startTime]});});
  openDialog('報名資訊',`<div class="dialog-body"><div class="success-mark">${icon(active?'check':'close')}</div><h2 style="font-size:24px">${!active?'此報名已取消':paid?'款項已確認，準備上場！':dual?'雙時段報名成功':'報名成功，名額已保留'}</h2><p class="micro" style="margin:6px 0 16px">${esc(b.teamName)} · ${esc(dayLabel(b.entries[0]?.date))} · 確認信已寄到 ${esc(state.user.email)}</p>
  <div>${b.entries.map(e=>`<div class="entry-line"><div><strong>${esc(e.startTime)} – ${esc(e.endTime)}</strong><p>${esc(e.title)} · ${e.mapCount} 張地圖${e.cancelled?' · <b style="color:var(--red)">主辦方已取消此場次</b>':''}</p></div><span class="micro">${e.status==='active'?'第 '+e.slot+' 組':'已取消'}</span></div>`).join('')}</div>
  ${active&&!paid?`<div class="pay-card"><div class="row between" style="position:relative;z-index:1"><div><div class="eyebrow">PAYMENT</div><div class="amount-big">${money(b.totalAmount)}</div>${b.originalAmount>b.totalAmount?`<div class="micro">原價 ${money(b.originalAmount)} · 已省 ${money(b.originalAmount-b.totalAmount)}</div>`:''}</div><span class="badge" style="background:#ffd21c;color:#1d1d1f">${esc(PAY[b.paymentState])}</span></div><div style="position:relative;z-index:1;margin-top:18px"><div class="micro">${esc(b.bankName)} · 代碼 ${esc(b.bankCode)}</div><div class="acct">${esc(b.bankAccount)}</div><div class="row between"><span class="micro">戶名 <b style="color:#fff">${esc(b.bankHolder)}</b></span><button class="btn small" data-action="copy" data-value="${esc(String(b.bankAccount).replace(/[ -]/g,''))}">${icon('copy')}複製帳號</button></div><div class="micro" style="color:#ffd21c;margin-top:14px">請於 ${esc(fmtDT(b.paymentDueAt))} 前完成匯款</div></div></div>`:''}
  ${active&&paid?`<div class="hint" style="margin:18px 0;background:#edf8f1;border-color:#d8efdf;color:var(--green)"><strong>已確認收到 ${money(b.totalAmount)}。</strong> 電子收據已寄到你的信箱。賽後記得回來一鍵補登點數。</div>`:''}
- ${active&&groups.length?`<div class="group-buttons" style="margin-bottom:18px">${groups.map((g,i)=>`<a class="btn gold full" href="${esc(g)}" target="_blank" rel="noopener">${icon('users')}${groups.length>1?'加入賽事群組 '+(i+1):'加入賽事群組'}</a>`).join('')}</div>`:''}
+ ${active&&groups.length?`<div class="group-buttons" style="margin-bottom:18px">${groups.map(g=>`<a class="btn gold full" href="${esc(g.url)}" target="_blank" rel="noopener">${icon('users')}${groups.length>1?'加入 '+esc(g.times.join('、'))+' 場次群組':'加入賽事群組'}</a>`).join('')}${groups.length>1?'<p class="micro muted" style="text-align:center">兩個時段各有自己的群組，請兩個都加入。</p>':''}</div>`:''}
  <div class="review-summary"><div class="review-line"><span>報名編號</span><strong class="mono micro">${esc(b.bookingId)}</strong></div><div class="review-line"><span>負責人</span><strong>${esc(b.lineName)}${b.lineId?'（'+esc(b.lineId)+'）':''}</strong></div><div class="review-line"><span>付款狀態</span><strong>${payBadge(b.paymentState,b.status)}</strong></div>${b.last5?`<div class="review-line"><span>回報末五碼</span><strong class="mono">${esc(b.last5)}</strong></div>`:''}</div>
  ${b.transferNote&&active?`<p class="micro" style="white-space:pre-wrap;margin-bottom:16px">${esc(b.transferNote)}</p>`:''}
  ${active&&!paid?`<form id="report-form" data-id="${esc(b.bookingId)}"><label class="field">已匯款？回報帳號末五碼<input id="report-last5" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="例如 12345" value="${esc(b.last5||'')}"><small>${dual?'只需匯款一次，回報會同步到兩個時段。':'賽務核對後會寄出電子收據。'}</small></label><div id="report-error" class="inline-error" role="alert"></div><button class="btn primary full" type="submit">${b.last5?'更新回報':'送出匯款回報'}</button></form>`:''}${b.canCancel?`<button class="text-btn cancel-link" data-action="cancel-reg" data-kind="scrim" data-id="${esc(b.bookingId)}">取消這筆報名</button>`:''}</div>`);
@@ -858,7 +885,7 @@ function renderSubscribe(){
  $('subscribe-panel').innerHTML=`<div class="card-head"><h2>通知與訂閱</h2><span data-icon="bell">${icon('bell')}</span></div><div class="row between" style="align-items:flex-start;gap:18px"><div><strong style="font-size:14px">接收銳能最新消息</strong><p class="micro" style="margin-top:6px">新賽事開放報名、季盃消息、會員限定活動，用電子郵件通知你。</p></div><label class="switch" aria-label="接收銳能最新消息"><input type="checkbox" id="optin-toggle" ${on?'checked':''}><span></span></label></div><div class="divider"></div><p class="micro">報名確認信、付款收據與補登截止提醒屬於服務通知，無論是否訂閱都會寄到 <b>${esc(u.email)}</b>。</p>`;
 }
 function maybeAskOptIn(){
- const u=state.user;if(!u||u.newsOptIn!==null||persistGet(sessionStorage,'rn_optin_asked')||$('modal').open)return;
+ const u=state.user;if(!u||u.newsOptIn!==null||persistGet(sessionStorage,'rn_optin_asked')||persistGet(sessionStorage,QR_PENDING)||$('modal').open)return;
  persistSet(sessionStorage,'rn_optin_asked','1');
  openDialog('要接收銳能的最新消息嗎？',`<div class="dialog-body"><div class="optin-hero"><div class="eyebrow" style="color:#7a6000">REBORN NEWS</div><h3>不錯過任何一場精彩</h3></div><div class="optin-list"><div>${icon('ticket')}<span><b>新場次開放報名</b><br><span class="muted">交流賽、季盃釋出名額時第一時間通知</span></span></div><div>${icon('gift')}<span><b>會員限定活動</b><br><span class="muted">點數加碼、兌換新品與周邊</span></span></div><div>${icon('trophy')}<span><b>賽事與頒獎消息</b><br><span class="muted">戰隊評選、年度頒獎與合作活動</span></span></div></div><p class="micro" style="margin-top:20px">隨時可在「會員設定」或信件底部取消訂閱。</p></div>`,`<div class="dialog-foot"><button class="btn" data-action="optin" data-value="0">先不要</button><button class="btn gold" data-action="optin" data-value="1">${icon('bell')}好，通知我</button></div>`);
 }
@@ -972,6 +999,123 @@ document.addEventListener('submit',e=>{
  if(form.id==='report-form')busy(btn,async()=>{const res=await api('scrimReportPayment',{bookingId:form.dataset.id,last5:$('report-last5').value.trim()},true);state.bookings=state.bookings.map(b=>b.bookingId===res.booking.bookingId?res.booking:b);modalBusy=false;showBooking(res.booking.bookingId);renderBookings();toast(res.message);},'report-error');
 });
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.product-image'))e.target.closest('.product-image').innerHTML=icon('gift')+'<span class="badge">會員獎勵</span>';if(e.target.tagName==='IMG'&&(e.target.closest('.news-thumb')||e.target.closest('.cover')))e.target.replaceWith(document.createRange().createContextualFragment(icon('bell')));if(e.target.tagName==='IMG'&&e.target.closest('[data-cover]'))e.target.replaceWith(document.createRange().createContextualFragment(coverFallback(e.target.alt,'')));},true);
+// ===================== v5.2.1 會員：掃碼領點數（QR 點數直接入帳，不需審核） =====================
+// 相機權限：允許一次後，本機會記住；下次打開掃描器會直接開相機（瀏覽器若也記得授權，就不會再跳詢問）。
+const QR_PENDING='rn_qr_pending',CAM_OK='rn_cam_ok';
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const qrNorm=v=>{let s=String(v||'').trim();const m=s.match(/[?&#]pt=([A-Za-z0-9-]{12,20})/);if(m)s=m[1];s=s.toUpperCase().replace(/[\s-]/g,'');return /^[2-9A-HJ-NP-Z]{12}$/.test(s)?s:'';};
+const qrPretty=c=>String(c||'').replace(/^(.{4})(.{4})(.{4})$/,'$1-$2-$3');
+let qrCamStream=null,qrCamTimer=0,qrCamLib=null,qrScanBusy=false,qrLastBad='',qrLastBadAt=0,qrSessionGranted=false,qrCamRun=0;
+// 用手機相機掃描會打開「會員中心?pt=代碼」：先記下代碼，登入後自動入帳，並把網址整理乾淨。
+function captureQrLink(){
+ try{const u=new URL(location.href),raw=u.searchParams.get('pt');if(raw===null)return;const code=qrNorm(raw);if(code)persistSet(sessionStorage,QR_PENDING,code);u.searchParams.delete('pt');const q=u.searchParams.toString();history.replaceState(null,'',u.pathname+(q?'?'+q:'')+u.hash);}catch{}
+}
+function updateQrLoginHint(){const el=$('qr-login-hint');if(el)el.hidden=!persistGet(sessionStorage,QR_PENDING);}
+function qrAfterLogin(){const code=persistGet(sessionStorage,QR_PENDING);if(!code||!state.user)return;persistRemove(sessionStorage,QR_PENDING);updateQrLoginHint();redeemQr(code);}
+async function qrPermission(){try{const s=await navigator.permissions?.query({name:'camera'});return s?.state||'';}catch{return '';}}
+const qrTipsHtml=()=>{const tips=[['iPhone（Safari）','點網址列左側「ᴀA」→「網站設定」→「相機」→「允許」，之後就不會每次詢問。'],['Chrome／Android','跳出詢問時選「造訪網站時允許」，不要選「僅允許這一次」。'],['在 LINE 裡開啟','LINE 內建瀏覽器每次都會詢問，可從右上角選單改用 Safari／Chrome 開啟會員中心。']];if(!isIOS)tips.push(tips.shift());return `<details class="qr-tips"><summary>不想每次都詢問相機權限？</summary><ul class="help-list">${tips.map(([a,b])=>`<li><b>${a}：</b>${b}</li>`).join('')}</ul></details>`;};
+const qrPrimerHtml=()=>`<div class="qr-primer">${icon('camera')}<strong>開啟相機掃描</strong><p class="micro">第一次使用時，瀏覽器會詢問相機權限，請選「允許」。允許後，下次打開掃描就會直接開啟相機。</p><button class="btn gold" data-action="qr-camera">${icon('camera')}開啟相機</button></div>`;
+const qrDeniedHtml=()=>`<div class="qr-primer">${icon('lock')}<strong>相機權限目前被拒絕</strong><p class="micro">${isIOS?'到 iPhone「設定」→「Safari」→「相機」選「允許」，或點網址列「ᴀA」→「網站設定」→「相機」→「允許」，再回來重試。':'點網址列左側的圖示 →「網站設定」→「相機」改成「允許」，再回來重試。'}</p><button class="btn" data-action="qr-camera">再試一次</button></div>`;
+function openQrScanner(){
+ if(!state.user)return;qrScanBusy=false;qrLastBad='';
+ openDialog('掃碼領點數',`<div class="dialog-body"><p class="scan-instructions">把銳能點數 QR 對準框內，掃到就會自動入帳，不需要審核。</p><div id="qr-frame" class="scanner-frame qr-frame">${qrPrimerHtml()}</div><div id="qr-scan-msg" class="qr-scan-msg" role="status" aria-live="polite"></div>${qrTipsHtml()}<div class="divider"></div>
+ <form id="qr-manual-form" novalidate><label class="field">掃不到？輸入 QR 下方的 12 碼編號<input id="qr-manual" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="例如 K7M2-P9QR-STUV"></label><div id="qr-manual-error" class="inline-error" role="alert"></div><button class="btn full" type="submit">領取點數</button></form>
+ <p class="micro muted" style="margin-top:14px;text-align:center">也可以直接用手機相機掃描 QR，會打開會員中心並在登入後自動入帳。</p></div>`);
+ qrAutoStart();
+}
+async function qrAutoStart(){
+ const st=await qrPermission();if(!$('qr-frame')||$('qr-video')||qrCamLib)return;
+ if(st==='denied'){$('qr-frame').innerHTML=qrDeniedHtml();return;}
+ if(st==='granted'||qrSessionGranted||persistGet(localStorage,CAM_OK)==='1')startQrCamera();
+}
+function loadQrDecoder(){
+ if(window.Html5Qrcode)return Promise.resolve();
+ return new Promise((resolve,reject)=>{const urls=['https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'];let i=0;const next=()=>{if(i===urls.length)return reject(apiError('CAMERA','無法載入掃描元件，請檢查網路，或在下方輸入 QR 編號。'));const s=document.createElement('script');s.src=urls[i++];s.onload=()=>window.Html5Qrcode?resolve():next();s.onerror=()=>{s.remove();next();};document.head.appendChild(s);};next();});
+}
+async function stopQrCamera(){
+ qrCamRun++;clearTimeout(qrCamTimer);
+ if(qrCamStream){qrCamStream.getTracks().forEach(t=>t.stop());qrCamStream=null;}
+ if(qrCamLib){const lib=qrCamLib;qrCamLib=null;try{await lib.stop();lib.clear();}catch{}}
+}
+async function startQrCamera(){
+ const frame=$('qr-frame');if(!frame)return;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){frame.innerHTML=`<div class="qr-primer">${icon('camera')}<strong>這個瀏覽器無法開啟相機</strong><p class="micro">請改用 Safari 或 Chrome 開啟會員中心，或直接用手機相機掃描 QR。</p></div>`;return;}
+ await stopQrCamera();const run=qrCamRun;
+ frame.innerHTML='<div class="qr-primer"><span class="spinner"></span><p class="micro">正在開啟相機…</p></div>';qrScanMsg('');
+ try{
+  const formats=window.BarcodeDetector?await BarcodeDetector.getSupportedFormats().catch(()=>[]):[];
+  if(formats.includes('qr_code')){
+   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+   if(run!==qrCamRun||!$('qr-frame')){stream.getTracks().forEach(t=>t.stop());return;}
+   qrCamStream=stream;$('qr-frame').innerHTML='<video id="qr-video" autoplay playsinline muted></video><span class="qr-reticle" aria-hidden="true"></span>';
+   const video=$('qr-video');video.srcObject=stream;await video.play().catch(()=>{});
+   const detector=new BarcodeDetector({formats:['qr_code']});
+   const tick=async()=>{if(run!==qrCamRun||!qrCamStream)return;try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length)onQrScanned(codes[0].rawValue);}}catch{}if(run===qrCamRun&&qrCamStream)qrCamTimer=setTimeout(tick,120);};
+   tick();
+  }else{
+   await loadQrDecoder();if(run!==qrCamRun||!$('qr-frame'))return;
+   $('qr-frame').innerHTML='<div id="qr-reader"></div>';
+   const lib=new Html5Qrcode('qr-reader',Object.assign({verbose:false},window.Html5QrcodeSupportedFormats?{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]}:{}));qrCamLib=lib;
+   await lib.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},v=>onQrScanned(v),()=>{});
+   if(run!==qrCamRun){try{await lib.stop();lib.clear();}catch{}return;}
+  }
+  qrSessionGranted=true;persistSet(localStorage,CAM_OK,'1');qrScanMsg('相機已開啟，請對準點數 QR。');
+ }catch(e){
+  if(run!==qrCamRun)return;await stopQrCamera();
+  const denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||/NotAllowed|Permission|denied/i.test(String(e.message||e)));
+  if(denied){persistRemove(localStorage,CAM_OK);qrSessionGranted=false;}
+  if($('qr-frame'))$('qr-frame').innerHTML=denied?qrDeniedHtml():`<div class="qr-primer">${icon('camera')}<strong>相機暫時無法使用</strong><p class="micro">${esc(e&&e.code==='CAMERA'?e.message:'可能正被其他 App 使用，請關閉後再試；或在下方輸入 QR 編號。')}</p><button class="btn" data-action="qr-camera">再試一次</button></div>`;
+ }
+}
+function qrScanMsg(text,bad){const el=$('qr-scan-msg');if(el){el.textContent=text;el.classList.toggle('bad',!!bad);}}
+function onQrScanned(raw){
+ if(qrScanBusy)return;
+ const text=String(raw||'').trim(),code=qrNorm(text);
+ if(!code){
+  if(text===qrLastBad&&Date.now()-qrLastBadAt<2500)return;qrLastBad=text;qrLastBadAt=Date.now();
+  qrScanMsg(/^REB-\d{6}$/.test(text)?'這是會員卡，請掃描「點數 QR」。':/^TSK-/.test(text)?'這是兌換憑證，請掃描「點數 QR」。':'這不是銳能的點數 QR，請換一張再試。',true);
+  try{navigator.vibrate?.(40);}catch{}return;
+ }
+ qrScanBusy=true;try{navigator.vibrate?.([30,40,30]);}catch{}stopQrCamera();redeemQr(code);
+}
+async function redeemQr(code){
+ qrScanBusy=true;await stopQrCamera();
+ openDialog('領取點數',`<div class="dialog-body"><div class="loading-panel"><span class="spinner"></span><p>QR ${esc(qrPretty(code))} 入帳中…</p></div></div>`);modalBusy=true;
+ try{
+  const res=await api('redeemPointQr',{code},true);modalBusy=false;
+  if(res.user){state.user=res.user;renderMember();}
+  qrSuccess(res);afterWrite();
+ }catch(e){modalBusy=false;if(e.code==='UNAUTHORIZED'){persistSet(sessionStorage,QR_PENDING,code);updateQrLoginHint();return;}if(e.code==='BANNED')return;qrFailure(e,code);} // 登入逾時：保留代碼，重新登入後自動入帳；停權：v5.2 已登出並顯示原因
+ finally{modalBusy=false;qrScanBusy=false;}
+}
+function qrSuccess(res){
+ openDialog('領取成功',`<div class="dialog-body qr-done"><div class="qr-burst">${icon('coins')}</div><div class="qr-plus">+${num(res.points)}<small>點</small></div><h2>${esc(res.title)}</h2><p class="micro" style="margin-top:6px">點數已直接存入你的帳戶，不需要審核。</p><div class="review-summary" style="margin:22px 0 0;text-align:left"><div class="review-line"><span>目前可用點數</span><strong>${num(res.user?.points)} 點</strong></div><div class="review-line"><span>QR 編號</span><strong class="mono">${esc(qrPretty(res.code))}</strong></div></div></div>`,`<div class="dialog-foot"><button class="btn" data-action="qr-history">查看點數紀錄</button><button class="btn primary" data-action="qr-scan">${icon('qrscan')}繼續掃描</button></div>`);
+}
+const QR_FAIL={QR_USED:'這張 QR 已經被領取',QR_MINE:'你已經領過這張 QR',QR_LIMIT:'這批 QR 每人限領一張',QR_EXPIRED:'這張 QR 已過期',QR_VOID:'這張 QR 已停止使用',QR_INVALID:'找不到這張 QR',RATE_LIMIT:'嘗試次數太多',VALIDATION:'找不到這張 QR'};
+function qrFailure(e,code){
+ const retry=['TIMEOUT','NETWORK','OFFLINE','SERVER_ERROR','BUSY'].includes(e.code),title=QR_FAIL[e.code]||(retry?'網路不穩，還沒確認結果':'暫時無法領取');
+ openDialog('無法領取',`<div class="dialog-body qr-done"><div class="qr-burst bad">${icon(retry?'refresh':e.code==='QR_MINE'?'check':'close')}</div><h2>${esc(title)}</h2><p class="micro" style="margin-top:8px">${esc(e.message)}</p>${e.code==='QR_USED'?'<p class="micro muted" style="margin-top:8px">如果這張是你剛拿到的，請找現場工作人員確認。</p>':''}${retry?'<p class="micro muted" style="margin-top:8px">再試一次不會重複入帳。</p>':''}</div>`,`<div class="dialog-foot">${e.code==='QR_MINE'?'<button class="btn" data-action="qr-history">查看點數紀錄</button>':'<button class="btn" data-action="close-modal">關閉</button>'}${retry?`<button class="btn primary" data-action="qr-retry" data-code="${esc(code)}">再試一次</button>`:`<button class="btn primary" data-action="qr-scan">${icon('qrscan')}掃描其他 QR</button>`}</div>`);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;
+ if(a==='qr-scan')openQrScanner();
+ else if(a==='qr-camera')startQrCamera();
+ else if(a==='qr-retry')redeemQr(b.dataset.code);
+ else if(a==='qr-history'){closeDialog();historyMode='points';document.querySelectorAll('#history-tabs button').forEach(t=>t.classList.toggle('active',t.dataset.mode==='points'));switchView('history');}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='qr-manual-form')return;e.preventDefault();
+ const code=qrNorm($('qr-manual').value);if(!code){$('qr-manual-error').textContent='請輸入 QR 下方的 12 碼編號（英文字母與數字，可含連字號）。';return;}
+ redeemQr(code);
+});
+$('modal').addEventListener('close',()=>{stopQrCamera();});
+// 切到別的 App 時先關相機；回來時若掃描視窗還開著、這次已授權，就自動重新開啟。
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(qrCamStream||qrCamLib){stopQrCamera();if($('qr-frame'))$('qr-frame').innerHTML=qrPrimerHtml();}}
+ else if($('qr-frame')&&!qrScanBusy&&qrSessionGranted&&!$('qr-video')&&!qrCamLib)startQrCamera();
+});
+captureQrLink();
+
 document.querySelectorAll('[data-brand]').forEach(el=>el.outerHTML=brand());document.querySelectorAll('[data-mobile-brand]').forEach(el=>el.outerHTML=brand(true));
 async function boot(){if(!token){showAuth();return;}$('auth').hidden=true;$('app').hidden=false;$('home-content').innerHTML=loading();try{await syncData(true);updateClaimEvents();scheduleSync();routeHash();}catch(e){if(e.code!=='UNAUTHORIZED'){showAuth();showNet(e.message);$('login-error').textContent='仍保留登入狀態，恢復連線後按「重新同步」即可。';}}}
 boot();
