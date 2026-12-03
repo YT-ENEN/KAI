@@ -14,7 +14,7 @@
 :root{
   --bg:#0A0A0C;--s1:#151518;--s2:#1C1C21;--s3:#26262C;--line:#232328;--line2:#2E2E34;--line3:#3A3A40;
   --tx:#F4F4F5;--tx2:#A1A1AA;--tx3:#8A8A93;--ac:#FFD23F;--ac-ink:#111111;--red:#FF5A5F;--green:#2BD07A;
-  --nav:64px;--sb:env(safe-area-inset-bottom,0px);
+  --nav:62px;--gap:10px;--sb:env(safe-area-inset-bottom,0px);--navh:calc(var(--nav) + var(--gap) + var(--sb));
   --font:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
 }
 *{box-sizing:border-box}
@@ -32,20 +32,21 @@ img{display:block;max-width:100%}
 .ic.fill{fill:currentColor;stroke:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--nav) + var(--sb) + 24px);position:relative}
+#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--navh) + 28px);position:relative}
 body.no-nav #app{padding-bottom:calc(var(--sb) + 24px)}
 @media(min-width:640px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 
-/* 底部選單 */
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(10,10,12,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sb)}
-#tabbar .in{display:flex;width:100%;max-width:600px}
-#tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);color:var(--tx3);font-size:11px;position:relative}
-#tabbar a.on{color:var(--tx)}
+/* 底部導覽島 */
+#tabbar{position:fixed;left:0;right:0;bottom:calc(var(--gap) + var(--sb));z-index:40;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+#tabbar .in{pointer-events:auto;display:flex;align-items:center;width:100%;max-width:440px;height:var(--nav);padding:0 6px;border-radius:999px;background:rgba(24,24,29,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+#tabbar a{flex:1;height:calc(var(--nav) - 12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;color:var(--tx3);font-size:10.5px;font-weight:500;position:relative;transition:background .15s,color .15s}
+#tabbar a.on{color:var(--tx);background:rgba(255,255,255,.09)}
 #tabbar a.on .ic{stroke-width:2.2}
-#tabbar .me-av{width:26px;height:26px;border-radius:13px;object-fit:cover;border:2px solid transparent}
+#tabbar .me-av{width:24px;height:24px;border-radius:12px;object-fit:cover;border:2px solid transparent}
 #tabbar a.on .me-av{border-color:var(--tx)}
-#tabbar .badge{position:absolute;top:8px;left:calc(50% + 6px)}
+#tabbar .badge{position:absolute;top:1px;left:calc(50% + 5px);box-shadow:0 0 0 2px #1A1A1F}
 body.no-nav #tabbar{display:none}
+@media(max-width:340px){#tabbar .lb{display:none}}
 .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 
 /* 版面元件 */
@@ -110,17 +111,24 @@ body.no-nav #tabbar{display:none}
 /* 頭像 */
 .uav{border-radius:50%;object-fit:cover;background:var(--s3);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#CFE0FF}
 .cav{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;object-fit:cover;line-height:1;overflow:hidden}
-.vchk{display:inline-block;vertical-align:-2px;flex-shrink:0}
+.vchk{display:inline-block;vertical-align:-3px;flex-shrink:0}
 
-/* 首頁 */
-.myc{display:flex;gap:14px;padding:8px 16px 4px;overflow-x:auto;scrollbar-width:none}
+/* 首頁：限時動態列 */
+.myc{display:flex;gap:12px;padding:8px 16px 4px;overflow-x:auto;scrollbar-width:none}
 .myc::-webkit-scrollbar{display:none}
-.myc a{display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;flex-shrink:0;font-size:12px;text-align:center}
-.myc .ring{width:70px;height:70px;border-radius:24px;border:2.5px solid var(--line3);padding:4px}
-.myc .ring.new{border-color:var(--ac)}
-.myc .ring .cav{width:100%!important;height:100%!important}
-.myc .nm{width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.myc .add .ring{display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--tx2)}
+.myc>a,.myc>button{display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;flex-shrink:0;font-size:12px;text-align:center}
+.myc .ring{position:relative;display:block;width:72px;height:72px;border-radius:25px;padding:3px}
+.myc .ring .in{display:flex;width:100%;height:100%;border-radius:22px;padding:3px;background:var(--bg)}
+.myc .ring.seen{padding:1.5px}
+.myc .ring.seen .in{padding:4.5px;border-radius:23.5px}
+.myc .ring .cav{width:100%!important;height:100%!important;border-radius:18px!important}
+.ring.st,.hav.st{background:linear-gradient(45deg,#FFD23F 0%,#FF8A3D 32%,#FF3D77 66%,#B44DFF 100%)}
+.ring.seen,.hav.seen{background:#4A4A52}
+.myc .fresh{position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:8px;background:var(--ac);border:3px solid var(--bg)}
+.myc .nm{width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myc .add .ring{display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line3);color:var(--tx2)}
+.myc .st-new .ring{border-color:rgba(255,210,63,.65);color:var(--ac)}
+.myc .st-new .nm{color:var(--ac);font-weight:700}
 
 /* 貼文 */
 .feed{display:flex;flex-direction:column;gap:12px;padding:0 16px}
@@ -171,6 +179,11 @@ body.no-nav #tabbar{display:none}
 .hero-top .grp{display:flex;gap:8px}
 .cid{position:relative;margin-top:-118px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
 .cid .cav{border:3px solid var(--bg)}
+.hav-wrap{position:relative;display:inline-flex}
+.hav,.hav-btn{display:inline-flex;border-radius:29px}
+.hav{padding:3px}
+.hav-plus{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:15px;background:var(--ac);color:#111;display:flex;align-items:center;justify-content:center;border:3px solid var(--bg)}
+.hav-plus .ic{stroke-width:2.6}
 .cname-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;max-width:100%}
 .cname{margin:0;font-size:30px;line-height:1.15;letter-spacing:.5px;word-break:break-word}
 .cname-img{max-height:56px;max-width:260px;object-fit:contain}
@@ -213,7 +226,7 @@ body.no-nav #tabbar{display:none}
 .mrow .nm{flex:1;min-width:0}
 .mrow .nm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .nm span{font-size:12.5px;color:var(--tx3)}
-.fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(var(--nav) + var(--sb) + 16px);z-index:35;width:58px;height:58px;border-radius:29px;background:var(--ac);color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fab{position:fixed;right:max(16px,calc(50% - 284px));bottom:calc(var(--navh) + 14px);z-index:35;width:58px;height:58px;border-radius:29px;background:var(--ac);color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .fab .ic{stroke-width:2.4}
 
 /* 探索 */
@@ -268,7 +281,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .rules ul,.rules ol{margin:0;padding-left:20px}
 .rules li{margin:4px 0}
 .formbar{position:sticky;bottom:0;z-index:25;padding:12px 16px calc(12px + var(--sb));margin-top:20px;background:linear-gradient(rgba(10,10,12,0),var(--bg) 30%)}
-body:not(.no-nav) .formbar{bottom:calc(var(--nav) + var(--sb));padding-bottom:12px}
+body:not(.no-nav) .formbar{bottom:var(--navh);padding-bottom:12px}
 
 /* 我的 */
 .prof{display:flex;align-items:center;gap:14px;padding:8px 20px 0}
@@ -420,6 +433,9 @@ body.has-rbar #app{padding-bottom:calc(96px + var(--sb))}
 .menu-list button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 20px;font-size:15px;text-align:left}
 .menu-list button:hover{background:var(--s2)}
 .menu-list button.red{color:#FF8A8D}
+.menu-list a{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 20px;font-size:15px}
+.menu-list a:hover{background:var(--s2)}
+.st-who button{font:inherit;color:inherit;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .radio-list{display:flex;flex-direction:column;gap:4px}
 .radio-list label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}
 .radio-list input{width:18px;height:18px;accent-color:var(--ac)}
@@ -430,7 +446,7 @@ body.has-rbar #app{padding-bottom:calc(96px + var(--sb))}
 .compose-imgs .ci.up::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23fff' stroke-width='2' stroke-dasharray='40 20'/%3E%3C/svg%3E") center no-repeat}
 .compose-tools{display:flex;gap:4px;align-items:center;border-top:1px solid var(--line);margin:12px -20px 0;padding:8px 12px 0}
 .compose-tools .counter{margin-left:auto}
-#toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--sb) + 20px);transform:translate(-50%,20px);z-index:200;max-width:min(92vw,480px);padding:12px 18px;border-radius:14px;background:#F4F4F5;color:#111;font-size:14px;font-weight:500;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px);transform:translate(-50%,20px);z-index:200;max-width:min(92vw,480px);padding:12px 18px;border-radius:14px;background:#F4F4F5;color:#111;font-size:14px;font-weight:500;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{background:#FFE4E5;color:#7A0F12}
 body.no-nav #toast,body.has-rbar #toast{bottom:calc(var(--sb) + 96px)}
@@ -446,25 +462,144 @@ body.no-nav #toast,body.has-rbar #toast{bottom:calc(var(--sb) + 96px)}
 .fatal .brand{font-size:26px;margin-bottom:18px}
 .fatal b{display:block;font-size:17px;margin-bottom:8px}
 .fatal p{color:var(--tx2);line-height:1.7;font-size:14px}
+/* 限時動態：觀看與發布 */
+.story{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;padding-top:env(safe-area-inset-top,0px)}
+.st-frame{position:relative;display:flex;flex-direction:column;gap:10px;width:min(100vw,480px,calc((100dvh - 70px - env(safe-area-inset-top,0px) - var(--sb)) * 9 / 16))}
+.st-media{position:relative;width:100%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;touch-action:none}
+.st-img,.st-media canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.st-shade{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;z-index:1}
+.st-top{position:absolute;left:0;right:0;top:0;padding:10px 6px 0 12px;z-index:3}
+.st-bars{display:flex;gap:4px;padding-right:6px}
+.st-bars i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.st-bars b{display:block;height:100%;width:0;background:#fff}
+.st-head{display:flex;align-items:center;gap:8px;margin-top:10px}
+.st-head .cav{border:1.5px solid rgba(255,255,255,.8)}
+.st-who{flex:1;min-width:0;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.st-who .l1{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;white-space:nowrap}
+.st-who .l1 a{overflow:hidden;text-overflow:ellipsis}
+.st-who .l1 span{font-weight:400;color:rgba(255,255,255,.75);font-size:12.5px;margin-left:2px}
+.st-who .l2{display:flex;align-items:center;gap:3px;font-size:12px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden}
+.st-who .role{border-color:rgba(255,255,255,.5);color:#fff}
+.st-head .icbtn{color:#fff;flex-shrink:0}
+.st-head .icbtn:hover{background:rgba(255,255,255,.14)}
+.st-tap{position:absolute;top:84px;bottom:0;z-index:2;-webkit-tap-highlight-color:transparent}
+.st-tap.l{left:0;width:33%}
+.st-tap.r{right:0;width:67%}
+.st-tap:focus-visible{outline:none}
+.st-spin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite;z-index:1}
+.st-alt{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;color:#fff;font-size:14px;line-height:1.5;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.st-bot{min-height:50px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.st-reply{display:flex;gap:8px;width:100%;align-items:center}
+.st-reply input{flex:1;min-width:0;height:46px;padding:0 18px;border-radius:23px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;outline:0;font-size:15px}
+.st-reply input::placeholder{color:rgba(255,255,255,.7)}
+.st-reply input:focus{border-color:#fff}
+.st-send{width:46px;height:46px;border-radius:23px;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.st-views{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:14px;min-height:44px;padding:0 10px;border-radius:22px}
+.st-views:hover{background:rgba(255,255,255,.1)}
+.st-note{margin:0;width:100%;color:rgba(255,255,255,.72);font-size:13px;text-align:center}
+.ed-top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px}
+.ed-top .grow{flex:1}
+.ed-top .icbtn{background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ed-top .icbtn b{font-size:16px;font-weight:900;letter-spacing:-.5px}
+.ed-hint{position:absolute;left:0;right:0;bottom:16px;z-index:2;margin:0;text-align:center;color:rgba(255,255,255,.85);font-size:12.5px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ed-bot{justify-content:space-between}
+.ed-to{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+.ed-to span{overflow:hidden;text-overflow:ellipsis}
+.ed-bot .btn.ghost{border-color:rgba(255,255,255,.4);color:#fff}
+.ed-swatches{display:flex;flex-wrap:wrap;gap:10px}
+.ed-swatches button{width:34px;height:34px;border-radius:17px;box-shadow:0 0 0 1px var(--line3)}
+.ed-swatches button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+.ed-fonts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ed-fonts::-webkit-scrollbar{display:none}
+.ed-fonts button{flex-shrink:0;min-width:64px;height:44px;padding:0 12px;border-radius:12px;background:var(--s1);border:1.5px solid var(--line2);font-size:17px}
+.ed-fonts button.on{border-color:var(--ac);background:#16150F}
+
+/* 私訊 */
+.trow{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:72px}
+.trow:hover{background:var(--s1)}
+.trow .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trow .tb b{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden}
+.trow .tb b span{overflow:hidden;text-overflow:ellipsis}
+.trow.unread .tb b{font-weight:700}
+.trow .tl{font-size:13.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow.unread .tl{color:var(--tx)}
+.trow .tm{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.trow .tm small{font-size:12px;color:var(--tx3)}
+.trow .tag{vertical-align:0}
+.dm-top{gap:4px}
+.dm-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.dm-who>span{display:flex;flex-direction:column;min-width:0}
+.dm-who b{display:flex;align-items:center;gap:4px;font-size:15.5px;white-space:nowrap}
+.dm-who b span{overflow:hidden;text-overflow:ellipsis}
+.dm-who small{font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-body{display:flex;flex-direction:column;padding:4px 12px 12px}
+.dm-safe{display:flex;gap:8px;align-items:flex-start;align-self:center;margin:8px 0 10px;max-width:440px;padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--tx2)}
+.dm-safe .ic{color:var(--tx3);margin-top:1px}
+.dm-day{align-self:center;margin:14px 0 8px;font-size:12px;color:var(--tx3)}
+.dm-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:24px 0 6px}
+.dm-empty b{display:flex;align-items:center;gap:5px;font-size:18px;margin-top:6px}
+.dm-empty span{font-size:13px;color:var(--tx2)}
+.dm-more{align-self:center;margin:6px 0}
+.msg{display:flex;flex-direction:column;max-width:78%;margin-top:3px}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg.them{align-self:flex-start;align-items:flex-start}
+.bub{padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.5;word-break:break-word;cursor:pointer;text-align:left}
+.msg.me .bub{background:var(--ac);color:#111}
+.msg.me .bub a{color:#111;text-decoration:underline}
+.msg.them .bub{background:var(--s3);color:var(--tx)}
+.msg.them .bub a{color:#8DB4FF;text-decoration:underline}
+.msg.me.tail .bub{border-bottom-right-radius:6px}
+.msg.them.tail .bub{border-bottom-left-radius:6px}
+.msg .bub.del{background:none;border:1px solid var(--line2);color:var(--tx3);font-style:italic;cursor:default}
+.msg .bub .mention{color:inherit;font-weight:700}
+.mt{font-size:11px;color:var(--tx3);margin:3px 8px 6px}
+.msg-img{display:block;width:220px;max-width:100%;border-radius:18px;overflow:hidden;margin-bottom:3px;background:var(--s2)}
+.msg-img img{width:100%;max-height:320px;object-fit:cover}
+.msg-st{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
+.msg.me .msg-st{align-items:flex-end}
+.msg-st img,.st-gone{width:92px;aspect-ratio:9/16;border-radius:12px;border:1px solid var(--line2);object-fit:cover}
+.st-gone{display:flex;align-items:center;justify-content:center;border-style:dashed;font-size:11px;color:var(--tx3);text-align:center;padding:6px;line-height:1.4}
+.msg-st small{font-size:11.5px;color:var(--tx3)}
+.msg.sending{opacity:.55}
+
+/* 個人檔案與藍勾勾 */
+.uprof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 20px 0}
+.uprof .nm{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:22px;font-weight:900;max-width:100%}
+.uprof .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uprof .hd{font-size:14px;color:var(--tx2);margin-top:2px}
+.uprof .bio{margin:12px 0 0;text-align:center}
+.vlabel{display:inline-flex;align-items:center;gap:5px;margin-top:10px;height:26px;padding:0 11px;border-radius:13px;background:rgba(0,149,246,.12);border:1px solid rgba(0,149,246,.45);color:#6CC2FF;font-size:12.5px;font-weight:700}
+.prof .nm b{display:flex;align-items:center;gap:6px}
+.prof .nm b span{overflow:hidden;text-overflow:ellipsis}
+.prof .vlabel{margin-top:4px;align-self:flex-start}
+.cat-opt{display:flex;flex-direction:column;gap:8px}
+.cat-opt label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--s1);cursor:pointer}
+.cat-opt label:has(input:checked){border-color:#0095F6;background:rgba(0,149,246,.08)}
+.cat-opt label.off{opacity:.5;cursor:default}
+.cat-opt input{width:18px;height:18px;margin:2px 0 0;accent-color:#0095F6;flex-shrink:0}
+.cat-opt b{display:block;font-size:14.5px}
+.cat-opt span{display:block;font-size:12.5px;color:var(--tx3);line-height:1.5}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <noscript><div class="fatal"><div class="brand">CREWVERSE</div><b>需要開啟 JavaScript</b><p>請在瀏覽器設定中啟用 JavaScript 後重新整理。</p></div></noscript>
 <div id="app"><div class="fatal"><div class="brand">CREWVERSE</div><p>載入中…</p></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><path id="rosette" d="M23.25 12.00L23.10 12.48 22.68 12.93 22.11 13.33 21.53 13.68 21.07 14.01 20.84 14.37 20.86 14.79 21.09 15.31 21.42 15.90 21.72 16.53 21.85 17.13 21.74 17.62 21.37 17.97 20.79 18.15 20.09 18.21 19.41 18.22 18.85 18.28 18.47 18.47 18.28 18.85 18.22 19.41 18.21 20.09 18.15 20.79 17.97 21.37 17.62 21.74 17.13 21.85 16.53 21.72 15.90 21.42 15.31 21.09 14.79 20.86 14.37 20.84 14.01 21.07 13.68 21.53 13.33 22.11 12.93 22.68 12.48 23.10 12.00 23.25 11.52 23.10 11.07 22.68 10.67 22.11 10.32 21.53 9.99 21.07 9.63 20.84 9.21 20.86 8.69 21.09 8.10 21.42 7.47 21.72 6.87 21.85 6.38 21.74 6.03 21.37 5.85 20.79 5.79 20.09 5.78 19.41 5.72 18.85 5.53 18.47 5.15 18.28 4.59 18.22 3.91 18.21 3.21 18.15 2.63 17.97 2.26 17.63 2.15 17.13 2.28 16.53 2.58 15.90 2.91 15.31 3.14 14.79 3.16 14.37 2.93 14.01 2.47 13.68 1.89 13.33 1.32 12.93 0.90 12.48 0.75 12.00 0.90 11.52 1.32 11.07 1.89 10.67 2.47 10.32 2.93 9.99 3.16 9.63 3.14 9.21 2.91 8.69 2.58 8.10 2.28 7.47 2.15 6.87 2.26 6.37 2.63 6.03 3.21 5.85 3.91 5.79 4.59 5.78 5.15 5.72 5.53 5.53 5.72 5.15 5.78 4.59 5.79 3.91 5.85 3.21 6.03 2.63 6.37 2.26 6.87 2.15 7.47 2.28 8.10 2.58 8.69 2.91 9.21 3.14 9.63 3.16 9.99 2.93 10.32 2.47 10.67 1.89 11.07 1.32 11.52 0.90 12.00 0.75 12.48 0.90 12.93 1.32 13.33 1.89 13.68 2.47 14.01 2.93 14.37 3.16 14.79 3.14 15.31 2.91 15.90 2.58 16.53 2.28 17.13 2.15 17.62 2.26 17.97 2.63 18.15 3.21 18.21 3.91 18.22 4.59 18.28 5.15 18.47 5.53 18.85 5.72 19.41 5.78 20.09 5.79 20.79 5.85 21.37 6.03 21.74 6.38 21.85 6.87 21.72 7.47 21.42 8.10 21.09 8.69 20.86 9.21 20.84 9.63 21.07 9.99 21.53 10.32 22.11 10.67 22.68 11.07 23.10 11.52Z"/></defs></svg>
 <nav id="tabbar" aria-label="主要選單" hidden>
   <div class="in">
-    <a href="#/" data-tab="home"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>首頁</a>
-    <a href="#/explore" data-tab="explore"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>探索</a>
-    <a href="#/notifications" data-tab="noti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>通知<span class="badge" id="nbadge" hidden></span></a>
-    <a href="#/me" data-tab="me" id="tab-me"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的</a>
+    <a href="#/" data-tab="home"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span class="lb">首頁</span></a>
+    <a href="#/explore" data-tab="explore"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg><span class="lb">探索</span></a>
+    <a href="#/dm" data-tab="dm"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1.1 0-2.1-.2-3-.5L4.5 20l1.3-3.7a7.2 7.2 0 0 1-2.3-5.2c0-4.2 3.8-7.6 8.5-7.6z"/></svg><span class="lb">訊息</span><span class="badge" id="dbadge" hidden></span></a>
+    <a href="#/notifications" data-tab="noti"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="lb">通知</span><span class="badge" id="nbadge" hidden></span></a>
+    <a href="#/me" data-tab="me" id="tab-me"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="lb">我的</span></a>
   </div>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================
- *  CREWVERSE（CVS）使用者網頁 ・ V1.0.0
+ *  CREWVERSE（CVS）使用者網頁 ・ V2.0.0
  *  部署後把 Apps Script 網頁應用程式網址（/exec 結尾）貼在下面。
  *  留空 = 預覽模式（需要同資料夾的 cvs-preview.js，資料只存在這台瀏覽器）。
  * ========================================================= */
@@ -473,7 +608,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwk94NyIC0wLh3jrMEPMjrD
 <script>
 'use strict';
 const PREVIEW = !API_URL;
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -490,7 +625,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
 };
-const S = { token: store.get('cvs_token') || '', me: null, cfg: null, rid: 0, posts: {}, list: null, c: null, after: '', nav: 0 };
+const S = { token: store.get('cvs_token') || '', me: null, cfg: null, rid: 0, posts: {}, list: null, c: null, after: '', nav: 0, tray: null, dm: null, inbox: null, dmBox: '' };
 function newRid() { return ++S.rid; }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 function imgSrc(u) { if (!u) return ''; if (PREVIEW && window.CVSPreview) return CVSPreview.resolve(u); return u; }
@@ -544,10 +679,21 @@ const ICONS = {
   bell: '<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>', reply: '<path d="M9.5 7.5 4.5 12l5 4.5"/><path d="M4.5 12H14a5.5 5.5 0 0 1 5.5 5.5V19"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', crown: '<path d="m4 8 4 4 4-6 4 6 4-4-1.5 10h-13z"/>',
   badge: '<circle cx="12" cy="9.5" r="5.5"/><path d="m8.5 14 -1.5 6.5 5-2.5 5 2.5-1.5-6.5"/>', alert: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.1"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-  door: '<path d="M14 4.5H6.5v15H14"/><path d="M17.5 12h-8M14.5 9l3 3-3 3"/>', copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>'
+  door: '<path d="M14 4.5H6.5v15H14"/><path d="M17.5 12h-8M14.5 9l3 3-3 3"/>',
+  chat: '<path d="M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1.1 0-2.1-.2-3-.5L4.5 20l1.3-3.7a7.2 7.2 0 0 1-2.3-5.2c0-4.2 3.8-7.6 8.5-7.6z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.6 1.8-1.6h2.2a3.8 3.8 0 0 0 3.8-3.9c0-3.9-3.8-7-8.5-7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor" stroke="none"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', ban: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>', copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>'
 };
 function icon(name, size = 22, cls = '') { return raw('<svg class="ic ' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'); }
-function vIcon(size = 18) { return raw('<svg class="vchk" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" role="img" aria-label="已認證"><path fill="#FFD23F" d="M12 1.8l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1 3 1 3-2.6 1.9-.9 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1-3-1-3 2.6-1.9.9-3.1 3.2.2z"/><path d="m7.8 12.2 2.8 2.7 5.6-5.7" fill="none" stroke="#111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'); }
+const CHECK_PATH = '<path d="m7.6 12.3 2.9 2.9 5.9-6.1" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke="';
+// 社群黃勾勾
+function vIcon(size = 18) { return raw('<svg class="vchk" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" role="img" aria-label="已認證社群"><use href="#rosette" fill="#FFD23F"/>' + CHECK_PATH + '#111"/></svg>'); }
+// 個人藍勾勾（仿 Instagram）
+function pIcon(size = 16) { return raw('<svg class="vchk" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" role="img" aria-label="已認證"><use href="#rosette" fill="#0095F6"/>' + CHECK_PATH + '#fff"/></svg>'); }
+function pIconOff(size = 16) { return raw('<svg class="vchk" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#rosette" fill="#3A3A40"/>' + CHECK_PATH + '#8A8A93"/></svg>'); }
+function pBadge(u, size = 15) { return u && u.verified ? pIcon(size) : ''; }
+function profHash(u) { return u && u.handle ? '#/u/' + u.handle : ''; }
 
 /* ---------- 字體 ---------- */
 const FONTS = {
@@ -562,18 +708,29 @@ const FONTS = {
   teko: { name: 'Teko', fam: "'Teko'", g: 'Teko:wght@600', w: 600 },
   audiowide: { name: 'Audiowide', fam: "'Audiowide'", g: 'Audiowide', w: 400 }
 };
-const FONT_SEEN = new Set();
+const FONT_LINKS = {};
 function loadFont(id, text) {
   const f = FONTS[id];
-  if (!f || !f.g) return;
+  if (!f || !f.g) return Promise.resolve();
   let href = 'https://fonts.googleapis.com/css2?family=' + f.g + '&display=swap';
   if (f.cjk) {
     const chars = Array.from(new Set(Array.from(String(text || '') + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'))).join('');
     href += '&text=' + encodeURIComponent(chars);
   }
-  if (FONT_SEEN.has(href)) return;
-  FONT_SEEN.add(href);
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+  if (!FONT_LINKS[href]) {
+    FONT_LINKS[href] = new Promise(res => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href;
+      l.onload = l.onerror = () => res(); setTimeout(res, 6000);
+      document.head.appendChild(l);
+    });
+  }
+  return FONT_LINKS[href];
+}
+// 畫進圖片前，確定字體真的載好了
+async function fontReady(id, text) {
+  const f = FONTS[id] || FONTS.hei;
+  await loadFont(id, text);
+  if (document.fonts && document.fonts.load) { try { await Promise.race([document.fonts.load(f.w + ' 40px ' + f.fam, String(text || 'A')), sleep(6000)]); } catch (e) { /* ignore */ } }
 }
 function fontCss(id) { const f = FONTS[id] || FONTS.hei; return 'font-family:' + f.fam + ",'Noto Sans TC',sans-serif;font-weight:" + f.w; }
 
@@ -738,19 +895,22 @@ function emptyBox(ic, title, text, btn) { return html`<div class="empty">${icon(
 function pageError(e, back) {
   setPage(html`${topBar('', { back })}${emptyBox('alert', e.code === 'NOT_FOUND' ? '找不到這個頁面' : e.code === 'SUSPENDED' ? '這個社群目前停權中' : '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">重新整理</button>`)}`, { tab: '' });
 }
-function setUnread(n) {
-  if (S.me) S.me.unread = n;
-  const b = $('#nbadge'); b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+function setBadge(id, n) { const b = $('#' + id); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
+function setUnread(n, dm) {
+  if (S.me) { if (n != null) S.me.unread = n; if (dm != null) S.me.dmUnread = dm; }
+  if (n != null) setBadge('nbadge', n);
+  if (dm != null) setBadge('dbadge', dm);
 }
 function updateMeTab() {
   const a = $('#tab-me'); if (!a || !S.me) return;
   const u = S.me.user;
   const pic = u.avatarUrl ? '<img class="me-av" src="' + esc(imgSrc(u.avatarUrl)) + '" alt="" referrerpolicy="no-referrer">' : icon('user', 24);
-  a.innerHTML = pic + '我的';
+  a.innerHTML = pic + '<span class="lb">我的</span>';
 }
+function refreshUnread() { return api('unread').then(d => setUnread(d.unread, d.dm)).catch(() => {}); }
 async function loadMe() {
   S.me = await api('me');
-  setUnread(S.me.unread);
+  setUnread(S.me.unread, S.me.dmUnread);
   updateMeTab();
   return S.me;
 }
@@ -761,13 +921,16 @@ const PUBLIC = [/^\/rules$/];
 const ROUTES = [
   [/^\/?$/, pageHome], [/^\/explore$/, pageExplore], [/^\/notifications$/, pageNotifications],
   [/^\/me$/, pageMe], [/^\/me\/edit$/, pageEditProfile], [/^\/me\/apps$/, pageMyApps], [/^\/me\/account$/, pageAccount],
-  [/^\/apply$/, pageApply], [/^\/appeal$/, pageAppeal], [/^\/rules$/, pageRules],
+  [/^\/apply$/, pageApply], [/^\/appeal$/, pageAppeal], [/^\/rules$/, pageRules], [/^\/verify-me$/, pageVerifyMe],
+  [/^\/dm$/, () => pageInbox()], [/^\/dm\/box\/([\w-]+)$/, pageInbox], [/^\/dm\/c\/([\w-]+)$/, pageDmOpen], [/^\/dm\/([\w-]+)$/, id => pageThread(id)],
+  [/^\/u\/([A-Za-z0-9_.]{3,20})$/, pageProfile],
   [/^\/c\/([\w-]+)\/manage(?:\/(\w+))?$/, pageManage], [/^\/c\/([\w-]+)(?:\/(\w+))?$/, pageCommunity], [/^\/p\/([\w-]+)$/, pagePost]
 ];
 function route() {
   const path = decodeURIComponent((location.hash || '#/').slice(1)) || '/';
   $$('.sheet-wrap').forEach(w => w.remove()); document.body.classList.remove('modal-open');
   $('.viewer') && $('.viewer').remove();
+  stopDmPoll(); closeStories(); closeEditor();
   const isPublic = PUBLIC.some(r => r.test(path));
   if (!S.token || !S.me) {
     if (isPublic) return runRoute(path);
@@ -868,7 +1031,9 @@ FORM.register = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
 FORM.registerCode = (f, d, btn) => busy(btn || $('button.primary', f), async () => afterLogin(await api('registerVerify', d)));
 FORM.reset = (f, d, btn) => busy(btn || $('button.primary', f), async () => { await api('resetStart', d); loginForm('reset-code', d.email.trim().toLowerCase()); previewMailHint(); });
 FORM.resetCode = (f, d, btn) => busy(btn || $('button.primary', f), async () => { const r = await api('resetVerify', d); toast('密碼已更新'); await afterLogin(r); });
+function resetUserState() { Object.assign(S, { posts: {}, list: null, c: null, tray: null, dm: null, inbox: null, dmBox: '', prof: null, pv: null }); stopDmPoll(); closeStories(); closeEditor(); }
 async function afterLogin(r) {
+  resetUserState();
   S.token = r.token; store.set('cvs_token', r.token);
   await loadMe();
   const to = S.after || '#/'; S.after = '';
@@ -918,6 +1083,7 @@ ACT.previewGoogle = () => {
 /* ---------- 第一次登入：完成個人檔案 ---------- */
 function profileFields(u, first) {
   return html`<div class="fld"><span class="lbl">頭像</span><div class="upl"><span id="pf-av">${uAvatar(u, 72)}</span><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button type="button" class="btn ghost sm" data-act="pickAvatar">上傳照片</button>${u.avatarUrl ? html`<button type="button" class="linkbtn" data-act="clearAvatar">移除頭像</button>` : ''}</div></div><input type="hidden" name="avatarUrl" value="${u.avatarUrl || ''}"></div>
+    ${u.verified ? html`<div class="banner" style="margin:0;display:flex;gap:8px;align-items:center">${pIcon(18)}<span>你已通過個人認證。改暱稱或 @ID 後，藍勾勾會取消，需要重新申請。</span></div>` : ''}
     <div class="fld"><label for="pf-nick">暱稱</label><input class="inp" id="pf-nick" name="nickname" maxlength="20" required value="${u.nickname || ''}"></div>
     <div class="fld"><label for="pf-handle">@ID</label><div class="inp-pre"><span>@</span><input class="inp" id="pf-handle" name="handle" maxlength="20" pattern="[A-Za-z0-9_.]{3,20}" required autocapitalize="off" autocomplete="username" spellcheck="false" value="${u.handle || ''}"></div><span class="hint">3–20 個英文、數字、底線或點，別人可以用 @ID 提到你。${first ? '' : '每 30 天可以改一次。'}</span></div>
     <div class="fld"><label for="pf-uid">Free Fire 遊戲 UID（選填）</label><input class="inp" id="pf-uid" name="gameUid" inputmode="numeric" maxlength="15" value="${u.gameUid || ''}"><span class="hint">申請成為戰隊成員時會用到。</span></div>
@@ -933,7 +1099,12 @@ FORM.profile = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
   d.handle = (d.handle || '').replace(/^@/, '');
   const u = S.me.user;
   if (u.handle && d.handle === u.handle) delete d.handle;
-  await api('updateProfile', d);
+  try { await api('updateProfile', d); }
+  catch (e) {
+    if (e.code !== 'VERIFY_DROP') throw e;
+    if (!(await confirmBox('藍勾勾會取消', '改暱稱或 @ID 後，個人認證的藍勾勾會取消，需要重新申請。確定要修改嗎？', '仍要修改', true))) return;
+    await api('updateProfile', Object.assign({}, d, { dropVerify: true }));
+  }
   await loadMe();
   toast('個人檔案已更新');
   if (f.dataset.first) { const to = S.after || '#/'; S.after = ''; go(to); } else go('#/me');
@@ -948,13 +1119,13 @@ ACT.clearAvatar = el => { const inp = $('input[name=avatarUrl]'); if (inp) inp.v
 ACT.logout = async () => {
   if (!(await confirmBox('登出', '要登出 CREWVERSE 嗎？', '登出'))) return;
   try { await api('logout'); } catch (e) { /* ignore */ }
-  S.token = ''; S.me = null; store.del('cvs_token');
+  S.token = ''; S.me = null; store.del('cvs_token'); resetUserState();
   if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   go('#/');
 };
 
 /* ---------- 圖片上傳 ---------- */
-const IMG_RULES = { avatar: [512, 'jpeg'], logo: [512, 'png'], nameimg: [1200, 'png'], bg: [1920, 'jpeg'], post: [1600, 'jpeg'], apply: [1200, 'jpeg'] };
+const IMG_RULES = { avatar: [512, 'jpeg'], logo: [512, 'png'], nameimg: [1200, 'png'], bg: [1920, 'jpeg'], post: [1600, 'jpeg'], apply: [1200, 'jpeg'], dm: [1600, 'jpeg'], story: [1920, 'jpeg'] };
 function readAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('讀不到這個檔案')); r.readAsDataURL(file); }); }
 async function compressImage(file, kind) {
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name)) throw new Error('只接受圖片檔');
@@ -1008,9 +1179,21 @@ function siteNotice() {
   return html`<div class="banner notice">${icon('bell', 18)}<div>${n.text}${n.link ? html` <a href="${safeUrl(n.link)}" target="_blank" rel="noopener">查看</a>` : ''}</div></div>`;
 }
 function myCommunitiesRow() {
-  const list = (S.me.communities || []).slice().sort((a, b) => (b.lastPostAt || '') < (a.lastPostAt || '') ? -1 : 1);
-  return html`${list.map(c => html`<a href="#/c/${c.id}"><span class="ring ${isFresh(c.lastPostAt, 2) ? 'new' : ''}">${cAvatar(c, 56, 18)}</span><span class="nm">${c.shortName || c.name}</span></a>`)}
-    <a href="#/explore" class="add"><span class="ring">${icon('plus', 26)}</span><span class="nm muted">找社群</span></a>`;
+  const tray = S.tray || { items: [], canPost: [] };
+  const live = {}; tray.items.forEach(t => { live[t.community.id] = t; });
+  const rank = c => live[c.id] ? (live[c.id].unseen ? 2 : 1) : 0;
+  const list = (S.me.communities || []).slice().sort((a, b) => {
+    const d = rank(b) - rank(a); if (d) return d;
+    if (rank(a)) return (live[b.id].latestAt || '') < (live[a.id].latestAt || '') ? -1 : 1;
+    return (b.lastPostAt || '') < (a.lastPostAt || '') ? -1 : 1;
+  });
+  return html`${tray.canPost.length ? html`<button class="add st-new" data-act="storyNew"><span class="ring">${icon('plus', 26)}</span><span class="nm">發限動</span></button>` : ''}
+    ${list.map(c => { const st = live[c.id]; return html`<a href="#/c/${c.id}" ${st ? raw('data-act="storyOpen" data-id="' + esc(c.id) + '"') : ''} aria-label="${c.name}${st ? '：有限時動態' : ''}"><span class="ring ${st ? (st.unseen ? 'st' : 'seen') : ''}"><span class="in">${cAvatar(c, 60, 18)}</span>${!st && isFresh(c.lastPostAt, 2) ? html`<i class="fresh" title="有新公告或貼文"></i>` : ''}</span><span class="nm">${c.shortName || c.name}</span></a>`; })}
+    <a href="#/explore" class="add"><span class="ring">${icon('search', 24)}</span><span class="nm muted">找社群</span></a>`;
+}
+async function loadTray() {
+  try { S.tray = await api('storyTray'); } catch (e) { return; }
+  const row = $('.myc'); if (row && S.me) row.innerHTML = val(myCommunitiesRow());
 }
 async function pageHome() {
   const rid = newRid();
@@ -1019,6 +1202,7 @@ async function pageHome() {
     <section class="myc" aria-label="我加入的社群">${myCommunitiesRow()}</section>
     <div class="sec-h"><h2>追蹤中的最新動態</h2><a href="#/explore">找更多社群</a></div>
     <div id="list">${skel(2, 180)}</div>`, { tab: 'home' });
+  loadTray();
   const none = !(S.me.communities || []).length;
   S.list = { action: 'feed', params: {}, offset: 0, rid, kind: 'card', showCommunity: true,
     empty: none ? emptyBox('compass', '還沒有加入任何社群', '去探索看看，加入喜歡的戰隊，最新公告和戰隊動態就會出現在這裡。', html`<a class="btn primary" href="#/explore">探索社群</a>`) : emptyBox('inbox', '還沒有新動態', '你加入的社群發公告或戰隊貼文時，會出現在這裡。') };
@@ -1060,13 +1244,17 @@ function ytBlock(u, embed) {
   if (embed) return html`<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube 影片" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
   return html`<a class="yt" href="${safeUrl(u)}" target="_blank" rel="noopener" aria-label="在 YouTube 觀看"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play">${icon('play', 22)}</span></a>`;
 }
+function authorName(a, size = 14) {
+  const h = profHash(a);
+  return h ? html`<a href="${h}" class="ph-name">${a.nickname}</a>${pBadge(a, size)}` : html`<span class="ph-name">${a.nickname}</span>`;
+}
 function postHead(p, showCommunity) {
   const c = p.community || {}, a = p.author || {};
   if (showCommunity) return html`<header class="ph"><a href="#/c/${c.id}" aria-label="${c.name}">${cAvatar(c, 38, 12)}</a>
-      <div class="ph-who"><div class="ph-l1"><a href="#/c/${c.id}" class="ph-name">${c.name}</a>${c.verified ? vIcon(15) : ''}</div><div class="ph-l2">${a.nickname}${roleTag(a.role)} · ${ago(p.createdAt)}${p.editedAt ? ' · 已編輯' : ''}</div></div>
+      <div class="ph-who"><div class="ph-l1"><a href="#/c/${c.id}" class="ph-name">${c.name}</a>${c.verified ? vIcon(15) : ''}</div><div class="ph-l2">${profHash(a) ? html`<a href="${profHash(a)}">${a.nickname}</a>` : a.nickname}${pBadge(a, 12)}${roleTag(a.role)} · ${ago(p.createdAt)}${p.editedAt ? ' · 已編輯' : ''}</div></div>
       <button class="icbtn sm" data-act="postMenu" data-id="${p.id}" aria-label="貼文選項">${icon('more')}</button></header>`;
-  return html`<header class="ph">${uAvatar(a, 38)}
-      <div class="ph-who"><div class="ph-l1"><span class="ph-name">${a.nickname}</span>${roleTag(a.role)}</div><div class="ph-l2">${a.handle ? '@' + a.handle + ' · ' : ''}${ago(p.createdAt)}${p.editedAt ? ' · 已編輯' : ''}</div></div>
+  return html`<header class="ph">${profHash(a) ? html`<a href="${profHash(a)}" aria-label="${a.nickname} 的個人檔案">${uAvatar(a, 38)}</a>` : uAvatar(a, 38)}
+      <div class="ph-who"><div class="ph-l1">${authorName(a)}${roleTag(a.role)}</div><div class="ph-l2">${a.handle ? '@' + a.handle + ' · ' : ''}${ago(p.createdAt)}${p.editedAt ? ' · 已編輯' : ''}</div></div>
       <button class="icbtn sm" data-act="postMenu" data-id="${p.id}" aria-label="貼文選項">${icon('more')}</button></header>`;
 }
 function postFoot(p) {
@@ -1306,10 +1494,13 @@ async function pageCommunity(id, tab) {
 }
 function heroBlock(c, opts = {}) {
   const t = hexOk(c.themeColor);
+  const st = (!opts.preview && c.stories) || {};
+  const ring = st.count ? (st.unseen ? 'st' : 'seen') : '';
+  const av = html`<span class="hav ${ring}">${cAvatar(c, 76, 24)}</span>`;
   return html`<div class="hero" style="--t:${t}"><div class="hero-bg">${heroBg(c)}</div><div class="hero-fade"></div>
     ${opts.preview ? '' : html`<div class="hero-top"><button class="icbtn" data-act="back" data-fallback="#/explore" aria-label="返回">${icon('back')}</button><div class="grp"><button class="icbtn" data-act="cShare" aria-label="分享社群">${icon('share', 20)}</button><button class="icbtn" data-act="cMore" aria-label="更多">${icon('more', 20)}</button></div></div>`}
   </div>
-  <div class="cid">${cAvatar(c, 76, 24)}
+  <div class="cid"><div class="hav-wrap">${st.count ? html`<button class="hav-btn" data-act="cStories" aria-label="看「${c.name}」的限時動態">${av}</button>` : av}${!opts.preview && c.perm && c.perm.canStory ? html`<button class="hav-plus" data-act="storyNew" data-id="${c.id}" aria-label="發限時動態">${icon('plus', 16)}</button>` : ''}</div>
     <div class="cname-row">${nameHtml(c)}${c.verified ? vIcon(24) : ''}</div>
     ${(c.badges || []).length ? html`<div class="cbadges">${c.badges.map(b => html`<span class="cbadge">${icon(b.key === 'champion' ? 'crown' : 'badge', 14)}${b.label}</span>`)}</div>` : ''}
     ${c.slogan ? html`<p class="cslogan">${c.slogan}</p>` : ''}
@@ -1317,14 +1508,20 @@ function heroBlock(c, opts = {}) {
   </div>`;
 }
 function communityActions(c) {
-  const pm = c.perm || {}, t = hexOk(c.themeColor);
+  const pm = c.perm || {}, t = hexOk(c.themeColor), dm = c.dm || {};
   const out = [];
-  if (pm.isAdmin) out.push(html`<a class="btn primary" href="#/c/${c.id}/manage">${icon('settings', 18)}管理社群${c.pendingRequests ? html` <span class="badge" style="background:#111;color:var(--ac)">${c.pendingRequests}</span>` : ''}</a>`);
-  if (c.my.status === 'active') out.push(html`<button class="btn ghost" data-act="joinedMenu">${icon('check', 18)}已加入${pm.role === 'owner' ? '・隊長' : pm.role === 'admin' ? '・管理員' : pm.role === 'member' ? '・戰隊成員' : ''}</button>`);
-  else if (c.my.status === 'pending') out.push(html`<button class="btn ghost" data-act="cancelJoin">審核中・點這裡取消</button>`);
+  if (pm.isAdmin) {
+    out.push(html`<a class="btn primary" href="#/c/${c.id}/manage">${icon('settings', 18)}管理社群${c.pendingRequests ? html` <span class="badge" style="background:#111;color:var(--ac)">${c.pendingRequests}</span>` : ''}</a>`);
+    out.push(html`<a class="btn ghost" href="#/dm/box/${c.id}">${icon('chat', 18)}收件匣${c.dmUnread ? html` <span class="badge">${c.dmUnread}</span>` : ''}</a>`);
+  } else if (c.my.status === 'active') {
+    out.push(html`<button class="btn ghost" data-act="joinedMenu">${icon('check', 18)}${pm.role === 'member' ? '戰隊成員' : '已加入'}</button>`);
+    out.push(dm.reason ? html`<button class="btn ghost" data-act="dmNo" data-r="${dm.reason}">${icon('chat', 18)}傳訊息</button>` : html`<a class="btn ghost" href="#/dm/c/${c.id}">${icon('chat', 18)}傳訊息</a>`);
+  } else if (c.my.status === 'pending') out.push(html`<button class="btn ghost" data-act="cancelJoin">審核中・點這裡取消</button>`);
   else out.push(html`<button class="btn" style="background:${t};color:${onColor(t)}" data-act="join">${c.joinMode === 'open' ? '加入社群' : '申請加入'}</button>`);
   return html`${out}`;
 }
+ACT.dmNo = el => toast(el.dataset.r, 'err');
+ACT.cStories = () => { if (S.c) openStories([S.c.id]); };
 function renderCommunity(c, tab) {
   setPage(html`${heroBlock(c)}
     ${c.status === 'suspended' ? html`<div class="banner bad">這個社群目前停權中，只有社群管理者看得到。有疑問可以到「我的 → 處分與申訴」。</div>` : ''}
@@ -1383,7 +1580,7 @@ function aboutTab(c) {
     ${c.intro ? html`<section class="card"><h3>隊伍介紹</h3><p>${c.intro}</p></section>` : ''}
     ${memberCta ? html`<section class="card"><h3>你是這支戰隊的隊員嗎？</h3><p class="muted small" style="margin-bottom:12px">申請成為戰隊成員後，就能在「戰隊」區發文，名字旁也會顯示「戰隊成員」。隊長審核通過才會生效。</p>${c.memberRequest ? html`<button class="btn ghost block" disabled>已送出，等待隊長審核</button>` : html`<button class="btn primary block" data-act="applyMember">申請成為戰隊成員</button>`}</section>` : ''}
     <section class="card"><h3>隊員</h3>${(c.roster || []).length ? html`<div class="links">${c.roster.map(r => html`<span class="chip">${r.name}${r.uid ? html`<span class="tiny" style="margin-left:4px">${r.uid}</span>` : ''}</span>`)}</div>` : html`<p class="muted small">還沒有填寫隊員</p>`}</section>
-    ${c.team.length ? html`<section class="card"><h3>社群管理與戰隊成員</h3>${c.team.map(u => html`<div class="mrow">${uAvatar(u, 40)}<div class="nm"><b>${u.nickname}${roleTag(u.role)}</b><span>${u.handle ? '@' + u.handle : ''}</span></div></div>`)}</section>` : ''}
+    ${c.team.length ? html`<section class="card"><h3>社群管理與戰隊成員</h3>${c.team.map(u => html`<a class="mrow" href="${profHash(u) || '#/c/' + c.id + '/about'}">${uAvatar(u, 40)}<div class="nm"><b>${u.nickname}${pBadge(u, 14)}${roleTag(u.role)}</b><span>${u.handle ? '@' + u.handle : ''}</span></div></a>`)}</section>` : ''}
     ${(c.records || []).length ? html`<section class="card"><h3>銳能賽事紀錄</h3><div class="links">${c.records.map(r => html`<span class="chip">${r}</span>`)}</div></section>` : ''}
     ${Object.keys(L).length ? html`<section class="card"><h3>官方連結</h3><div class="links">${Object.keys(L).map(k => html`<a class="btn ghost sm" href="${safeUrl(L[k])}" target="_blank" rel="noopener">${icon('link', 16)}${linkNames[k] || k}</a>`)}</div></section>` : ''}
     <section class="card"><div class="kv"><span>成員</span><span>${c.followerCount} 位</span></div><div class="kv"><span>加入方式</span><span>${c.joinMode === 'open' ? '直接加入' : '需要審核'}</span></div><div class="kv"><span>開通日期</span><span>${fdateFull(c.approvedAt)}</span></div>${c.verified ? html`<div class="kv"><span>黃勾勾認證</span><span>${fdateFull(c.verifiedAt)}</span></div>` : ''}</section>
@@ -1435,7 +1632,7 @@ async function pagePost(id) {
       <a href="#/c/${c.id}" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">${cAvatar(c, 30, 10)}<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</b>${c.verified ? vIcon(15) : ''}</a>${right}</header>
     <article class="pd" data-pid="${p.id}">
       ${p.kind === 'notice' ? html`<div style="margin-top:6px">${p.pinned ? html`<span class="tag pin" style="margin-right:6px">${icon('pin', 12)}置頂</span>` : ''}<span class="tag">${p.category}</span></div><h2 class="pd-title">${p.title}</h2>` : ''}
-      <header class="ph">${uAvatar(p.author, 40)}<div class="ph-who"><div class="ph-l1"><span class="ph-name">${p.author.nickname}</span>${roleTag(p.author.role)}</div><div class="ph-l2">${p.author.handle ? '@' + p.author.handle + ' · ' : ''}${fdateFull(p.createdAt)} ${new Date(ms(p.createdAt)).toTimeString().slice(0, 5)}${p.editedAt ? ' · 已編輯' : ''}</div></div></header>
+      <header class="ph">${profHash(p.author) ? html`<a href="${profHash(p.author)}" aria-label="${p.author.nickname} 的個人檔案">${uAvatar(p.author, 40)}</a>` : uAvatar(p.author, 40)}<div class="ph-who"><div class="ph-l1">${authorName(p.author, 15)}${roleTag(p.author.role)}</div><div class="ph-l2">${p.author.handle ? '@' + p.author.handle + ' · ' : ''}${fdateFull(p.createdAt)} ${new Date(ms(p.createdAt)).toTimeString().slice(0, 5)}${p.editedAt ? ' · 已編輯' : ''}</div></div></header>
       ${p.body ? html`<div class="pbody">${raw(fmtText(p.body))}</div>` : ''}
       ${imgGrid(p)}${ytBlock(p.youtube, true)}${postFoot(p)}
     </article>
@@ -1446,8 +1643,8 @@ async function pagePost(id) {
 }
 function repliesHtml(list) {
   if (!list.length) return html`<p class="muted small" style="padding:4px 16px 20px">還沒有回覆，來留下第一則吧。</p>`;
-  const one = (r, child) => html`<div class="rep ${child ? 'child' : ''}" id="r-${r.id}">${r.deleted ? html`<span class="uav" style="width:36px;height:36px;font-size:14px">·</span>` : uAvatar(r.author, child ? 30 : 36)}
-    <div class="rb">${r.deleted ? html`<p class="del">這則留言已刪除</p>` : html`<div class="who">${r.author.nickname}${roleTag(r.author.role)}<small>${ago(r.createdAt)}</small></div><p>${raw(fmtText(r.body))}</p>
+  const one = (r, child) => html`<div class="rep ${child ? 'child' : ''}" id="r-${r.id}">${r.deleted ? html`<span class="uav" style="width:36px;height:36px;font-size:14px">·</span>` : profHash(r.author) ? html`<a href="${profHash(r.author)}" aria-label="${r.author.nickname} 的個人檔案">${uAvatar(r.author, child ? 30 : 36)}</a>` : uAvatar(r.author, child ? 30 : 36)}
+    <div class="rb">${r.deleted ? html`<p class="del">這則留言已刪除</p>` : html`<div class="who">${profHash(r.author) ? html`<a href="${profHash(r.author)}">${r.author.nickname}</a>` : r.author.nickname}${pBadge(r.author, 13)}${roleTag(r.author.role)}<small>${ago(r.createdAt)}</small></div><p>${raw(fmtText(r.body))}</p>
       <div class="ra"><button data-act="replyTo" data-id="${r.id}" data-h="${r.author.handle}" data-n="${r.author.nickname}">回覆</button>${r.canDelete ? html`<button data-act="delReply" data-id="${r.id}">刪除</button>` : ''}${S.me && r.author.id !== S.me.user.id ? html`<button data-act="repReply" data-id="${r.id}">檢舉</button>` : ''}</div>`}</div></div>`;
   return html`${list.map(r => html`${one(r)}${(r.children || []).map(k => one(k, true))}`)}`;
 }
@@ -1516,6 +1713,9 @@ function linkHash(l) {
   if (l.page === 'apply') return '#/apply';
   if (l.page === 'appeal') return '#/appeal';
   if (l.page === 'me') return '#/me';
+  if (l.page === 'profile') return '#/u/' + l.id;
+  if (l.page === 'verifyMe') return '#/verify-me';
+  if (l.page === 'dm') return '#/dm/' + l.id;
   return '';
 }
 ACT.openNoti = el => { const n = S.notis[Number(el.dataset.i)]; const h = linkHash(n && n.link); if (h) go(h); };
@@ -1540,13 +1740,14 @@ function drawMe(keep) {
   } else card = html`<section class="cta"><h2>想幫你的戰隊開一個社群？</h2><p>通過審核後，就能佈置主題色、背景和隊名字體，還能申請黃勾勾認證。</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a class="btn primary" href="#/apply">申請社群</a><a class="link-muted" style="text-decoration:underline" href="#/rules">先看申請須知</a></div>${m.application && m.application.status === 'rejected' && m.application.reapplyAt && ms(m.application.reapplyAt) > Date.now() ? html`<p class="small" style="margin:10px 0 0;color:#FFB3B5">上次申請未通過，${fdateFull(m.application.reapplyAt)} 後可以再申請。</p>` : ''}</section>`;
   setPage(html`<header class="top"><h1>我的</h1><a class="icbtn" href="#/me/account" aria-label="帳號設定">${icon('settings')}</a></header>
     ${u.restrictUntil ? html`<div class="banner warn">你的帳號限制發言到 ${fdateFull(u.restrictUntil)}。<a href="#/appeal">查看處分與申訴</a></div>` : ''}
-    <div class="prof">${uAvatar(u, 76)}<div class="nm"><b>${u.nickname}</b><span>@${u.handle}</span>${u.gameUid ? html`<small>遊戲 UID ${u.gameUid}</small>` : ''}</div></div>
+    <div class="prof">${uAvatar(u, 76)}<div class="nm"><b><span>${u.nickname}</span>${pBadge(u, 18)}</b><span>@${u.handle}</span>${u.verified ? html`<span class="vlabel">${pIcon(14)}已認證・${u.verifiedLabel}</span>` : u.gameUid ? html`<small>遊戲 UID ${u.gameUid}</small>` : ''}</div></div>
     ${u.bio ? html`<p class="bio">${u.bio}</p>` : ''}
-    <div class="pad" style="margin-top:12px"><a class="btn ghost block" href="#/me/edit">編輯個人檔案</a></div>
+    <div class="pad row-btns" style="margin-top:12px"><a class="btn ghost" href="#/me/edit">編輯個人檔案</a><a class="btn ghost" href="#/u/${u.handle}">查看公開頁</a></div>
     ${card}
     <div class="sec-h"><h2>我加入的社群</h2><span class="tiny" style="padding-right:6px">${m.communities.length} 個</span></div>
     ${m.communities.length ? html`<div class="jlist">${m.communities.map(c => html`<a class="jrow" href="#/c/${c.id}">${cAvatar(c, 44, 14)}<span class="nm"><b>${c.name}${roleTag(c.role)}</b><span>${c.lastPostAt ? '最近更新 ' + ago(c.lastPostAt) : '還沒有公告'}</span></span>${icon('go', 18, 'go')}</a>`)}</div>` : html`<p class="muted small pad">還沒有加入社群，<a href="#/explore" style="text-decoration:underline">去探索看看</a>。</p>`}
     <div class="card mlist">
+      <a class="mitem" href="#/verify-me">${pIcon(20)}<span class="lbl">個人認證（藍勾勾）</span>${u.verified ? html`<span class="tag ok">已認證</span>` : ''}${icon('go', 18, 'go')}</a>
       <a class="mitem" href="#/me/apps">${icon('inbox', 20)}<span class="lbl">我的申請紀錄</span>${icon('go', 18, 'go')}</a>
       <a class="mitem" href="#/appeal">${icon('shield', 20)}<span class="lbl">處分與申訴</span>${icon('go', 18, 'go')}</a>
       <a class="mitem" href="#/rules">${icon('book', 20)}<span class="lbl">社群規範與申請須知</span>${icon('go', 18, 'go')}</a>
@@ -1685,7 +1886,7 @@ FORM.apply = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
 });
 
 /* ---------- 處分與申訴 ---------- */
-const SANC = { warn: '警告', restrict: '限制發言', ban: '帳號停權', suspend: '社群停權', revokeVerify: '撤銷黃勾勾' };
+const SANC = { warn: '警告', restrict: '限制發言', ban: '帳號停權', suspend: '社群停權', revokeVerify: '撤銷黃勾勾', revokePersonal: '撤銷藍勾勾' };
 async function pageAppeal() {
   const rid = newRid();
   setPage(html`${topBar('處分與申訴', { back: '#/me' })}<div id="sl">${skel(2, 100)}</div>`, { tab: 'me', title: '處分與申訴' });
@@ -1719,8 +1920,23 @@ function pageRules() {
       <ol><li>社群開通滿 14 天，而且發過至少 3 則公告或戰隊貼文。</li><li>至少 2 位隊員加入社群，成為「戰隊成員」。</li><li>參加過銳能賽事；或把銳能提供的驗證碼放在戰隊官方 IG、YouTube 或 Discord 的簡介或公告 24 小時，證明是本人經營。</li><li>近 90 天沒有嚴重違規。</li></ol>
       <p style="margin:10px 0 6px">遇到以下情況，黃勾勾會被撤銷：</p><ul><li>冒名、或把社群私下轉讓、買賣</li><li>改隊名沒有重新審核（送出改名申請後，審核期間黃勾勾會暫時隱藏）</li><li>戰隊解散，或連續 90 天沒有公告、沒有貼文</li><li>嚴重違規</li></ul>
       <p style="margin:10px 0 0">黃勾勾不能買賣或轉讓。沒有通過的話，30 天後可以再申請。</p></div>
-    <div class="card rules" style="margin:12px 16px 0"><h3>四、標章</h3><ul><li><b>季盃冠軍、RAA 得主</b>：銳能依比賽結果核發，永久有效。</li><li><b>元老戰隊</b>：參加滿 3 個賽季，由負責人申請，永久有效。</li><li><b>官方合作</b>：銳能核發，合作期間有效。</li><li><b>新銳戰隊</b>：第一次參加賽季，由負責人申請，賽季結束後失效。</li></ul><p style="margin:8px 0 0">社群頁最多顯示 3 個標章，負責人可以自己選。</p></div>
-    <div class="card rules" style="margin:12px 16px 0"><h3>五、違規處理與申訴</h3><ul><li><b>輕微</b>：警告，或刪除內容。</li><li><b>中度</b>：限制發言 7 天，或撤銷黃勾勾。</li><li><b>嚴重</b>：帳號或社群停權。</li></ul><p style="margin:8px 0 0">收到處分 7 天內可以在「我的 → 處分與申訴」申訴一次，會由另一位管理員複審。社群管理員可以刪除社群內的貼文和留言、禁言或移出成員。</p></div>
+    <div class="card rules" style="margin:12px 16px 0"><h3>四、個人認證（藍勾勾）</h3><p style="margin:0 0 6px">藍勾勾代表「這個帳號是本人」，給選手、實況主、賽評這些公眾人物申請。前三項要先符合，再依身分附上證明：</p>
+      <ol><li>帳號建立滿 30 天。</li><li>個人檔案完整：有頭像、@ID 和簡介。</li><li>近 90 天沒有限制發言或停權紀錄。</li><li>能證明身分：<b>選手</b>要是戰隊社群的「戰隊成員」；<b>實況主／創作者</b>要把銳能提供的驗證碼放在頻道或帳號簡介 24 小時；<b>賽評／主播</b>和<b>工作人員</b>要寫下合作過的賽事或單位。</li></ol>
+      <p style="margin:10px 0 6px">遇到以下情況，藍勾勾會取消或被撤銷：</p><ul><li>改暱稱或 @ID（改完要重新申請）</li><li>冒用他人身分、頻道，或提供不實證明</li><li>帳號被停權或嚴重違規</li></ul>
+      <p style="margin:10px 0 0">藍勾勾不能買賣或轉讓。沒有通過的話，30 天後可以再申請。</p></div>
+    <div class="card rules" style="margin:12px 16px 0"><h3>五、標章</h3><ul><li><b>季盃冠軍、RAA 得主</b>：銳能依比賽結果核發，永久有效。</li><li><b>元老戰隊</b>：參加滿 3 個賽季，由負責人申請，永久有效。</li><li><b>官方合作</b>：銳能核發，合作期間有效。</li><li><b>新銳戰隊</b>：第一次參加賽季，由負責人申請，賽季結束後失效。</li></ul><p style="margin:8px 0 0">社群頁最多顯示 3 個標章，負責人可以自己選。</p></div>
+    <div class="card rules" style="margin:12px 16px 0"><h3>六、私訊</h3><ul>
+      <li>加入社群的成員可以在社群頁按「傳訊息」私訊戰隊。訊息由隊長和社群管理員以社群身分回覆，粉絲看不到是哪一位回的。</li>
+      <li>有新私訊時，「訊息」分頁會顯示數字，不會另外寄 Gmail。</li>
+      <li>社群可以關閉粉絲私訊，也可以封鎖騷擾的帳號；社群禁用字詞也會套用在私訊。</li>
+      <li>請不要在私訊裡提供或索取密碼、驗證碼，也不要私下交易。看到可疑訊息請按訊息旁的「檢舉」，銳能會處理。</li>
+      <li>私訊裡的照片會以連結的方式保存，請不要傳身分證件、帳號密碼截圖這類敏感照片。</li></ul></div>
+    <div class="card rules" style="margin:12px 16px 0"><h3>七、限時動態</h3><ul>
+      <li>隊長、社群管理員和戰隊成員可以發限時動態，24 小時後會自動消失。</li>
+      <li>所有人都能在社群頁點頭像觀看；你加入的社群有新的限動時，會出現在首頁上方。</li>
+      <li>只有隊長、社群管理員和戰隊成員看得到「看過的人」名單。</li>
+      <li>回覆限時動態會變成私訊，傳給那個社群。限時動態一樣要遵守社群規範，可以檢舉。</li></ul></div>
+    <div class="card rules" style="margin:12px 16px 0"><h3>八、違規處理與申訴</h3><ul><li><b>輕微</b>：警告，或刪除內容。</li><li><b>中度</b>：限制發言 7 天，或撤銷黃勾勾、藍勾勾。</li><li><b>嚴重</b>：帳號或社群停權。</li></ul><p style="margin:8px 0 0">收到處分 7 天內可以在「我的 → 處分與申訴」申訴一次，會由另一位管理員複審。社群管理員可以刪除社群內的貼文、留言和限時動態，也可以禁言或移出成員。</p></div>
     <p class="tiny" style="text-align:center;margin:20px 16px 0">銳能娛樂 REBORN ENTERTAINMENT 保留修改規範的權利，修改後會在網站公告。</p>`, { tab: logged ? 'me' : '', nav: logged, title: '社群規範' });
 }
 
@@ -1825,7 +2041,7 @@ async function mRequests() {
   S.reqs = d.items;
   const badge = $('.mtabs [data-tab=requests] .badge'); if (badge) { badge.hidden = !d.items.length; badge.textContent = d.items.length; }
   if (!d.items.length) { $('#mbox').innerHTML = val(emptyBox('inbox', '沒有待審核的申請', '有人申請加入社群或申請成為戰隊成員時，你會收到 Gmail 和網站通知。')); return; }
-  $('#mbox').innerHTML = val(html`<p class="muted small pad" style="margin:6px 0 4px">共 ${d.items.length} 筆待審核，越早送出的排越前面。</p><div class="card mlist" style="margin-top:6px">${d.items.map((a, i) => html`<div class="req"><div class="top-r">${uAvatar(a.user, 40)}<div class="nm"><b>${a.user.nickname}</b><span>${a.user.handle ? '@' + a.user.handle + '・' : ''}${ago(a.createdAt)}</span></div><span class="tag ${a.type === 'member' ? 'warn' : ''}">${a.typeLabel}</span></div>
+  $('#mbox').innerHTML = val(html`<p class="muted small pad" style="margin:6px 0 4px">共 ${d.items.length} 筆待審核，越早送出的排越前面。</p><div class="card mlist" style="margin-top:6px">${d.items.map((a, i) => html`<div class="req"><div class="top-r">${uAvatar(a.user, 40)}<div class="nm"><b>${a.user.nickname}${pBadge(a.user, 14)}</b><span>${a.user.handle ? '@' + a.user.handle + '・' : ''}${ago(a.createdAt)}</span></div><span class="tag ${a.type === 'member' ? 'warn' : ''}">${a.typeLabel}</span></div>
     <div class="detail">${a.type === 'member' ? html`遊戲名稱：${a.payload.gameName}<br>遊戲 UID：${a.payload.gameUid}${a.payload.note ? html`<br>留言：${a.payload.note}` : ''}` : a.payload && a.payload.note ? html`留言：${a.payload.note}` : html`<span class="muted">沒有留言</span>`}</div>
     <div class="acts"><button class="btn primary sm" data-act="reqOk" data-i="${i}">通過</button><button class="btn ghost sm" data-act="reqNo" data-i="${i}">拒絕</button></div></div>`)}</div>`);
 }
@@ -1853,7 +2069,7 @@ async function loadMembers() {
   let d; try { d = await api('listMembers', { id: S.c.id, q: S.memQ || '', role: S.memRole }); } catch (e) { if ($('#mem-list')) $('#mem-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
   if (rid !== S.rid || S.mtab !== 'members' || !$('#mem-list')) return;
   S.mems = d.items;
-  $('#mem-list').innerHTML = d.items.length ? val(html`<p class="tiny pad" style="margin:8px 0 0">共 ${d.total} 位</p><div class="jlist">${d.items.map((u, i) => html`<button class="jrow" style="width:100%;text-align:left" data-act="memMenu" data-i="${i}">${uAvatar(u, 42)}<span class="nm"><b>${u.nickname}${u.role !== 'follower' ? roleTag(u.role) : ''}${u.muteUntil ? html`<span class="tag bad" style="margin-left:6px">禁言中</span>` : ''}</b><span>${u.handle ? '@' + u.handle + '・' : ''}${fdateFull(u.joinedAt)} 加入</span></span>${u.role === 'owner' ? '' : icon('more', 20, 'go')}</button>`)}</div>`) : val(emptyBox('users', '找不到成員', ''));
+  $('#mem-list').innerHTML = d.items.length ? val(html`<p class="tiny pad" style="margin:8px 0 0">共 ${d.total} 位</p><div class="jlist">${d.items.map((u, i) => html`<button class="jrow" style="width:100%;text-align:left" data-act="memMenu" data-i="${i}">${uAvatar(u, 42)}<span class="nm"><b>${u.nickname}${pBadge(u, 14)}${u.role !== 'follower' ? roleTag(u.role) : ''}${u.muteUntil ? html`<span class="tag bad" style="margin-left:6px">禁言中</span>` : ''}</b><span>${u.handle ? '@' + u.handle + '・' : ''}${fdateFull(u.joinedAt)} 加入</span></span>${u.role === 'owner' ? '' : icon('more', 20, 'go')}</button>`)}</div>`) : val(emptyBox('users', '找不到成員', ''));
 }
 ACT.memMenu = el => {
   const u = S.mems[Number(el.dataset.i)], c = S.c, isOwner = c.perm.isOwner;
@@ -1961,6 +2177,7 @@ async function mSettings() {
     <section class="card">
       <div class="toggle"><div><b>加入需要審核</b><span>開啟時，申請加入會寄 Gmail 給隊長和社群管理員審核；關閉時任何人都能直接加入。</span></div><label class="sw-t"><input type="checkbox" id="st-join" ${c.joinMode !== 'open' ? raw('checked') : ''} aria-label="加入需要審核"><i></i></label></div>
       <div class="toggle" style="border-top:1px solid var(--line)"><div><b>開放粉絲區發文</b><span>關閉後，一般成員只能回覆，不能在粉絲區發文。</span></div><label class="sw-t"><input type="checkbox" id="st-fan" ${c.fanPosting ? raw('checked') : ''} aria-label="開放粉絲區發文"><i></i></label></div>
+      <div class="toggle" style="border-top:1px solid var(--line)"><div><b>開放粉絲私訊</b><span>關閉後，粉絲不能傳新的訊息給社群；已經在聊的對話，你們仍然可以回覆。</span></div><label class="sw-t"><input type="checkbox" id="st-dm" ${!c.dmClosed ? raw('checked') : ''} aria-label="開放粉絲私訊"><i></i></label></div>
     </section>
     <section class="card" style="padding:16px"><form class="form" style="padding:0" data-form="keywords"><div class="fld"><label for="st-kw">社群禁用字詞</label><textarea class="inp" id="st-kw" name="keywords" placeholder="用逗號或換行分開，例如：代練, 賣號" style="min-height:76px">${(c.keywords || []).join('、')}</textarea><span class="hint">含有這些字的貼文和回覆會無法送出。最多 50 個。</span></div><button class="btn ghost sm" style="align-self:flex-start">儲存禁用字詞</button></form></section>
     ${owner ? html`<section class="card" style="padding:16px"><h3 style="margin:0 0 4px;font-size:15px">修改隊名</h3>
@@ -1974,6 +2191,7 @@ async function mSettings() {
   const save = async (patch, label) => { try { S.c = await api('updateCommunity', Object.assign({ id: c.id }, patch)); toast(label); } catch (e) { toast(e.message, 'err'); mSettings(); } };
   $('#st-join').onchange = e => save({ joinMode: e.target.checked ? 'approval' : 'open' }, e.target.checked ? '加入改為需要審核' : '加入改為直接加入');
   $('#st-fan').onchange = e => save({ fanPosting: e.target.checked }, e.target.checked ? '已開放粉絲區發文' : '已關閉粉絲區發文');
+  $('#st-dm').onchange = e => save({ dmClosed: !e.target.checked }, e.target.checked ? '已開放粉絲私訊' : '已關閉粉絲私訊');
 }
 FORM.keywords = (f, d, btn) => busy(btn, async () => { S.c = await api('updateCommunity', { id: S.c.id, keywords: d.keywords.split(/[,，、\n]/).map(s => s.trim()).filter(Boolean) }); toast('已儲存'); });
 FORM.rename = (f, d, btn) => busy(btn, async () => {
@@ -1984,6 +2202,745 @@ FORM.transfer = (f, d, btn) => busy(btn, async () => {
   const opt = f.querySelector('select').selectedOptions[0];
   if (!(await confirmBox('送出移交申請', '要把社群交給 ' + opt.textContent + ' 嗎？通過後你會變成社群管理員。', '送出', true))) return;
   await api('requestTransfer', { id: S.c.id, toUserId: d.toUserId, reason: d.reason }); toast('移交申請已送出'); mSettings();
+});
+
+/* ---------- 限時動態：觀看 ---------- */
+const STORY_MS = 6000;
+let SV = null;
+function storyQueueFrom(cid) {
+  const ids = ((S.tray && S.tray.items) || []).map(t => t.community.id);
+  const i = ids.indexOf(cid);
+  return i >= 0 ? ids.slice(i) : [cid];
+}
+ACT.storyOpen = el => openStories(storyQueueFrom(el.dataset.id));
+ACT.dmStory = el => { const m = S.dm && S.dm.msgs[Number(el.dataset.i)]; if (m && m.story && !m.story.expired) openStories([S.dm.t.community.id], { at: m.story.id }); };
+function closeStories() {
+  if (!SV) return;
+  const v = SV; SV = null;
+  cancelAnimationFrame(v.raf); clearTimeout(v.seenT);
+  flushSeen(v);
+  document.removeEventListener('keydown', v.key);
+  v.el.remove();
+  if (!$('.sheet-wrap') && !$('.story')) document.body.classList.remove('modal-open');
+  const touched = Object.keys(v.touched);
+  if (S.tray && touched.length) {
+    touched.forEach(cid => { const t = S.tray.items.find(x => x.community.id === cid); if (t) t.unseen = v.touched[cid]; });
+    const row = $('.myc'); if (row && S.me) row.innerHTML = val(myCommunitiesRow());
+  }
+  if (S.c && v.touched[S.c.id] != null && S.c.stories && $('.hav')) {
+    S.c.stories.unseen = v.touched[S.c.id];
+    const h = $('.hav'); h.classList.toggle('st', !!S.c.stories.unseen); h.classList.toggle('seen', !S.c.stories.unseen);
+  }
+  if (v.deleted && /^(#\/?|#\/c\/[\w-]+(\/\w+)?)?$/.test(location.hash)) setTimeout(route, 0);
+}
+async function openStories(queue, opts = {}) {
+  closeStories(); closeEditor();
+  const el = document.createElement('div');
+  el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '限時動態');
+  el.innerHTML = '<div class="st-frame"><div class="st-media"><span class="st-spin"></span></div><div class="st-bot"></div></div>';
+  document.body.appendChild(el); document.body.classList.add('modal-open');
+  SV = { el, queue: queue.slice(), qi: 0, data: null, list: [], i: 0, elapsed: 0, last: 0, paused: false, hold: false, raf: 0, ready: false, seenQ: [], seenT: 0, touched: {}, deleted: false, suppress: false };
+  bindStory(SV);
+  await loadStoryGroup(0, opts.at);
+}
+async function loadStoryGroup(qi, at) {
+  const v = SV; if (!v) return;
+  if (qi < 0 || qi >= v.queue.length) { closeStories(); return; }
+  cancelAnimationFrame(v.raf);
+  v.qi = qi; v.ready = false;
+  let d;
+  try { d = await api('storyList', { communityId: v.queue[qi] }); }
+  catch (e) { if (SV === v) { toast(e.message, 'err'); closeStories(); } return; }
+  if (SV !== v) return;
+  if (!d.items.length) {
+    v.touched[v.queue[qi]] = 0;
+    if (qi + 1 < v.queue.length) return loadStoryGroup(qi + 1);
+    toast('這些限時動態已經過期了'); closeStories(); return;
+  }
+  v.data = d; v.list = d.items;
+  let i = at === 'last' ? d.items.length - 1 : at ? d.items.findIndex(x => x.id === at) : -1;
+  if (i < 0) i = d.items.findIndex(x => !x.seen);
+  v.i = i < 0 ? 0 : i;
+  showStory();
+}
+function storyBottom(d, st) {
+  if (st.viewCount != null) return html`<button class="st-views" data-sv="viewers">${icon('eye', 20)}<span>${st.viewCount ? st.viewCount + ' 人看過' : '還沒有人看過'}</span></button>`;
+  if (d.replyReason === '') return html`<form class="st-reply" data-sv-form><label class="sr" for="st-in">回覆限時動態</label><input id="st-in" name="body" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="回覆 ${d.community.shortName || d.community.name}…"><button class="st-send" aria-label="傳送">${icon('send', 22)}</button></form>`;
+  return html`<p class="st-note">${d.replyReason === '加入社群後才能傳訊息' ? '加入社群後就能回覆限時動態' : d.replyReason}</p>`;
+}
+function showStory() {
+  const v = SV; if (!v) return;
+  const d = v.data, st = v.list[v.i], c = d.community, a = st.author || {};
+  cancelAnimationFrame(v.raf);
+  v.elapsed = 0; v.last = 0; v.ready = false;
+  const frame = v.el.querySelector('.st-frame');
+  frame.innerHTML = val(html`<div class="st-media">
+      <span class="st-spin"></span>
+      <img class="st-img" src="${imgSrc(st.imageUrl)}" alt="${st.alt || '限時動態'}" draggable="false">
+      <div class="st-shade"></div>
+      <div class="st-top">
+        <div class="st-bars">${v.list.map((x, k) => html`<i><b style="width:${k < v.i ? 100 : 0}%"></b></i>`)}</div>
+        <div class="st-head">
+          <button data-sv="go" aria-label="前往「${c.name}」" style="display:flex">${cAvatar(c, 34, 11)}</button>
+          <div class="st-who"><div class="l1"><button data-sv="go">${c.shortName || c.name}</button>${c.verified ? vIcon(14) : ''}<span>${ago(st.createdAt)}</span></div><div class="l2">${a.nickname}${pBadge(a, 12)}${roleTag(a.role)}</div></div>
+          <button class="icbtn sm" data-sv="pause" aria-label="暫停">${icon(v.paused ? 'play' : 'pause', 20)}</button>
+          <button class="icbtn sm" data-sv="more" aria-label="限時動態選項">${icon('more', 20)}</button>
+          <button class="icbtn sm" data-sv="x" aria-label="關閉">${icon('close', 22)}</button>
+        </div>
+      </div>
+      <button class="st-tap l" data-sv="prev" aria-label="上一則"></button><button class="st-tap r" data-sv="next" aria-label="下一則"></button>
+    </div>
+    <div class="st-bot">${storyBottom(d, st)}</div>`);
+  const img = frame.querySelector('.st-img');
+  const start = () => {
+    if (SV !== v || v.list[v.i] !== st || v.ready) return;
+    const sp = frame.querySelector('.st-spin'); if (sp) sp.remove();
+    v.ready = true; markSeen(v, st);
+    v.raf = requestAnimationFrame(storyTick);
+  };
+  if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = start; }
+  const nx = v.list[v.i + 1]; if (nx) { const pre = new Image(); pre.src = imgSrc(nx.imageUrl); }
+}
+function storyBlocked(v) {
+  if (v.paused || v.hold || !v.ready || document.hidden || $('.sheet-wrap')) return true;
+  const ae = document.activeElement;
+  return !!(ae && ae.closest && ae.closest('.st-reply'));
+}
+function storyTick(now) {
+  const v = SV; if (!v) return;
+  if (!storyBlocked(v) && v.last) v.elapsed += Math.min(now - v.last, 100);
+  v.last = now;
+  const p = Math.min(1, v.elapsed / STORY_MS);
+  const bar = v.el.querySelectorAll('.st-bars b')[v.i]; if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+  if (p >= 1) { storyNext(); return; }
+  v.raf = requestAnimationFrame(storyTick);
+}
+function storyNext() { const v = SV; if (!v) return; cancelAnimationFrame(v.raf); if (v.i < v.list.length - 1) { v.i++; showStory(); } else loadStoryGroup(v.qi + 1); }
+function storyPrev() { const v = SV; if (!v) return; cancelAnimationFrame(v.raf); if (v.i > 0) { v.i--; showStory(); } else if (v.qi > 0) loadStoryGroup(v.qi - 1, 'last'); else showStory(); }
+function markSeen(v, st) {
+  if (st.seen) return;
+  st.seen = true; v.seenQ.push(st.id);
+  v.touched[st.communityId] = v.list.filter(x => !x.seen).length;
+  clearTimeout(v.seenT); v.seenT = setTimeout(() => flushSeen(v), 1500);
+}
+function flushSeen(v) { if (!v.seenQ.length) return; const ids = v.seenQ.splice(0); api('storySeen', { ids }).catch(() => {}); }
+function bindStory(v) {
+  const el = v.el;
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-sv]'); if (!b || SV !== v) return;
+    if (v.suppress) { v.suppress = false; return; }
+    const k = b.dataset.sv;
+    if (k === 'x') closeStories();
+    else if (k === 'next') storyNext();
+    else if (k === 'prev') storyPrev();
+    else if (k === 'pause') { v.paused = !v.paused; b.innerHTML = val(icon(v.paused ? 'play' : 'pause', 20)); b.setAttribute('aria-label', v.paused ? '繼續播放' : '暫停'); }
+    else if (k === 'more') storyMenu(v);
+    else if (k === 'viewers') storyViewersSheet(v.list[v.i]);
+    else if (k === 'go') { const id = v.data.community.id; closeStories(); go('#/c/' + id); }
+  });
+  el.addEventListener('submit', e => {
+    const f = e.target.closest('[data-sv-form]'); if (!f) return;
+    e.preventDefault();
+    const inp = f.querySelector('input'), body = inp.value.trim(); if (!body || !v.data) return;
+    const st = v.list[v.i], c = v.data.community;
+    busy(f.querySelector('button'), async () => { await api('dmSend', { communityId: c.id, storyId: st.id, body }); inp.value = ''; inp.blur(); toast('已傳送給「' + (c.shortName || c.name) + '」，可以到「訊息」查看'); });
+  });
+  let holdT = 0;
+  el.addEventListener('pointerdown', e => { if (!e.target.closest('.st-tap')) return; holdT = setTimeout(() => { v.hold = true; }, 220); });
+  const up = e => { clearTimeout(holdT); if (v.hold) { v.hold = false; if (e.type === 'pointerup' && e.target.closest && e.target.closest('.st-tap')) { v.suppress = true; setTimeout(() => { v.suppress = false; }, 400); } } };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, up));
+  let sx = 0, sy = 0;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (e.target.closest && e.target.closest('.st-bot')) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeStories();
+    else if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) loadStoryGroup(v.qi + 1); else if (v.qi > 0) loadStoryGroup(v.qi - 1); }
+  }, { passive: true });
+  v.key = e => {
+    if (SV !== v || $('.sheet-wrap')) return;
+    const typing = e.target && e.target.closest && e.target.closest('.st-reply');
+    if (e.key === 'Escape') { if (typing) e.target.blur(); else closeStories(); }
+    else if (typing) return;
+    else if (e.key === 'ArrowRight') storyNext();
+    else if (e.key === 'ArrowLeft') storyPrev();
+    else if (e.key === ' ') { e.preventDefault(); const b = el.querySelector('[data-sv=pause]'); if (b) b.click(); }
+  };
+  document.addEventListener('keydown', v.key);
+}
+function storyMenu(v) {
+  const st = v.list[v.i], c = v.data.community;
+  menu('限時動態', [
+    { label: '前往「' + (c.shortName || c.name) + '」', icon: 'go', fn: () => { closeStories(); go('#/c/' + c.id); } },
+    st.viewCount != null && { label: '看過的人', icon: 'eye', fn: () => storyViewersSheet(st) },
+    st.canDelete && { label: '刪除這則限動', icon: 'trash', danger: true, fn: () => storyDelete(v, st) },
+    !st.mine && { label: '檢舉', icon: 'flag', fn: () => reportSheet('story', st.id) }
+  ]);
+}
+async function storyDelete(v, st) {
+  if (!(await confirmBox('刪除限時動態', '刪除後所有人都看不到這則限動，也不能復原。', '刪除', true))) return;
+  try {
+    await api('storyDelete', { storyId: st.id });
+    toast('已刪除');
+    if (SV !== v) return;
+    v.deleted = true;
+    v.list = v.list.filter(x => x.id !== st.id);
+    v.touched[st.communityId] = v.list.filter(x => !x.seen).length;
+    if (!v.list.length) { loadStoryGroup(v.qi + 1); return; }
+    v.i = Math.min(v.i, v.list.length - 1); showStory();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function storyViewersSheet(st) {
+  const h = sheet({ title: '看過的人', body: html`<div id="svw">${skel(3, 48)}</div>` });
+  let d;
+  try { d = await api('storyViewers', { storyId: st.id }); }
+  catch (e) { if (h.el.isConnected) h.q('#svw').innerHTML = val(html`<p class="muted small">${e.message}</p>`); return; }
+  if (!h.el.isConnected) return;
+  h.q('#svw').innerHTML = val(d.items.length ? html`<p class="tiny" style="margin:0 0 4px">共 ${d.total} 人・只有隊長、社群管理員和戰隊成員看得到這份名單</p>${d.items.map(u => html`<a class="mrow" href="${profHash(u) || '#/'}">${uAvatar(u, 40)}<div class="nm"><b>${u.nickname}${pBadge(u, 14)}</b><span>${u.handle ? '@' + u.handle + ' · ' : ''}${ago(u.at)}</span></div></a>`)}` : html`<p class="muted small" style="margin:4px 0 8px">還沒有人看過這則限動。</p>`);
+}
+
+/* ---------- 限時動態：發布 ---------- */
+const ED_BGS = [['#FFD23F', '#FF6A3D'], ['#3D7BFF', '#8B5CF6'], ['#19C2A8', '#0EA5E9'], ['#FF4D8D', '#8B5CF6'], ['#2A2A31', '#0A0A0C']];
+const ED_FONTS = ['hei', 'song', 'huninn', 'iansui', 'bebas', 'orbitron', 'russo', 'blackops', 'teko', 'audiowide'];
+const ED_COLORS = ['#FFFFFF', '#111111', '#FFD23F', '#FF5A5F', '#3D7BFF', '#2BD07A', '#B44DFF'];
+const ED_STYLES = [['plain', '文字'], ['box', '底色'], ['outline', '描邊']];
+let ED = null, edRaf = 0;
+ACT.storyNew = el => startStory(el.dataset.id);
+function startStory(cid) {
+  const can = (S.tray && S.tray.canPost) || [];
+  if (cid) { const c = (S.c && S.c.id === cid) ? S.c : can.find(x => x.id === cid); openEditor(c || { id: cid, name: '社群' }); return; }
+  if (!can.length) { toast('只有戰隊的隊長、管理員和戰隊成員可以發限時動態', 'err'); return; }
+  if (can.length === 1) { openEditor(can[0]); return; }
+  const h = sheet({ title: '要發到哪個社群？', body: html`<div class="menu-list">${can.map((c, i) => html`<button data-i="${i}">${cAvatar(c, 36, 12)}<span>${c.name}</span></button>`)}</div>` });
+  h.qa('[data-i]').forEach(b => { b.onclick = () => { const c = can[Number(b.dataset.i)]; h.close(); setTimeout(() => openEditor(c), 150); }; });
+}
+function closeEditor() {
+  if (!ED) return;
+  const e = ED; ED = null;
+  if (e.url) URL.revokeObjectURL(e.url);
+  document.removeEventListener('keydown', e.key);
+  window.removeEventListener('resize', e.resize);
+  e.el.remove();
+  if (!$('.sheet-wrap') && !$('.story')) document.body.classList.remove('modal-open');
+}
+function openEditor(c) {
+  closeStories(); closeEditor();
+  const el = document.createElement('div');
+  el.className = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '發限時動態');
+  el.innerHTML = val(html`<div class="st-frame">
+    <div class="st-media" id="ed-stage"><canvas id="ed-cv" aria-hidden="true"></canvas>
+      <div class="ed-top"><button class="icbtn" data-ed="x" aria-label="關閉">${icon('close')}</button><span class="grow"></span>
+        <button class="icbtn" data-ed="text" aria-label="加入或編輯文字"><b>Aa</b></button>
+        <button class="icbtn" data-ed="fit" aria-label="照片填滿或完整顯示" hidden>${icon('fit')}</button>
+        <button class="icbtn" data-ed="rmimg" aria-label="移除照片" hidden>${icon('trash')}</button>
+        <button class="icbtn" data-ed="bg" aria-label="換背景顏色">${icon('palette')}</button></div>
+      <p class="ed-hint" id="ed-hint">選一張照片，或點畫面用背景色寫字</p>
+    </div>
+    <div class="st-bot ed-bot"><button class="btn ghost sm" data-ed="photo">${icon('image', 18)}<span>選照片</span></button>
+      <span class="ed-to">${cAvatar(c, 26, 8)}<span>發到 ${c.shortName || c.name}</span></span>
+      <button class="btn primary sm" data-ed="post">分享</button></div>
+  </div>`);
+  document.body.appendChild(el); document.body.classList.add('modal-open');
+  const t = hexOk(c.themeColor);
+  const e = ED = { el, c, img: null, url: '', fit: 'contain', bg: -1, theme: [t, mix(t, '#0A0A0C', 0.72)], text: '', font: 'hei', color: '#FFFFFF', style: 'plain', size: 1, x: 0.5, y: 0.42, box: null };
+  el.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-ed]'); if (!b || ED !== e) return;
+    const k = b.dataset.ed;
+    if (k === 'x') edClose();
+    else if (k === 'text') edTextSheet();
+    else if (k === 'fit') { e.fit = e.fit === 'cover' ? 'contain' : 'cover'; edDraw(); }
+    else if (k === 'bg') { e.bg = e.bg + 1 >= ED_BGS.length ? -1 : e.bg + 1; edDraw(); }
+    else if (k === 'rmimg') { if (e.url) URL.revokeObjectURL(e.url); e.img = null; e.url = ''; edDraw(); }
+    else if (k === 'photo') edPhoto();
+    else if (k === 'post') edPublish(b);
+  });
+  const stage = el.querySelector('#ed-stage');
+  let drag = null;
+  stage.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('.ed-top') || ED !== e) return;
+    const r = stage.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
+    const b = e.box, pad = 0.05;
+    if (!b || px < b.x - pad || px > b.x + b.w + pad || py < b.y - pad || py > b.y + b.h + pad) { drag = { tapOnly: true }; return; }
+    drag = { dx: px - e.x, dy: py - e.y, moved: false };
+    try { stage.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
+  });
+  stage.addEventListener('pointermove', ev => {
+    if (!drag || drag.tapOnly) return;
+    const r = stage.getBoundingClientRect();
+    const nx = (ev.clientX - r.left) / r.width - drag.dx, ny = (ev.clientY - r.top) / r.height - drag.dy;
+    if (Math.abs(nx - e.x) + Math.abs(ny - e.y) > 0.004) drag.moved = true;
+    e.x = Math.max(0.1, Math.min(0.9, nx)); e.y = Math.max(0.06, Math.min(0.94, ny));
+    edDraw();
+  });
+  stage.addEventListener('pointerup', ev => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (ev.target.closest('.ed-top')) return;
+    if (d.tapOnly ? !e.text.trim() : !d.moved) edTextSheet();
+  });
+  e.key = ev => { if (ED === e && ev.key === 'Escape' && !$('.sheet-wrap')) edClose(); };
+  e.resize = () => edDraw();
+  document.addEventListener('keydown', e.key);
+  window.addEventListener('resize', e.resize);
+  ED_FONTS.forEach(k => loadFont(k, '銳能'));
+  edDraw();
+}
+async function edClose() {
+  const e = ED; if (!e) return;
+  if ((e.img || e.text.trim()) && !(await confirmBox('捨棄這則限動？', '還沒有分享，關掉後內容就不見了。', '捨棄', true))) return;
+  if (ED === e) closeEditor();
+}
+function edDraw() { cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(renderEditor); }
+function renderEditor() {
+  const e = ED; if (!e) return;
+  const cv = e.el.querySelector('#ed-cv'), stage = e.el.querySelector('#ed-stage');
+  const r = stage.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  drawStory(cv.getContext('2d'), W, H, e);
+  e.el.querySelector('#ed-hint').hidden = !!(e.img || e.text.trim());
+  e.el.querySelector('[data-ed=fit]').hidden = !e.img;
+  e.el.querySelector('[data-ed=rmimg]').hidden = !e.img;
+  e.el.querySelector('[data-ed=bg]').hidden = !!e.img;
+  e.el.querySelector('[data-ed=photo] span').textContent = e.img ? '換照片' : '選照片';
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawFit(ctx, img, W, H, mode) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const s = mode === 'cover' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
+  const w = iw * s, h = ih * s;
+  ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+}
+function wrapText(ctx, text, maxW) {
+  const out = [];
+  String(text).split('\n').forEach(par => {
+    const toks = par.match(/[A-Za-z0-9_@#'’.,!?:;%&+\-]+|\s+|./gu) || [''];
+    let line = '';
+    toks.forEach(tk => {
+      if (line && ctx.measureText(line + tk).width > maxW) { out.push(line.trimEnd()); line = tk.trimStart(); }
+      else line += tk;
+      while (line.length > 1 && ctx.measureText(line).width > maxW) {
+        let k = line.length - 1;
+        while (k > 1 && ctx.measureText(line.slice(0, k)).width > maxW) k--;
+        out.push(line.slice(0, k)); line = line.slice(k);
+      }
+    });
+    out.push(line.trimEnd());
+  });
+  return out.slice(0, 12);
+}
+// 預覽和最後的圖片都用同一支畫圖程式，看到的就是發出去的樣子
+function drawStory(ctx, W, H, e) {
+  ctx.clearRect(0, 0, W, H);
+  if (e.img) {
+    const sm = document.createElement('canvas'); sm.width = 18; sm.height = 32;
+    drawFit(sm.getContext('2d'), e.img, 18, 32, 'cover');
+    const mid = document.createElement('canvas'); mid.width = 90; mid.height = 160;
+    const mc = mid.getContext('2d'); mc.imageSmoothingEnabled = true; mc.imageSmoothingQuality = 'high'; mc.drawImage(sm, 0, 0, 90, 160);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(mid, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H);
+    drawFit(ctx, e.img, W, H, e.fit);
+  } else {
+    const [a, b] = e.bg < 0 ? e.theme : ED_BGS[e.bg];
+    const g = ctx.createLinearGradient(0, 0, W * 0.6, H); g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  e.box = null;
+  const text = e.text.trim(); if (!text) return;
+  const f = FONTS[e.font] || FONTS.hei;
+  const px = Math.round(W * 0.082 * e.size);
+  ctx.font = f.w + ' ' + px + 'px ' + f.fam + ", 'Noto Sans TC', sans-serif";
+  const lines = wrapText(ctx, text, W * 0.84);
+  const lh = px * 1.3, cx = e.x * W, top = e.y * H - lines.length * lh / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let maxW = 0;
+  lines.forEach((ln, i) => {
+    const y = top + lh * (i + 0.5), w = ctx.measureText(ln).width; maxW = Math.max(maxW, w);
+    if (e.style === 'box') {
+      ctx.fillStyle = e.color; roundRect(ctx, cx - w / 2 - px * 0.3, y - lh / 2 + px * 0.04, w + px * 0.6, lh - px * 0.08, px * 0.26); ctx.fill();
+      ctx.fillStyle = onColor(e.color); ctx.fillText(ln, cx, y);
+    } else if (e.style === 'outline') {
+      ctx.lineJoin = 'round'; ctx.lineWidth = px * 0.14; ctx.strokeStyle = lum(e.color) > 0.4 ? '#111111' : '#FFFFFF'; ctx.strokeText(ln, cx, y);
+      ctx.fillStyle = e.color; ctx.fillText(ln, cx, y);
+    } else {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = px * 0.2; ctx.shadowOffsetY = px * 0.03; ctx.fillStyle = e.color; ctx.fillText(ln, cx, y); ctx.restore();
+    }
+  });
+  e.box = { x: (cx - maxW / 2 - px * 0.4) / W, y: top / H, w: (maxW + px * 0.8) / W, h: lines.length * lh / H };
+}
+function edTextSheet() {
+  const e = ED; if (!e) return;
+  let fontT = 0;
+  const h = sheet({ title: '限動文字', body: html`<div class="form" style="padding:0">
+    <div class="fld"><label for="ed-t" class="sr">文字</label><textarea class="inp" id="ed-t" maxlength="120" placeholder="想說什麼？例如：今晚 9 點訓練賽直播" style="min-height:84px">${e.text}</textarea><div class="counter"><span id="ed-n">0</span> / 120</div></div>
+    <div class="fld"><span class="lbl">字體</span><div class="ed-fonts">${ED_FONTS.map(k => html`<button type="button" data-f="${k}" class="${e.font === k ? 'on' : ''}" style="${raw(fontCss(k))}" aria-label="${FONTS[k].name}">${FONTS[k].cjk || k === 'hei' ? '銳能' : 'Aa'}</button>`)}</div></div>
+    <div class="fld"><span class="lbl">顏色</span><div class="ed-swatches">${ED_COLORS.map(col => html`<button type="button" data-c="${col}" class="${e.color === col ? 'on' : ''}" style="background:${col}" aria-label="顏色 ${col}"></button>`)}</div></div>
+    <div class="fld"><span class="lbl">樣式</span><div class="seg">${ED_STYLES.map(([k, l]) => html`<label><input type="radio" name="eds" value="${k}" ${e.style === k ? raw('checked') : ''}><span>${l}</span></label>`)}</div></div>
+    <div class="fld"><label for="ed-sz">大小</label><input type="range" class="range" id="ed-sz" min="0.6" max="1.8" step="0.05" value="${e.size}"></div>
+    <div class="row-btns" style="margin-top:4px">${e.text ? html`<button type="button" class="btn ghost" data-rm>移除文字</button>` : ''}<button type="button" class="btn primary" data-close>完成</button></div></div>` });
+  const ta = h.q('#ed-t'), n = h.q('#ed-n');
+  const loadF = () => { clearTimeout(fontT); fontT = setTimeout(() => { if (ED === e) fontReady(e.font, e.text + '銳能').then(edDraw); }, 350); };
+  ta.addEventListener('input', () => { e.text = ta.value; n.textContent = ta.value.length; edDraw(); loadF(); });
+  n.textContent = ta.value.length;
+  h.qa('[data-f]').forEach(b => { b.onclick = () => { e.font = b.dataset.f; h.qa('[data-f]').forEach(x => x.classList.toggle('on', x === b)); edDraw(); loadF(); }; });
+  h.qa('[data-c]').forEach(b => { b.onclick = () => { e.color = b.dataset.c; h.qa('[data-c]').forEach(x => x.classList.toggle('on', x === b)); edDraw(); }; });
+  h.el.addEventListener('change', ev => { if (ev.target.name === 'eds') { e.style = ev.target.value; edDraw(); } });
+  h.q('#ed-sz').addEventListener('input', ev => { e.size = Number(ev.target.value); edDraw(); });
+  const rm = h.q('[data-rm]'); if (rm) rm.onclick = () => { e.text = ''; edDraw(); h.close(); };
+  loadF();
+}
+async function edPhoto() {
+  const e = ED; if (!e) return;
+  const files = await pickFiles(false); if (!files.length || ED !== e) return;
+  const f = files[0];
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)) { toast('只接受圖片檔', 'err'); return; }
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => { if (ED !== e) { URL.revokeObjectURL(url); return; } if (e.url) URL.revokeObjectURL(e.url); e.img = img; e.url = url; e.fit = img.naturalWidth / img.naturalHeight < 0.75 ? 'cover' : 'contain'; edDraw(); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('這張圖片的格式不支援，請改用 JPG 或 PNG', 'err'); };
+  img.src = url;
+}
+async function edPublish(btn) {
+  const e = ED; if (!e) return;
+  if (!e.img && !e.text.trim()) { toast('先選一張照片或加上文字', 'err'); return; }
+  await busy(btn, async () => {
+    if (e.text.trim()) await fontReady(e.font, e.text + '銳能');
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+    drawStory(cv.getContext('2d'), 1080, 1920, e);
+    let data = cv.toDataURL('image/jpeg', 0.86);
+    if (data.length > 5000000) data = cv.toDataURL('image/jpeg', 0.7);
+    const up = await api('uploadImage', { kind: 'story', mime: 'image/jpeg', data: data.split(',')[1] });
+    await api('storyCreate', { communityId: e.c.id, imageUrl: up.url, alt: e.text.trim() });
+    if (ED === e) closeEditor();
+    toast('限時動態已發布，24 小時後會消失');
+    if (/^(#\/?|#\/c\/[\w-]+(\/\w+)?)?$/.test(location.hash)) route();
+  });
+}
+
+/* ---------- 私訊 ---------- */
+let dmTimer = null;
+function stopDmPoll() { clearTimeout(dmTimer); dmTimer = null; }
+function hhmm(s) { const d = new Date(ms(s)); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function dayLabel(s) {
+  const k = x => x.getFullYear() + '/' + x.getMonth() + '/' + x.getDate();
+  const d = new Date(ms(s)), n = new Date();
+  if (k(d) === k(n)) return '今天';
+  if (k(d) === k(new Date(n.getTime() - 864e5))) return '昨天';
+  return fdateFull(s);
+}
+window.addEventListener('scroll', () => { if (S.dm && $('#dm-body')) S.dmStick = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140; }, { passive: true });
+async function pageInbox(box) {
+  const rid = newRid();
+  if (box) S.dmBox = box;
+  setPage(html`<header class="top"><h1>訊息</h1><button class="icbtn" data-act="dmNew" aria-label="傳訊息給社群">${icon('edit')}</button></header><div id="dm-seg"></div><div id="dm-list">${skel(4, 64)}</div>`, { tab: 'dm', title: '訊息' });
+  let d;
+  try { d = await api('dmInbox'); }
+  catch (e) { if (rid === S.rid && $('#dm-list')) $('#dm-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); return; }
+  if (rid !== S.rid) return;
+  S.inbox = d; setUnread(null, d.unread);
+  if (!S.dmBox || (S.dmBox !== 'mine' && !d.boxes.some(b => b.community.id === S.dmBox))) S.dmBox = (!d.mine.length && d.boxes.length) ? d.boxes[0].community.id : 'mine';
+  drawInbox();
+}
+function threadRow(t) {
+  const fan = t.side === 'user', who = fan ? t.community : t.user;
+  const mineLast = (fan && t.lastSide === 'user') || (!fan && t.lastSide === 'community');
+  return html`<a class="trow ${t.unread ? 'unread' : ''}" href="#/dm/${t.id}">${fan ? cAvatar(who, 52, 17) : uAvatar(who, 52)}
+    <span class="tb"><b><span>${fan ? who.name : who.nickname}</span>${fan ? (who.verified ? vIcon(14) : '') : pBadge(who, 14)}</b><span class="tl">${t.blocked ? html`<span class="tag bad">已封鎖</span> ` : ''}${mineLast ? (fan ? '你：' : '你們：') : ''}${t.lastText}</span></span>
+    <span class="tm"><small>${ago(t.lastAt)}</small>${t.unread ? html`<span class="badge">${t.unread}</span>` : ''}</span></a>`;
+}
+function drawInbox() {
+  const d = S.inbox; if (!d || !$('#dm-list')) return;
+  const mineUnread = d.mine.reduce((n, t) => n + (t.unread || 0), 0);
+  $('#dm-seg').innerHTML = d.boxes.length ? val(html`<div class="chips" role="tablist">
+    <button class="chip ${S.dmBox === 'mine' ? 'on' : ''}" role="tab" aria-selected="${S.dmBox === 'mine'}" data-act="dmBox" data-k="mine">我的訊息${mineUnread ? html`<span class="badge">${mineUnread}</span>` : ''}</button>
+    ${d.boxes.map(b => html`<button class="chip ${S.dmBox === b.community.id ? 'on' : ''}" role="tab" aria-selected="${S.dmBox === b.community.id}" data-act="dmBox" data-k="${b.community.id}">${b.community.shortName || b.community.name} 收件匣${b.unread ? html`<span class="badge">${b.unread}</span>` : ''}</button>`)}</div>`) : '';
+  let body;
+  if (S.dmBox === 'mine') {
+    body = d.mine.length ? html`<div class="jlist" style="margin-top:4px">${d.mine.map(threadRow)}</div>` : emptyBox('chat', '還沒有訊息', '到你加入的社群頁按「傳訊息」，就能私訊戰隊，隊長和社群管理員會回覆你。', html`<button class="btn primary" data-act="dmNew">傳訊息給社群</button>`);
+  } else {
+    const b = d.boxes.find(x => x.community.id === S.dmBox);
+    body = html`${b.dmClosed ? html`<div class="banner warn">目前不開放粉絲私訊，粉絲不能傳新訊息。要開放請到「管理社群 → 設定」。</div>` : html`<p class="muted small pad" style="margin:8px 0 0">粉絲傳給「${b.community.name}」的訊息，隊長和社群管理員都看得到、都能回覆。</p>`}
+      ${b.threads.length ? html`<div class="jlist" style="margin-top:4px">${b.threads.map(threadRow)}</div>` : emptyBox('inbox', '還沒有粉絲傳訊息', '粉絲在社群頁按「傳訊息」，訊息就會出現在這裡。')}`;
+  }
+  $('#dm-list').innerHTML = val(body);
+}
+ACT.dmBox = el => { S.dmBox = el.dataset.k; drawInbox(); };
+ACT.dmNew = () => {
+  const list = ((S.me && S.me.communities) || []).filter(c => c.role !== 'owner' && c.role !== 'admin' && c.status === 'active');
+  if (!list.length) { sheet({ title: '傳訊息給社群', body: html`<p class="muted" style="margin:0 0 14px">加入社群後，就能私訊那個戰隊。</p><a class="btn primary block" href="#/explore">探索社群</a>` }); return; }
+  sheet({ title: '傳訊息給社群', body: html`<p class="muted small" style="margin:0 0 6px">訊息會由戰隊的隊長和社群管理員回覆。</p><div class="menu-list">${list.map(c => html`<a href="#/dm/c/${c.id}">${cAvatar(c, 38, 12)}<span>${c.name}</span></a>`)}</div>` });
+};
+function threadSkel() { return html`${topBar('訊息', { back: '#/dm' })}${skel(3, 56)}`; }
+async function pageDmOpen(cid) {
+  const rid = newRid();
+  setPage(threadSkel(), { nav: false, title: '訊息' });
+  let d;
+  try { d = await api('dmOpen', { communityId: cid }); }
+  catch (e) {
+    if (rid !== S.rid) return;
+    if (e.code === 'STAFF') { toast(e.message); history.replaceState(null, '', '#/dm/box/' + cid); pageInbox(cid); return; }
+    pageError(e, '#/c/' + cid); return;
+  }
+  if (rid !== S.rid) return;
+  history.replaceState(null, '', '#/dm/' + d.thread.id);
+  showThread(d);
+}
+async function pageThread(id) {
+  const rid = newRid();
+  if (!(S.dm && S.dm.id === id && $('#dm-body'))) setPage(threadSkel(), { nav: false, title: '訊息' });
+  let d;
+  try { d = await api('dmThread', { threadId: id }); }
+  catch (e) { if (rid === S.rid) pageError(e, '#/dm'); return; }
+  if (rid !== S.rid) return;
+  showThread(d);
+}
+function showThread(d) {
+  stopDmPoll();
+  const t = d.thread, fan = t.side === 'user', c = t.community, u = t.user;
+  S.dm = { id: t.id, t, msgs: d.messages, more: d.more, ver: t.ver, idle: 0, sig: '' };
+  const who = fan
+    ? html`<a class="dm-who" href="#/c/${c.id}">${cAvatar(c, 36, 12)}<span><b><span>${c.name}</span>${c.verified ? vIcon(14) : ''}</b><small>由隊長和社群管理員回覆</small></span></a>`
+    : html`<a class="dm-who" href="${profHash(u) || '#/dm/box/' + c.id}">${uAvatar(u, 36)}<span><b><span>${u.nickname}</span>${pBadge(u, 14)}</b><small>${u.handle ? '@' + u.handle + '・' : ''}以「${c.shortName || c.name}」身分回覆</small></span></a>`;
+  setPage(html`<header class="top sub dm-top"><button class="icbtn" data-act="back" data-fallback="${fan ? '#/dm' : '#/dm/box/' + c.id}" aria-label="返回">${icon('back')}</button>${who}<button class="icbtn" data-act="dmMenu" aria-label="對話選項">${icon('more')}</button></header>
+    <div class="dm-body" id="dm-body">${dmBodyHtml()}</div>
+    <div class="rbar"><div class="in" id="dm-bar"></div></div>`, { nav: false, rbar: true, title: fan ? c.name : u.nickname });
+  drawDmBar();
+  S.dmStick = true;
+  scrollDmBottom();
+  $('#dm-body').addEventListener('load', () => { if (S.dmStick) scrollDmBottom(); }, true);
+  startDmPoll();
+  refreshUnread();
+}
+function scrollDmBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
+function dmBodyHtml() {
+  const D = S.dm, t = D.t, fan = t.side === 'user';
+  const out = [];
+  let last = '';
+  D.msgs.forEach((m, i) => {
+    const day = dayLabel(m.createdAt);
+    if (day !== last) { out.push(html`<div class="dm-day">${day}</div>`); last = day; }
+    out.push(msgHtml(m, i));
+  });
+  return html`${D.more ? html`<button class="btn ghost sm dm-more" data-act="dmOlder">載入更早的訊息</button>` : ''}
+    ${!D.msgs.length ? html`<div class="dm-empty">${fan ? cAvatar(t.community, 76, 25) : uAvatar(t.user, 76)}<b>${fan ? t.community.name : t.user.nickname}${fan ? (t.community.verified ? vIcon(18) : '') : pBadge(t.user, 18)}</b><span>${fan ? '打聲招呼吧！隊長和社群管理員會回覆你。' : '這位粉絲還沒有傳訊息。'}</span></div>` : ''}
+    <div class="dm-safe">${icon('shield', 16)}<span>${fan ? '訊息只有你和「' + t.community.name + '」的隊長、社群管理員看得到。請不要提供密碼或驗證碼，也不要私下交易。' : '你們以社群身分回覆，粉絲看不到是哪一位回的。請不要索取個資，也不要私下交易。'}</span></div>
+    ${out}`;
+}
+function msgHtml(m, i) {
+  const D = S.dm, right = m.side === D.t.side, next = D.msgs[i + 1];
+  const tail = !next || next.side !== m.side || ms(next.createdAt) - ms(m.createdAt) > 5 * 60e3;
+  let inner;
+  if (m.deleted) inner = html`<div class="bub del">${m.removed ? '訊息已被移除' : '訊息已收回'}</div>`;
+  else {
+    const opt = html`<button class="icbtn sm" data-act="dmMsg" data-i="${i}" aria-label="訊息選項" style="color:var(--tx3)">${icon('more', 18)}</button>`;
+    inner = html`${m.story ? html`<div class="msg-st">${m.story.expired ? html`<span class="st-gone">限時動態<br>已過期</span>` : html`<button data-act="dmStory" data-i="${i}" aria-label="查看限時動態"><img src="${imgSrc(m.story.imageUrl)}" alt="限時動態" loading="lazy"></button>`}<small>${right ? '你回覆了限時動態' : '回覆了限時動態'}</small></div>` : ''}
+      ${m.imageUrl ? html`<div style="display:flex;align-items:center;gap:2px">${right && !m.body ? opt : ''}<button class="msg-img" data-act="dmImg" data-i="${i}" aria-label="查看照片"><img src="${imgSrc(m.imageUrl)}" alt="" loading="lazy"></button>${!right && !m.body ? opt : ''}</div>` : ''}
+      ${m.body ? html`<div class="bub" data-act="dmMsg" data-i="${i}" role="button" tabindex="0">${raw(fmtText(m.body))}</div>` : ''}`;
+  }
+  return html`<div class="msg ${right ? 'me' : 'them'} ${tail ? 'tail' : ''}" id="m-${m.id}">${inner}${tail ? html`<small class="mt">${m.by ? m.by + ' · ' : ''}${hhmm(m.createdAt)}</small>` : ''}</div>`;
+}
+function drawDmBar() {
+  const D = S.dm, box = $('#dm-bar'); if (!D || !box) return;
+  const t = D.t, sig = [t.reason, t.blocked, t.dmClosed].join('|');
+  if (sig === D.sig && box.firstChild) return;
+  D.sig = sig;
+  if (t.reason) { box.innerHTML = val(html`<div class="join"><span>${t.reason}</span>${t.side === 'user' ? html`<a class="btn ghost sm" href="#/c/${t.community.id}">前往社群</a>` : ''}</div>`); return; }
+  const note = t.side === 'community' && t.blocked ? html`<div class="to"><span>你們已封鎖這位粉絲，對方不能再傳訊息。</span><button class="linkbtn" data-act="dmBlock" style="min-height:28px">解除封鎖</button></div>`
+    : t.side === 'community' && t.dmClosed ? html`<div class="to"><span>社群目前不開放粉絲私訊，你們仍然可以回覆。</span></div>` : '';
+  box.innerHTML = val(html`${note}<form data-form="dm"><button type="button" class="icbtn" data-act="dmPhoto" aria-label="傳送照片">${icon('image', 22)}</button><label class="sr" for="dm-in">訊息</label><textarea id="dm-in" name="body" rows="1" maxlength="1000" placeholder="${t.side === 'user' ? '傳訊息給 ' + (t.community.shortName || t.community.name) + '…' : '以社群身分回覆…'}"></textarea><button class="send" aria-label="傳送" disabled>${icon('send', 20)}</button></form>`);
+  const ta = $('#dm-in'), btn = $('#dm-bar .send');
+  ta.addEventListener('input', () => { btn.disabled = !ta.value.trim(); ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+  ta.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    if (!(e.metaKey || e.ctrlKey || matchMedia('(pointer:fine)').matches)) return;
+    e.preventDefault(); if (ta.value.trim()) ta.form.requestSubmit();
+  });
+}
+FORM.dm = (f, d, btn) => { const body = String(d.body || '').trim(); if (body) dmSend({ body }, btn || $('#dm-bar .send')); };
+async function dmSend(payload, btn) {
+  const D = S.dm; if (!D) return;
+  await busy(btn, async () => {
+    const r = await api('dmSend', Object.assign({ threadId: D.id }, payload));
+    if (S.dm !== D) return;
+    D.msgs.push(r.message); D.ver = (r.thread && r.thread.ver) || D.ver; D.idle = 0;
+    if (payload.body) { const ta = $('#dm-in'); if (ta) { ta.value = ''; ta.style.height = ''; } }
+    redrawDm(true);
+  });
+  const ta = $('#dm-in'), b = $('#dm-bar .send');
+  if (ta && b) b.disabled = !ta.value.trim();
+}
+function redrawDm(forceBottom) {
+  const b = $('#dm-body'); if (!b || !S.dm) return;
+  const stick = forceBottom || S.dmStick;
+  b.innerHTML = val(dmBodyHtml());
+  if (stick) { S.dmStick = true; scrollDmBottom(); }
+}
+function startDmPoll() {
+  stopDmPoll();
+  const D = S.dm;
+  const tick = async () => {
+    if (S.dm !== D || !$('#dm-body')) return;
+    if (!document.hidden) {
+      try {
+        const r = await api('dmPoll', { threadId: D.id, ver: D.ver });
+        if (S.dm !== D) return;
+        if (r.changed) await reloadThread(D); else D.idle++;
+      } catch (e) { D.idle++; if (['AUTH', 'FORBIDDEN', 'NOT_FOUND'].includes(e.code)) return; }
+    }
+    if (S.dm !== D || !$('#dm-body')) return;
+    dmTimer = setTimeout(tick, D.idle < 30 ? 4000 : D.idle < 60 ? 10000 : 20000);
+  };
+  dmTimer = setTimeout(tick, 4000);
+}
+async function reloadThread(D) {
+  const nd = await api('dmThread', { threadId: D.id });
+  if (S.dm !== D) return;
+  const first = nd.messages[0];
+  const older = first ? D.msgs.filter(m => m.createdAt < first.createdAt) : [];
+  D.msgs = older.concat(nd.messages); D.t = nd.thread; D.ver = nd.thread.ver; D.idle = 0;
+  if (!older.length) D.more = nd.more;
+  redrawDm(false); drawDmBar();
+  refreshUnread();
+}
+ACT.dmOlder = el => busy(el, async () => {
+  const D = S.dm; if (!D || !D.msgs.length) return;
+  const nd = await api('dmThread', { threadId: D.id, before: D.msgs[0].createdAt });
+  if (S.dm !== D) return;
+  const h0 = document.documentElement.scrollHeight, y0 = window.scrollY;
+  D.msgs = nd.messages.concat(D.msgs); D.more = nd.more;
+  S.dmStick = false; redrawDm(false);
+  window.scrollTo(0, y0 + document.documentElement.scrollHeight - h0);
+});
+ACT.dmMenu = () => {
+  const D = S.dm; if (!D) return; const t = D.t;
+  if (t.side === 'user') {
+    menu(t.community.name, [
+      { label: '前往社群', icon: 'go', fn: () => go('#/c/' + t.community.id) },
+      { label: '檢舉這個社群', icon: 'flag', danger: true, fn: () => reportSheet('community', t.community.id) }
+    ]);
+    return;
+  }
+  menu(t.user.nickname, [
+    profHash(t.user) && { label: '查看個人檔案', icon: 'user', fn: () => go(profHash(t.user)) },
+    { label: t.blocked ? '解除封鎖' : '封鎖這位粉絲', icon: 'ban', danger: !t.blocked, fn: () => ACT.dmBlock() },
+    { label: '檢舉這位使用者', icon: 'flag', fn: () => reportSheet('user', t.user.id) }
+  ]);
+};
+ACT.dmBlock = async () => {
+  const D = S.dm; if (!D) return; const t = D.t, to = !t.blocked;
+  if (to && !(await confirmBox('封鎖 ' + t.user.nickname, '封鎖後，對方不能再傳訊息給「' + t.community.name + '」，也不會收到通知。之後可以隨時解除。', '封鎖', true))) return;
+  try { const nt = await api('dmBlock', { threadId: D.id, blocked: to }); if (S.dm !== D) return; D.t.blocked = nt.blocked; D.t.status = nt.status; drawDmBar(); toast(to ? '已封鎖' : '已解除封鎖'); }
+  catch (e) { toast(e.message, 'err'); }
+};
+ACT.dmMsg = el => {
+  const D = S.dm; if (!D) return; const m = D.msgs[Number(el.dataset.i)]; if (!m || m.deleted) return;
+  menu('訊息', [
+    m.body && { label: '複製文字', icon: 'copy', fn: () => copyText(m.body) },
+    m.mine && { label: '收回訊息', icon: 'trash', danger: true, fn: () => dmRetract(m) },
+    m.side !== D.t.side && { label: '檢舉這則訊息', icon: 'flag', fn: () => reportSheet('dm', m.id) }
+  ]);
+};
+async function dmRetract(m) {
+  if (!(await confirmBox('收回訊息', '收回後，對方會看到「訊息已收回」。', '收回', true))) return;
+  try { await api('dmDelete', { messageId: m.id }); m.deleted = true; m.body = ''; m.imageUrl = ''; m.story = null; redrawDm(false); }
+  catch (e) { toast(e.message, 'err'); }
+}
+ACT.dmImg = el => { const m = S.dm && S.dm.msgs[Number(el.dataset.i)]; if (m && m.imageUrl) viewer([imgSrc(m.imageUrl)], 0); };
+ACT.dmPhoto = async el => {
+  const D = S.dm; if (!D) return;
+  const files = await pickFiles(false); if (!files.length || S.dm !== D) return;
+  await busy(el, async () => {
+    toast('照片上傳中…');
+    const url = await uploadOne(files[0], 'dm');
+    if (S.dm === D) await dmSend({ imageUrl: url }, null);
+  });
+};
+
+/* ---------- 公開個人檔案 ---------- */
+const TEAM_ROLE = { owner: '隊長', admin: '社群管理員', member: '戰隊成員' };
+async function pageProfile(handle) {
+  const rid = newRid();
+  const mine = S.me && String(S.me.user.handle || '').toLowerCase() === handle.toLowerCase();
+  setPage(html`${topBar('')}${skel(1, 220)}`, { tab: mine ? 'me' : '', title: '@' + handle });
+  let p;
+  try { p = await api('userProfile', { handle }); }
+  catch (e) { if (rid === S.rid) pageError(e, '#/'); return; }
+  if (rid !== S.rid) return;
+  S.prof = p;
+  setPage(html`${topBar('@' + p.handle, { back: p.isMe ? '#/me' : '#/', right: p.isMe ? '' : html`<button class="icbtn" data-act="profMenu" aria-label="更多">${icon('more')}</button>` })}
+    <section class="uprof">${uAvatar(p, 92)}
+      <div class="nm"><span>${p.nickname}</span>${pBadge(p, 22)}</div>
+      <div class="hd">@${p.handle}</div>
+      ${p.verified ? html`<span class="vlabel">${pIcon(14)}已認證・${p.verifiedLabel}</span>` : ''}
+      ${p.banned ? html`<div class="banner bad" style="margin:12px 0 0">這個帳號目前停權中。</div>` : p.bio ? html`<p class="bio">${p.bio}</p>` : ''}
+      <p class="tiny" style="margin:10px 0 0">${fdateFull(p.createdAt)} 加入 CREWVERSE</p>
+    </section>
+    ${p.isMe ? html`<div class="pad row-btns"><a class="btn ghost" href="#/me/edit">編輯個人檔案</a>${p.verified ? html`<button class="btn ghost" data-act="profShare">分享</button>` : html`<a class="btn ghost" href="#/verify-me">${pIcon(16)}申請藍勾勾</a>`}</div>` : ''}
+    ${p.teams.length ? html`<div class="sec-h"><h2>戰隊身分</h2></div><div class="jlist">${p.teams.map(t => html`<a class="jrow" href="#/c/${t.community.id}">${cAvatar(t.community, 44, 14)}<span class="nm"><b>${t.community.name}${t.community.verified ? vIcon(15) : ''}</b><span>${TEAM_ROLE[t.role] || ''}</span></span>${icon('go', 18, 'go')}</a>`)}</div>` : ''}`,
+  { tab: p.isMe ? 'me' : '', title: p.nickname });
+}
+ACT.profShare = () => { const p = S.prof; if (!p) return; const url = shareUrl('#/u/' + p.handle); if (navigator.share) navigator.share({ title: p.nickname + '｜CREWVERSE', url }).catch(() => {}); else copyText(url); };
+ACT.profMenu = () => {
+  const p = S.prof; if (!p) return;
+  menu(p.nickname, [
+    { label: '複製個人檔案連結', icon: 'link', fn: () => copyText(shareUrl('#/u/' + p.handle)) },
+    { label: '檢舉這位使用者', icon: 'flag', danger: true, fn: () => reportSheet('user', p.id) }
+  ]);
+};
+
+/* ---------- 個人認證（藍勾勾） ---------- */
+const PCAT_DESC = { player: '戰隊的正式選手。要先在戰隊社群裡成為「戰隊成員」。', creator: 'Free Fire 實況主、YouTuber 或其他創作者。要把驗證碼放在頻道或帳號簡介。', caster: '賽事賽評、主播或主持人。請寫下合作過的賽事或單位。', staff: '戰隊經理、教練或銳能工作人員。請寫下你的職務和單位。' };
+async function pageVerifyMe() {
+  const rid = newRid();
+  setPage(html`${topBar('個人認證', { back: '#/me' })}${skel(2, 140)}`, { tab: 'me', title: '個人認證' });
+  let v;
+  try { v = await api('personalVerifyStatus'); }
+  catch (e) { if (rid === S.rid) pageError(e, '#/me'); return; }
+  if (rid !== S.rid) return;
+  S.pv = v;
+  const passed = v.checks.filter(k => k.ok === true).length;
+  let state;
+  if (v.verified) state = html`<div class="card vstate">${pIcon(40)}<div><b>已通過個人認證</b><span>${v.verifiedLabel}・${fdateFull(v.verifiedAt)} 通過。改暱稱或 @ID 後，藍勾勾會取消。</span></div></div>`;
+  else if (v.pending) state = html`<div class="card vstate"><span class="tag warn">審核中</span><div><b>個人認證審核中</b><span>${fdateFull(v.pending.createdAt)} 送出（${(v.pending.payload || {}).label || ''}），結果會寄到你的 Gmail。</span></div></div>`;
+  else if (v.blockedUntil) state = html`<div class="card vstate"><span class="tag bad">未通過</span><div><b>上次的申請沒有通過</b><span>${v.lastRejected && v.lastRejected.reviewNote ? '原因：' + v.lastRejected.reviewNote + '・' : ''}${fdateFull(v.blockedUntil)} 後可以再申請</span></div></div>`;
+  else state = html`<div class="card vstate">${pIconOff(34)}<div><b>尚未認證・已符合 ${passed} / 3 項</b><span>${v.baseOk ? '資格都符合了，選擇身分、附上證明就能申請。' : '還有條件沒有符合，完成後再回來申請。'}</span></div></div>`;
+  const hasTeam = v.teams.length > 0;
+  const first = v.categories.find(k => k.proof !== 'team' || hasTeam);
+  setPage(html`${topBar('個人認證', { back: '#/me' })}
+    <div class="pad" style="margin-top:8px;display:flex;flex-direction:column;gap:12px">
+      ${state}
+      <section class="card rules" style="padding:14px 16px"><p style="margin:0">藍勾勾代表「這個帳號是本人」。選手、實況主、賽評這些公眾人物可以申請，讓粉絲一眼認出你。</p><p class="small muted" style="margin:6px 0 0">戰隊社群的黃勾勾是另一種認證，要由隊長在「管理社群 → 認證與標章」申請。</p></section>
+      <section class="card" style="padding:6px 16px"><div class="chk-list">${v.checks.map(k => html`<div class="chk"><span class="${k.ok ? 'ok' : 'no'}">${icon(k.ok === null ? 'shield' : k.ok ? 'check' : 'close', 14)}</span><div><b>${k.label}</b><span>${k.detail}</span></div></div>`)}</div></section>
+      ${v.canApply ? html`<section class="card" style="padding:16px"><h3 style="margin:0 0 10px;font-size:15px">申請藍勾勾</h3>
+        <form class="form" style="padding:0" data-form="pverify">
+          <div class="fld"><span class="lbl">你的身分</span><div class="cat-opt" role="radiogroup">${v.categories.map(k => { const off = k.proof === 'team' && !hasTeam; return html`<label class="${off ? 'off' : ''}"><input type="radio" name="category" value="${k.key}" ${off ? raw('disabled') : ''} ${first && first.key === k.key ? raw('checked') : ''}><div><b>${k.label}</b><span>${off ? '要先在戰隊社群成為「戰隊成員」才能選。' : PCAT_DESC[k.key] || ''}</span></div></label>`; })}</div></div>
+          <div class="fld" id="pv-team"><label for="pv-c">你的戰隊</label><select class="inp" id="pv-c" name="communityId">${v.teams.map(t => html`<option value="${t.community.id}">${t.community.name}・${TEAM_ROLE[t.role] || ''}</option>`)}</select><span class="hint">銳能會確認你在這個戰隊的身分。</span></div>
+          <div class="fld" id="pv-social" hidden><span class="lbl">驗證碼</span><p class="small muted" style="margin:0">把驗證碼放在你的頻道或帳號簡介 <b>24 小時</b>，再貼上網址。審核完就可以拿掉。</p><div class="code-box"><span>${v.code}</span><button type="button" class="btn ghost sm" data-act="copyPCode">${icon('copy', 16)}複製</button></div><label for="pv-url" style="margin-top:6px">頻道或帳號網址</label><input class="inp" id="pv-url" name="socialUrl" type="url" placeholder="https://www.youtube.com/@…"></div>
+          <div class="fld"><label for="pv-note" id="pv-note-l">補充說明（選填）</label><textarea class="inp" id="pv-note" name="note" maxlength="300" style="min-height:80px"></textarea></div>
+          <button class="btn primary block">送出認證申請</button>
+        </form></section>` : ''}
+      <p class="tiny" style="margin:0"><a href="#/rules" style="text-decoration:underline">查看個人認證的完整規範</a></p>
+    </div>`, { tab: 'me', title: '個人認證' });
+  const f = $('form[data-form=pverify]');
+  if (f) {
+    const sync = () => {
+      const k = (f.querySelector('input[name=category]:checked') || {}).value;
+      const cat = v.categories.find(x => x.key === k) || {};
+      $('#pv-team').hidden = cat.proof !== 'team'; $('#pv-social').hidden = cat.proof !== 'social';
+      $('#pv-note-l').textContent = cat.proof === 'note' ? '你的身分和合作單位（至少 10 個字）' : '補充說明（選填）';
+      $('#pv-note').required = cat.proof === 'note'; $('#pv-url').required = cat.proof === 'social';
+    };
+    f.addEventListener('change', sync); sync();
+  }
+}
+ACT.copyPCode = () => copyText(S.pv.code);
+FORM.pverify = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
+  const cat = S.pv.categories.find(x => x.key === d.category);
+  if (!cat) throw new Error('請選擇你的身分');
+  if (!(await confirmBox('送出個人認證申請', '銳能管理員會在 3 個工作天內審核，結果會寄到你的 Gmail。' + (cat.proof === 'social' ? '審核期間請不要拿掉驗證碼。' : ''), '送出'))) return;
+  await api('applyPersonalVerify', { category: d.category, communityId: cat.proof === 'team' ? d.communityId : '', socialUrl: cat.proof === 'social' ? d.socialUrl : '', note: d.note || '' });
+  toast('認證申請已送出'); pageVerifyMe();
 });
 
 /* ---------- 啟動 ---------- */
@@ -2002,8 +2959,8 @@ async function boot() {
   window.addEventListener('hashchange', () => { S.nav++; route(); });
   S.nav = 1;
   route();
-  setInterval(() => { if (S.token && S.me && !document.hidden) api('unread').then(d => setUnread(d.unread)).catch(() => {}); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && S.me) api('unread').then(d => setUnread(d.unread)).catch(() => {}); });
+  setInterval(() => { if (S.token && S.me && !document.hidden) refreshUnread(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && S.me) refreshUnread(); });
 }
 boot();
 </script>
