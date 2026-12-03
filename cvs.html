@@ -237,7 +237,8 @@ body.no-nav #tabbar{display:none}
 @media(max-width:360px){.cgrid{grid-template-columns:1fr}}
 .ccard{position:relative;overflow:hidden;display:flex;flex-direction:column}
 .ccard-bg{height:74px;position:relative;overflow:hidden}
-.ccard-bg svg{width:100%;height:100%;display:block}
+.ccard-bg svg,.ccard-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.ccard-bg .mask{position:absolute;inset:0}
 .ccard-b{padding:0 12px 12px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
 .ccard-b .cav{margin-top:-26px;border:3px solid var(--s1);position:relative;z-index:1;pointer-events:none}
 .ccard-n{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:16px;font-weight:700;line-height:1.3;min-width:0;max-width:100%}
@@ -448,6 +449,9 @@ body.has-rbar #app{padding-bottom:calc(96px + var(--sb))}
 .compose-tools .counter{margin-left:auto}
 #toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px);transform:translate(-50%,20px);z-index:200;max-width:min(92vw,480px);padding:12px 18px;border-radius:14px;background:#F4F4F5;color:#111;font-size:14px;font-weight:500;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#bgbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:250;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,rgba(255,210,63,0),var(--ac),rgba(255,210,63,0)) no-repeat;background-size:35% 100%;animation:bgslide 1.1s linear infinite}
+#bgbar.on{opacity:.9}
+@keyframes bgslide{from{background-position:-50% 0}to{background-position:150% 0}}
 #toast.err{background:#FFE4E5;color:#7A0F12}
 body.no-nav #toast,body.has-rbar #toast{bottom:calc(var(--sb) + 96px)}
 .viewer{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.96);display:flex;align-items:center;justify-content:center}
@@ -596,10 +600,11 @@ body.no-nav #toast,body.has-rbar #toast{bottom:calc(var(--sb) + 96px)}
   </div>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="bgbar" aria-hidden="true"></div>
 
 <script>
 /* =========================================================
- *  CREWVERSE（CVS）使用者網頁 ・ V2.0.0
+ *  CREWVERSE（CVS）使用者網頁 ・ V2.1.0
  *  部署後把 Apps Script 網頁應用程式網址（/exec 結尾）貼在下面。
  *  留空 = 預覽模式（需要同資料夾的 cvs-preview.js，資料只存在這台瀏覽器）。
  * ========================================================= */
@@ -608,7 +613,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwk94NyIC0wLh3jrMEPMjrD
 <script>
 'use strict';
 const PREVIEW = !API_URL;
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -754,11 +759,11 @@ function shards(t, w = 390, h = 300) {
   const dark = mix(t, '#0A0A0C', 0.84), light = mix(t, '#FFFFFF', 0.6);
   return raw('<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="300" fill="' + dark + '"/><polygon points="250,0 330,0 190,300 110,300" fill="' + t + '" opacity=".55"/><polygon points="336,0 390,0 390,70 266,300 236,300" fill="' + t + '" opacity=".25"/><polygon points="0,110 72,0 118,0 0,200" fill="' + t + '" opacity=".3"/><line x1="30" y1="300" x2="196" y2="0" stroke="' + light + '" opacity=".35"/><path d="M312 36 L318 62 L344 68 L318 74 L312 100 L306 74 L280 68 L306 62 Z" fill="' + light + '" opacity=".85"/></svg>');
 }
-function heroBg(c) {
+function heroBg(c, lazy) {
   const t = hexOk(c.themeColor);
   if (c.bgType === 'image' && c.bgImageUrl) {
     const m = Math.max(0, Math.min(90, Number(c.mask) || 0)) / 100;
-    return html`<img src="${imgSrc(c.bgImageUrl)}" alt=""><div class="mask" style="background:rgba(10,10,12,${m})"></div>`;
+    return html`<img src="${imgSrc(c.bgImageUrl)}" alt="" ${lazy ? raw('loading="lazy"') : ''}><div class="mask" style="background:rgba(10,10,12,${m})"></div>`;
   }
   if (c.bgType === 'grid') {
     const g = t + '33', d = mix(t, '#0A0A0C', 0.86);
@@ -854,7 +859,10 @@ async function busy(btn, fn) {
 
 /* ---------- API ---------- */
 class ApiErr extends Error { constructor(m, code) { super(m); this.code = code; } }
+const READ_ACTIONS = new Set(['config', 'authNonce', 'me', 'unread', 'feed', 'listPosts', 'getPost', 'listCommunities', 'getCommunity', 'communityPage', 'listNotifications', 'markRead', 'dmInbox', 'dmThread', 'dmPoll', 'storyTray', 'storyList', 'storyViewers', 'storySeen', 'personalVerifyStatus', 'userProfile', 'myApplications', 'mySanctions', 'communityRequests', 'listMembers', 'communityReports', 'verifyStatus']);
+let MUT = 0;
 async function api(action, data = {}) {
+  if (!READ_ACTIONS.has(action)) MUT++;
   const body = Object.assign({}, data, { action, token: S.token });
   let res;
   if (PREVIEW) res = await CVSPreview.call(body);
@@ -867,15 +875,112 @@ async function api(action, data = {}) {
     } catch (e) { throw new ApiErr(e.name === 'AbortError' ? '伺服器回應太慢，請再試一次' : '網路連線不穩，請再試一次', 'NET'); }
     finally { clearTimeout(timer); }
   }
+  // 後端還沒更新到 2.1 時（網頁先上傳了），社群頁改用舊的方式分開讀
+  if (res && !res.ok && res.code === 'NO_ACTION' && action === 'communityPage') return legacyCommunityPage(data.id);
   if (!res || !res.ok) {
     const err = new ApiErr((res && res.error) || '發生錯誤', res && res.code);
     if (err.code === 'AUTH' || err.code === 'BANNED') {
-      if (action !== 'logout' && S.token) { S.token = ''; S.me = null; store.del('cvs_token'); setTimeout(() => { toast(err.message, 'err'); route(); }, 0); }
+      if (action !== 'logout' && S.token) { S.token = ''; S.me = null; store.del('cvs_token'); store.del('cvs_me'); cacheClear(); setTimeout(() => { toast(err.message, 'err'); route(); }, 0); }
     }
     throw err;
   }
   return res.data;
 }
+
+async function legacyCommunityPage(id) {
+  const community = await api('getCommunity', { id });
+  const tabs = ['notice', 'featured', 'team', 'media'].concat(community.fanPosting ? ['fan'] : []);
+  const res = await Promise.all(tabs.map(tab => api('listPosts', { communityId: id, tab, offset: 0, limit: 20 })));
+  const lists = {}; tabs.forEach((t, i) => { lists[t] = res[i]; });
+  return { community, lists };
+}
+
+/* ---------- 快取：先顯示上次的畫面，背景再更新 ----------
+ * 每個畫面的資料都記在記憶體和這台裝置（依帳號分開，私訊只放記憶體）。
+ * 打開畫面時先用上次的資料畫出來，同時向伺服器拿新的，有變化才重畫。 */
+const CACHE_V = 1, CACHE_MAX = 60, CACHE_BYTES = 1500000;
+const MEM_ONLY = /^(dmInbox|dmThread):/;
+const MC = new Map();
+const INFLIGHT = new Map();
+let cacheUid = '', cacheSaveT = 0, bgN = 0, bgT = 0;
+function ckey(action, params) { return action + ':' + JSON.stringify(params || {}); }
+function cacheLoad(uid) {
+  if (uid === cacheUid) return;
+  MC.clear(); cacheUid = uid || '';
+  if (!uid) return;
+  try { Object.keys(localStorage).forEach(k => { if (k.indexOf('cvs_cache_') === 0 && k !== 'cvs_cache_' + uid) localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
+  try {
+    const o = JSON.parse(store.get('cvs_cache_' + uid) || 'null');
+    if (o && o.v === CACHE_V && o.m) Object.keys(o.m).forEach(k => MC.set(k, o.m[k]));
+  } catch (e) { /* ignore */ }
+}
+function cacheSave() {
+  if (!cacheUid) return;
+  clearTimeout(cacheSaveT);
+  const uid = cacheUid;
+  cacheSaveT = setTimeout(() => {
+    if (uid !== cacheUid) return;
+    let list = Array.from(MC.entries()).filter(([k]) => !MEM_ONLY.test(k)).sort((a, b) => b[1].t - a[1].t).slice(0, CACHE_MAX);
+    let raw = '';
+    for (;;) {
+      raw = JSON.stringify({ v: CACHE_V, m: Object.fromEntries(list) });
+      if (raw.length <= CACHE_BYTES || list.length <= 3) break;
+      list = list.slice(0, Math.floor(list.length * 0.7));
+    }
+    try { localStorage.setItem('cvs_cache_' + uid, raw); } catch (e) { store.del('cvs_cache_' + uid); }
+  }, 800);
+}
+function cacheClear() { clearTimeout(cacheSaveT); if (cacheUid) store.del('cvs_cache_' + cacheUid); MC.clear(); cacheUid = ''; }
+function cachePeek(action, params) { const e = MC.get(ckey(action, params)); return e ? e.d : null; }
+function cachePut(action, params, d) { MC.set(ckey(action, params), { t: Date.now(), d }); cacheSave(); }
+function cacheDrop(action, params) { MC.delete(ckey(action, params)); cacheSave(); }
+function cacheDropPrefix(action) { Array.from(MC.keys()).forEach(k => { if (k.indexOf(action + ':') === 0) MC.delete(k); }); cacheSave(); }
+function bgStart() { if (bgN++ === 0) { clearTimeout(bgT); bgT = setTimeout(() => { const b = $('#bgbar'); if (b) b.classList.add('on'); }, 250); } }
+function bgEnd() { bgN = Math.max(0, bgN - 1); if (!bgN) { clearTimeout(bgT); const b = $('#bgbar'); if (b) b.classList.remove('on'); } }
+// 向伺服器拿新資料並記下來；同一份資料同時只問一次
+function fresh(action, params) {
+  const k = ckey(action, params);
+  const cur = INFLIGHT.get(k);
+  if (cur && cur.m === MUT) return cur.p;
+  const m = MUT, uid = cacheUid;
+  bgStart();
+  const p = api(action, params || {}).then(d => {
+    // 拿資料的途中使用者又做了變更（按讚、發文…），這份資料可能是舊的：不存、不重畫
+    if (MUT !== m) { if (d && typeof d === 'object') Object.defineProperty(d, '__stale', { value: true }); return d; }
+    if (uid === cacheUid) { MC.set(k, { t: Date.now(), d }); cacheSave(); }
+    return d;
+  }).finally(() => { const x = INFLIGHT.get(k); if (x && x.p === p) INFLIGHT.delete(k); bgEnd(); });
+  INFLIGHT.set(k, { p, m });
+  return p;
+}
+// 改快取裡所有貼文列表（首頁、社群分頁），讓每個畫面看到的按讚、刪除都一致
+function patchCachedPosts(fn) {
+  MC.forEach((e, k) => {
+    const d = e.d; if (!d) return;
+    if ((k.indexOf('feed:') === 0 || k.indexOf('listPosts:') === 0) && Array.isArray(d.items) && k.indexOf('"media"') < 0) d.items = fn(d.items);
+    if (k.indexOf('communityPage:') === 0 && d.lists) Object.keys(d.lists).forEach(t => { if (t !== 'media') d.lists[t].items = fn(d.lists[t].items); });
+  });
+  cacheSave();
+}
+// 有快取就先畫（draw(資料, true)），再拿新資料；資料不一樣才重畫（draw(資料, false)）
+async function swr(action, params, draw, opts = {}) {
+  const hit = MC.get(ckey(action, params));
+  if (hit) draw(hit.d, true);
+  if (hit && opts.maxAge && Date.now() - hit.t < opts.maxAge) return hit.d;
+  let d;
+  try { d = await fresh(action, params); }
+  catch (e) { if (hit && !['AUTH', 'BANNED', 'NOT_FOUND', 'FORBIDDEN', 'SUSPENDED'].includes(e.code)) return hit.d; throw e; }
+  if (hit && d && d.__stale) return hit.d;
+  if (!hit || JSON.stringify(hit.d) !== JSON.stringify(d)) draw(d, false);
+  return d;
+}
+// 先在背景準備好，使用者點下去時就是秒開
+function prefetch(action, params, maxAge = 300000) {
+  const hit = MC.get(ckey(action, params));
+  if (hit && Date.now() - hit.t < maxAge) return Promise.resolve(hit.d);
+  return fresh(action, params).catch(() => null);
+}
+function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 
 /* ---------- 頁面框架 ---------- */
 function setPage(content, opts = {}) {
@@ -910,6 +1015,8 @@ function updateMeTab() {
 function refreshUnread() { return api('unread').then(d => setUnread(d.unread, d.dm)).catch(() => {}); }
 async function loadMe() {
   S.me = await api('me');
+  cacheLoad(S.me.user.id);
+  store.set('cvs_me', JSON.stringify({ t: Date.now(), me: S.me }));
   setUnread(S.me.unread, S.me.dmUnread);
   updateMeTab();
   return S.me;
@@ -1031,7 +1138,7 @@ FORM.register = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
 FORM.registerCode = (f, d, btn) => busy(btn || $('button.primary', f), async () => afterLogin(await api('registerVerify', d)));
 FORM.reset = (f, d, btn) => busy(btn || $('button.primary', f), async () => { await api('resetStart', d); loginForm('reset-code', d.email.trim().toLowerCase()); previewMailHint(); });
 FORM.resetCode = (f, d, btn) => busy(btn || $('button.primary', f), async () => { const r = await api('resetVerify', d); toast('密碼已更新'); await afterLogin(r); });
-function resetUserState() { Object.assign(S, { posts: {}, list: null, c: null, tray: null, dm: null, inbox: null, dmBox: '', prof: null, pv: null }); stopDmPoll(); closeStories(); closeEditor(); }
+function resetUserState() { Object.assign(S, { posts: {}, list: null, c: null, cp: null, cpId: '', exAll: null, notis: null, tray: null, dm: null, inbox: null, dmBox: '', prof: null, pv: null }); stopDmPoll(); closeStories(); closeEditor(); }
 async function afterLogin(r) {
   resetUserState();
   S.token = r.token; store.set('cvs_token', r.token);
@@ -1119,7 +1226,7 @@ ACT.clearAvatar = el => { const inp = $('input[name=avatarUrl]'); if (inp) inp.v
 ACT.logout = async () => {
   if (!(await confirmBox('登出', '要登出 CREWVERSE 嗎？', '登出'))) return;
   try { await api('logout'); } catch (e) { /* ignore */ }
-  S.token = ''; S.me = null; store.del('cvs_token'); resetUserState();
+  S.token = ''; S.me = null; store.del('cvs_token'); store.del('cvs_me'); cacheClear(); resetUserState();
   if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
   go('#/');
 };
@@ -1191,42 +1298,62 @@ function myCommunitiesRow() {
     ${list.map(c => { const st = live[c.id]; return html`<a href="#/c/${c.id}" ${st ? raw('data-act="storyOpen" data-id="' + esc(c.id) + '"') : ''} aria-label="${c.name}${st ? '：有限時動態' : ''}"><span class="ring ${st ? (st.unseen ? 'st' : 'seen') : ''}"><span class="in">${cAvatar(c, 60, 18)}</span>${!st && isFresh(c.lastPostAt, 2) ? html`<i class="fresh" title="有新公告或貼文"></i>` : ''}</span><span class="nm">${c.shortName || c.name}</span></a>`; })}
     <a href="#/explore" class="add"><span class="ring">${icon('search', 24)}</span><span class="nm muted">找社群</span></a>`;
 }
-async function loadTray() {
-  try { S.tray = await api('storyTray'); } catch (e) { return; }
-  const row = $('.myc'); if (row && S.me) row.innerHTML = val(myCommunitiesRow());
-}
 async function pageHome() {
-  const rid = newRid();
+  newRid();
+  const hit = cachePeek('feed', { withTray: 1, offset: 0, limit: 20 });
+  if (hit && hit.tray) S.tray = hit.tray;
   setPage(html`<header class="top"><span class="logo">CREWVERSE</span><a class="icbtn" href="#/explore" aria-label="搜尋社群">${icon('search')}</a></header>
     ${siteNotice()}
     <section class="myc" aria-label="我加入的社群">${myCommunitiesRow()}</section>
     <div class="sec-h"><h2>追蹤中的最新動態</h2><a href="#/explore">找更多社群</a></div>
-    <div id="list">${skel(2, 180)}</div>`, { tab: 'home' });
-  loadTray();
+    <div id="list">${hit ? '' : skel(2, 180)}</div>`, { tab: 'home' });
   const none = !(S.me.communities || []).length;
-  S.list = { action: 'feed', params: {}, offset: 0, rid, kind: 'card', showCommunity: true,
+  S.list = { action: 'feed', params: { withTray: 1 }, kind: 'card', showCommunity: true,
+    onData: d => {
+      const paint = t => { S.tray = t; const row = $('.myc'); if (row && S.me) row.innerHTML = val(myCommunitiesRow()); };
+      if (d.tray) paint(d.tray);
+      else if (!('tray' in d)) api('storyTray').then(paint).catch(() => {});
+    },
     empty: none ? emptyBox('compass', '還沒有加入任何社群', '去探索看看，加入喜歡的戰隊，最新公告和戰隊動態就會出現在這裡。', html`<a class="btn primary" href="#/explore">探索社群</a>`) : emptyBox('inbox', '還沒有新動態', '你加入的社群發公告或戰隊貼文時，會出現在這裡。') };
   await loadList(true);
 }
+// 列表：第一頁先用快取（或社群頁一次拿齊的資料）畫出來，再到背景更新；「載入更多」才另外讀
 async function loadList(reset) {
-  const L = S.list; if (!L) return;
+  const L = S.list; if (!L || !$('#list')) return;
+  if (!reset) {
+    let d;
+    try { d = await api(L.action, Object.assign({}, L.params, { offset: L.offset, limit: 20 })); }
+    catch (e) { toast(e.message, 'err'); return; }
+    if (L === S.list && $('#list')) drawList(L, d, false);
+    return;
+  }
+  if (L.preset) { drawList(L, L.preset, true); return; }
+  try {
+    await swr(L.action, Object.assign({}, L.params, { offset: 0, limit: 20 }), (d, cached) => {
+      if (L !== S.list || !$('#list')) return;
+      if (!cached && L.paged) return;
+      drawList(L, d, true);
+    });
+  } catch (e) {
+    if (L === S.list && $('#list')) $('#list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`));
+  }
+}
+function drawList(L, d, reset) {
   const box = $('#list'); if (!box) return;
-  let d;
-  try { d = await api(L.action, Object.assign({ offset: reset ? 0 : L.offset, limit: 20 }, L.params)); }
-  catch (e) { if (L.rid === S.rid && $('#list')) $('#list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); return; }
-  if (L !== S.list || L.rid !== S.rid) return;
+  if (reset && L.onData) L.onData(d);
   const items = d.items || [];
+  if (!reset) L.paged = true;
   L.offset = (reset ? 0 : L.offset) + items.length;
-  let inner;
-  if (L.kind === 'notice') items.forEach(p => { S.posts[p.id] = p; });
-  else if (L.kind === 'card') items.forEach(p => { S.posts[p.id] = p; });
-  if (L.kind === 'media') { L.media = (reset ? [] : (L.media || [])).concat(items); }
+  if (L.kind === 'media') L.media = (reset ? [] : (L.media || [])).concat(items);
+  else items.forEach(p => { S.posts[p.id] = p; });
   if (reset && !items.length) { box.innerHTML = val(L.empty || emptyBox('inbox', '還沒有任何內容', '')); return; }
+  const base = reset ? 0 : L.offset - items.length;
+  let inner;
   if (L.kind === 'notice') inner = html`${items.map(noticeRow)}`;
-  else if (L.kind === 'media') inner = html`${items.map((m, i) => html`<button data-act="viewMedia" data-i="${(reset ? 0 : L.offset - items.length) + i}" aria-label="查看照片"><img src="${imgSrc(m.url)}" alt="" loading="lazy"></button>`)}`;
+  else if (L.kind === 'media') inner = html`${items.map((m, i) => html`<button data-act="viewMedia" data-i="${base + i}" aria-label="查看照片"><img src="${imgSrc(m.url)}" alt="" loading="lazy"></button>`)}`;
   else inner = html`${items.map(p => postCard(p, { showCommunity: L.showCommunity }))}`;
   const wrapCls = L.kind === 'notice' ? 'card nlist' : L.kind === 'media' ? 'media' : 'feed';
-  if (reset) box.innerHTML = val(html`<div class="${wrapCls}" id="list-in">${inner}</div><div id="list-more"></div>`);
+  if (reset || !$('#list-in')) box.innerHTML = val(html`<div class="${wrapCls}" id="list-in">${inner}</div><div id="list-more"></div>`);
   else $('#list-in').insertAdjacentHTML('beforeend', val(inner));
   $('#list-more').innerHTML = d.more ? val(html`<button class="btn ghost more-btn" data-act="more">載入更多</button>`) : '';
 }
@@ -1283,7 +1410,7 @@ ACT.like = async el => {
   const was = p ? p.liked : el.classList.contains('on');
   const n0 = p ? p.likeCount : Number(el.textContent) || 0;
   paint(!was, n0 + (was ? -1 : 1));
-  try { const r = await api('toggleLike', { id }); if (p) { p.liked = r.liked; p.likeCount = r.likeCount; } paint(r.liked, r.likeCount); }
+  try { const r = await api('toggleLike', { id }); if (p) { p.liked = r.liked; p.likeCount = r.likeCount; } paint(r.liked, r.likeCount); patchCachedPosts(items => items.map(x => x.id === id ? Object.assign(x, { liked: r.liked, likeCount: r.likeCount }) : x)); }
   catch (e) { paint(was, n0); toast(e.message, 'err'); }
 };
 ACT.viewImg = el => { const p = S.posts[el.dataset.pid]; if (p) viewer(p.images.map(imgSrc), Number(el.dataset.i)); };
@@ -1332,11 +1459,11 @@ async function setFlag(p, flag, value) {
 async function deletePost(p) {
   const mine = p.author && p.author.id === S.me.user.id;
   if (!(await confirmBox(mine ? '刪除貼文' : '移除貼文', mine ? '刪除後就不能復原。' : '移除後作者會收到通知。', mine ? '刪除' : '移除', true))) return;
-  try { await api('deletePost', { id: p.id }); toast('已刪除'); if (/^#\/p\//.test(location.hash)) ACT.back({ dataset: { fallback: '#/c/' + p.communityId } }); else refreshCurrent(); }
+  try { await api('deletePost', { id: p.id }); toast('已刪除'); patchCachedPosts(items => items.filter(x => x.id !== p.id)); cacheDrop('getPost', { id: p.id }); if (/^#\/p\//.test(location.hash)) ACT.back({ dataset: { fallback: '#/c/' + p.communityId } }); else refreshCurrent(); }
   catch (e) { toast(e.message, 'err'); }
 }
 function refreshCurrent() {
-  if (/^#\/c\/[\w-]+(\/\w+)?$/.test(location.hash) && S.c) showCTab(S.ctab || 'notice');
+  if (/^#\/c\/[\w-]+(\/\w+)?$/.test(location.hash) && S.c) refreshCommunity();
   else if (/^#\/p\//.test(location.hash)) route();
   else if (S.list) loadList(true);
 }
@@ -1404,8 +1531,17 @@ function openComposer({ c, kind, section, post }) {
       S.posts[p.id] = p;
       h.close();
       toast(editing ? '已儲存' : '已發布');
+      if (editing) patchCachedPosts(items => items.map(x => x.id === p.id ? Object.assign(x, p) : x));
+      else if (kind === 'notice' || p.section === 'team') { const fc = cachePeek('feed', { withTray: 1, offset: 0, limit: 20 }); if (fc) { fc.items.unshift(p); cacheSave(); } }
       if (editing) { Object.assign(post, p); refreshCurrent(); }
-      else if (/^#\/c\//.test(location.hash)) { const t = kind === 'notice' ? 'notice' : 'posts'; if (kind === 'post') S.cSub = p.section; showCTab(t); }
+      else if (/^#\/c\//.test(location.hash) && S.cp && S.cpId === c.id) {
+        const L = S.cp.lists;
+        if (kind === 'notice') { S.cCat = ''; S.ctab = 'notice'; if (L.notice) { const i = L.notice.items.findIndex(x => !x.pinned); L.notice.items.splice(i < 0 ? L.notice.items.length : i, 0, p); } }
+        else { S.cSub = p.section; S.ctab = 'posts'; if (L[p.section]) L[p.section].items.unshift(p); }
+        if (L.media && (p.images || []).length) L.media.items = p.images.map(url => ({ postId: p.id, url })).concat(L.media.items);
+        showCTab(S.ctab);
+        refreshCommunity();
+      }
       else go('#/p/' + p.id);
     });
   };
@@ -1416,32 +1552,48 @@ let exploreTimer = null;
 function pageExplore() {
   newRid();
   S.exFilter = S.exFilter || 'all';
+  const hit = cachePeek('listCommunities', { filter: 'all' });
+  if (hit) S.exAll = hit.items;
   setPage(html`<header class="top"><h1>探索社群</h1></header>
     <label class="search">${icon('search', 20)}<span class="sr">搜尋</span><input id="ex-q" type="search" placeholder="搜尋戰隊名稱或隊員" value="${S.exQ || ''}" autocomplete="off"></label>
     <div class="chips" role="tablist">${[['all', '全部'], ['new', '新社群'], ['verified', '已認證'], ['mine', '我加入的']].map(([k, l]) => html`<button class="chip ${S.exFilter === k ? 'on' : ''}" role="tab" aria-selected="${S.exFilter === k}" data-act="exFilter" data-f="${k}">${l}</button>`)}</div>
-    <div id="ex-list">${skel(2, 200)}</div>`, { tab: 'explore', title: '探索' });
-  $('#ex-q').addEventListener('input', e => { clearTimeout(exploreTimer); S.exQ = e.target.value; exploreTimer = setTimeout(loadExplore, 300); });
-  loadExplore();
+    <div id="ex-list">${S.exAll ? '' : skel(2, 200)}</div>`, { tab: 'explore', title: '探索' });
+  $('#ex-q').addEventListener('input', e => { clearTimeout(exploreTimer); S.exQ = e.target.value; exploreTimer = setTimeout(drawExplore, 120); });
+  if (S.exAll) drawExplore();
+  refreshExplore();
 }
-ACT.exFilter = el => { S.exFilter = el.dataset.f; $$('.chips .chip').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-selected', b === el); }); loadExplore(); };
-async function loadExplore() {
-  const rid = S.rid, box = $('#ex-list'); if (!box) return;
-  let d;
-  try { d = await api('listCommunities', { filter: S.exFilter, q: S.exQ || '' }); }
-  catch (e) { box.innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid || !$('#ex-list')) return;
-  S.exItems = {}; d.items.forEach(c => { S.exItems[c.id] = c; });
-  if (!d.items.length) { box.innerHTML = val(emptyBox('search', S.exQ ? '找不到符合的社群' : S.exFilter === 'mine' ? '你還沒有加入社群' : '目前沒有社群', S.exQ ? '換個關鍵字試試看' : '')); return; }
-  box.innerHTML = val(html`<div class="cgrid">${d.items.map(ccard)}</div>`);
+function refreshExplore() {
+  return swr('listCommunities', { filter: 'all' }, (d, cached) => {
+    if (cached && S.exAll) return;
+    S.exAll = d.items;
+    if (location.hash === '#/explore') drawExplore();
+  }).catch(e => { if (!S.exAll && $('#ex-list')) $('#ex-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); });
+}
+ACT.exFilter = el => { S.exFilter = el.dataset.f; $$('.chips .chip').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-selected', b === el); }); drawExplore(); };
+function exploreItems() {
+  const q = norm(S.exQ);
+  let list = (S.exAll || []).slice();
+  if (S.exFilter === 'new') list = list.filter(c => c.isNew).sort((a, b) => (b.approvedAt || '') < (a.approvedAt || '') ? -1 : 1);
+  else if (S.exFilter === 'verified') list = list.filter(c => c.verified);
+  else if (S.exFilter === 'mine') list = list.filter(c => c.my && c.my.status === 'active');
+  if (q) list = list.filter(c => norm(c.name).includes(q) || norm(c.shortName).includes(q) || (c.roster || []).some(r => norm(r).includes(q)));
+  return list;
+}
+function drawExplore() {
+  const box = $('#ex-list'); if (!box || !S.exAll) return;
+  S.exItems = {}; S.exAll.forEach(c => { S.exItems[c.id] = c; });
+  const items = exploreItems();
+  if (!items.length) { box.innerHTML = val(emptyBox('search', S.exQ ? '找不到符合的社群' : S.exFilter === 'mine' ? '你還沒有加入社群' : '目前沒有社群', S.exQ ? '換個關鍵字試試看' : '')); return; }
+  box.innerHTML = val(html`<div class="cgrid">${items.map(ccard)}</div>`);
 }
 function ccard(c) {
   return html`<article class="card ccard">
     <a class="cover" href="#/c/${c.id}" aria-label="${c.name}"></a>
-    <div class="ccard-bg">${shards(c.themeColor)}</div>
+    <div class="ccard-bg">${heroBg(c, true)}</div>
     <div class="ccard-b">${cAvatar(c, 52, 17)}
       <div class="ccard-n"><span style="${raw(fontCss(c.nameFont))}">${c.name}</span>${c.verified ? vIcon(16) : ''}</div>
       <div class="ccard-m">${c.followerCount} 位成員${c.isNew ? raw(' ・ <span class="newtag">NEW</span>') : ''}</div>
-      ${c.roster.length ? html`<div class="ccard-r">${c.roster.join('、')}</div>` : ''}
+      ${(c.roster || []).length ? html`<div class="ccard-r">${c.roster.slice(0, 4).join('、')}</div>` : ''}
       ${joinBtn(c, 'card')}
     </div></article>`;
 }
@@ -1466,31 +1618,80 @@ ACT.join = async el => {
     const r = await api('joinCommunity', { id, note });
     toast(r.status === 'active' ? '已加入「' + c.name + '」' : '申請已送出，審核通過會通知你');
     loadMe().catch(() => {});
-    if (/^#\/explore/.test(location.hash)) loadExplore(); else route();
+    await afterMembership(id, r.status === 'active' ? 'active' : 'pending');
   });
 };
+// 加入、退出社群後：探索列表先在手機上改好，社群頁重新拿一次
+async function afterMembership(id, status) {
+  const ex = (S.exAll || []).find(x => x.id === id);
+  if (ex) {
+    if (ex.my.status !== 'active' && status === 'active') ex.followerCount++;
+    if (ex.my.status === 'active' && status !== 'active') ex.followerCount = Math.max(0, ex.followerCount - 1);
+    ex.my = { status, role: status === 'active' ? 'follower' : '' };
+  }
+  cacheDrop('communityPage', { id });
+  if (location.hash === '#/explore') { drawExplore(); refreshExplore(); }
+  else if (onCommunity(id)) await refreshCommunity();
+  else route();
+}
 ACT.cancelJoin = async el => {
   const id = el.dataset.id || (S.c && S.c.id);
   let appId = S.c && S.c.id === id && S.c.joinRequest ? S.c.joinRequest.id : '';
   if (!appId) { const c = await api('getCommunity', { id }).catch(() => null); appId = c && c.joinRequest ? c.joinRequest.id : ''; }
   if (!appId) return;
   if (!(await confirmBox('取消加入申請', '要取消這個社群的加入申請嗎？', '取消申請', true))) return;
-  try { await api('cancelApplication', { id: appId }); toast('已取消申請'); if (/^#\/explore/.test(location.hash)) loadExplore(); else route(); }
+  try { await api('cancelApplication', { id: appId }); toast('已取消申請'); await afterMembership(id, 'none'); }
   catch (e) { toast(e.message, 'err'); }
 };
 
 /* ---------- 社群頁 ---------- */
+function onCommunity(id) { const m = (location.hash || '').match(/^#\/c\/([\w-]+)(?:\/(\w+))?$/); return !!(m && m[1] === id && (!m[2] || ['notice', 'posts', 'media', 'about'].includes(m[2]))); }
+function setCP(d) { if (S.cpId !== d.community.id) { S.cSub = ''; S.cCat = ''; } S.cp = d; S.cpId = d.community.id; S.c = d.community; }
+function findSummary(id) { return (S.exAll || []).find(c => c.id === id) || ((S.me && S.me.communities) || []).find(c => c.id === id) || null; }
 async function pageCommunity(id, tab) {
-  const rid = newRid();
+  newRid();
   tab = ['notice', 'posts', 'media', 'about'].includes(tab) ? tab : 'notice';
-  if (!S.c || S.c.id !== id) setPage(html`<div class="hero skel" style="border-radius:0"></div>${skel(3, 54)}`, { tab: 'explore' });
-  let c;
-  try { c = await api('getCommunity', { id }); }
-  catch (e) { if (rid === S.rid) pageError(e, '#/explore'); return; }
-  if (rid !== S.rid) return;
-  if (S.c && S.c.id !== id) S.cSub = '';
-  S.c = c;
-  renderCommunity(c, tab);
+  const hit = cachePeek('communityPage', { id });
+  if (hit) { setCP(hit); renderCommunity(S.c, tab); }
+  else {
+    // 還沒有資料時，先用探索或首頁已經有的社群外觀畫出頁首
+    const sum = findSummary(id);
+    S.c = null;
+    if (sum) setPage(html`${heroBlock(sum)}<div class="c-actions"><span class="skel" style="flex:1;height:44px;border-radius:22px"></span></div>${skel(3, 54)}`, { tab: 'explore', title: sum.name });
+    else setPage(html`<div class="hero skel" style="border-radius:0"></div>${skel(3, 54)}`, { tab: 'explore' });
+  }
+  try {
+    await swr('communityPage', { id }, (d, cached) => {
+      if (cached || !onCommunity(id)) return;
+      setCP(d);
+      renderCommunity(S.c, hit ? (S.ctab || tab) : tab, { keepScroll: !!hit });
+    });
+  } catch (e) {
+    if (onCommunity(id) && (!hit || ['NOT_FOUND', 'SUSPENDED', 'FORBIDDEN'].includes(e.code))) pageError(e, '#/explore');
+  }
+}
+// 在社群頁做了變更（發文、加入、刪除…）之後，重新對一次資料
+async function refreshCommunity() {
+  const c = S.c; if (!c) return;
+  try {
+    const d = await fresh('communityPage', { id: c.id });
+    if (d.__stale || !onCommunity(c.id) || JSON.stringify(d) === JSON.stringify(S.cp)) return;
+    setCP(d);
+    renderCommunity(S.c, S.ctab || 'notice', { keepScroll: true });
+  } catch (e) { toast(e.message, 'err'); }
+}
+// 社群資料改了（佈置、設定）：手機上已經有的畫面先換成新外觀，背景再跟伺服器對一次
+const LOOK_KEYS = ['name', 'shortName', 'logoUrl', 'themeColor', 'nameFont', 'nameEffect', 'nameImageUrl', 'bgType', 'bgImageUrl', 'mask', 'slogan', 'joinMode'];
+function communityChanged(id, nc) {
+  if (nc) {
+    [((S.me && S.me.communities) || []).find(x => x.id === id), (S.exAll || []).find(x => x.id === id), ((cachePeek('listCommunities', { filter: 'all' }) || {}).items || []).find(x => x.id === id)]
+      .forEach(x => { if (x) LOOK_KEYS.forEach(k => { if (nc[k] !== undefined) x[k] = nc[k]; }); });
+    const cp = cachePeek('communityPage', { id });
+    if (cp) cp.community = nc;
+    cacheSave();
+  } else cacheDrop('communityPage', { id });
+  fresh('communityPage', { id }).catch(() => {});
+  fresh('listCommunities', { filter: 'all' }).then(d => { if (!d.__stale) S.exAll = d.items; }).catch(() => {});
 }
 function heroBlock(c, opts = {}) {
   const t = hexOk(c.themeColor);
@@ -1504,7 +1705,7 @@ function heroBlock(c, opts = {}) {
     <div class="cname-row">${nameHtml(c)}${c.verified ? vIcon(24) : ''}</div>
     ${(c.badges || []).length ? html`<div class="cbadges">${c.badges.map(b => html`<span class="cbadge">${icon(b.key === 'champion' ? 'crown' : 'badge', 14)}${b.label}</span>`)}</div>` : ''}
     ${c.slogan ? html`<p class="cslogan">${c.slogan}</p>` : ''}
-    <div class="cstats">${c.followerCount} 位成員${c.isNew ? raw(' ・ <span class="newtag">NEW</span>') : ''}</div>
+    <div class="cstats">${c.followerCount == null ? '' : c.followerCount + ' 位成員'}${c.isNew ? raw(' ・ <span class="newtag">NEW</span>') : ''}</div>
   </div>`;
 }
 function communityActions(c) {
@@ -1522,47 +1723,52 @@ function communityActions(c) {
 }
 ACT.dmNo = el => toast(el.dataset.r, 'err');
 ACT.cStories = () => { if (S.c) openStories([S.c.id]); };
-function renderCommunity(c, tab) {
+function renderCommunity(c, tab, opts = {}) {
   setPage(html`${heroBlock(c)}
     ${c.status === 'suspended' ? html`<div class="banner bad">這個社群目前停權中，只有社群管理者看得到。有疑問可以到「我的 → 處分與申訴」。</div>` : ''}
     ${c.perm.muted ? html`<div class="banner warn">你在這個社群被禁言中${c.perm.muteUntil && c.perm.muteUntil.slice(0, 4) !== '9999' ? '，' + fdateFull(c.perm.muteUntil) + ' 解除' : ''}。</div>` : ''}
     <div class="c-actions">${communityActions(c)}</div>
     <nav class="tabs" role="tablist" aria-label="社群分頁">${[['notice', '公告'], ['posts', '貼文'], ['media', '媒體'], ['about', '關於']].map(([k, l]) => html`<button role="tab" class="tab" data-act="cTab" data-tab="${k}">${l}</button>`)}</nav>
     <div id="ctab"></div>
-    <button class="fab" id="fab" data-act="compose" hidden aria-label="發文">${icon('plus', 26)}</button>`, { tab: 'explore', title: c.name });
+    <button class="fab" id="fab" data-act="compose" hidden aria-label="發文">${icon('plus', 26)}</button>`, { tab: 'explore', title: c.name, keepScroll: !!opts.keepScroll });
   showCTab(tab);
 }
 ACT.cTab = el => showCTab(el.dataset.tab);
 function showCTab(tab) {
   const c = S.c; if (!c || !$('#ctab')) return;
   S.ctab = tab;
-  newRid();
   $$('.tabs .tab').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const want = '#/c/' + c.id + (tab === 'notice' ? '' : '/' + tab);
   if (location.hash !== want) history.replaceState(null, '', want);
   const box = $('#ctab'), pm = c.perm || {};
+  const lists = (S.cp && S.cpId === c.id && S.cp.lists) || {};
   const fab = $('#fab');
   fab.hidden = true;
   if (tab === 'notice') {
     S.cCat = S.cCat || '';
-    box.innerHTML = val(html`<div class="chips">${[['', '全部'], ['賽事', '賽事'], ['招募', '招募'], ['一般', '一般']].map(([k, l]) => html`<button class="chip ${S.cCat === k ? 'on' : ''}" data-act="cCat" data-k="${k}">${l}</button>`)}</div><div id="list">${skel(1, 220)}</div>`);
-    S.list = { action: 'listPosts', params: { communityId: c.id, tab: 'notice', category: S.cCat }, rid: S.rid, kind: 'notice', empty: emptyBox('bell', '還沒有公告', pm.canNotice ? '按右下角的 + 發布第一則公告' : '') };
+    const all = lists.notice;
+    // 公告分類直接在手機上篩選（公告超過一頁時才回伺服器拿）
+    const preset = all ? (!S.cCat ? all : !all.more ? { items: all.items.filter(p => p.category === S.cCat), more: false } : null) : null;
+    box.innerHTML = val(html`<div class="chips">${[['', '全部'], ['賽事', '賽事'], ['招募', '招募'], ['一般', '一般']].map(([k, l]) => html`<button class="chip ${S.cCat === k ? 'on' : ''}" data-act="cCat" data-k="${k}">${l}</button>`)}</div><div id="list">${preset ? '' : skel(1, 220)}</div>`);
+    S.list = { action: 'listPosts', params: { communityId: c.id, tab: 'notice', category: S.cCat }, kind: 'notice', preset, empty: emptyBox('bell', S.cCat ? '這個分類還沒有公告' : '還沒有公告', pm.canNotice ? '按右下角的 + 發布公告' : '') };
     fab.hidden = !pm.canNotice; fab.dataset.kind = 'notice';
     loadList(true);
   } else if (tab === 'posts') {
     const subs = [['featured', '精選']];
     subs.push(['team', '戰隊']);
     if (c.fanPosting) subs.push(['fan', '粉絲']);
-    if (!subs.some(s => s[0] === S.cSub)) S.cSub = 'team';
+    if (!subs.some(x => x[0] === S.cSub)) S.cSub = 'team';
     const t = hexOk(c.themeColor);
-    box.innerHTML = val(html`<div class="chips">${subs.map(([k, l]) => html`<button class="chip" data-act="cSub" data-k="${k}" style="${S.cSub === k ? raw('background:' + t + ';border-color:' + t + ';color:' + onColor(t) + ';font-weight:700') : ''}">${l}</button>`)}</div><div id="list" style="padding-top:12px">${skel(2, 160)}</div>`);
+    const preset = lists[S.cSub] || null;
+    box.innerHTML = val(html`<div class="chips">${subs.map(([k, l]) => html`<button class="chip" data-act="cSub" data-k="${k}" style="${S.cSub === k ? raw('background:' + t + ';border-color:' + t + ';color:' + onColor(t) + ';font-weight:700') : ''}">${l}</button>`)}</div><div id="list" style="padding-top:12px">${preset ? '' : skel(2, 160)}</div>`);
     const can = S.cSub === 'team' ? pm.canTeam : S.cSub === 'fan' ? pm.canFan : false;
-    S.list = { action: 'listPosts', params: { communityId: c.id, tab: S.cSub }, rid: S.rid, kind: 'card', empty: emptyBox('comment', S.cSub === 'featured' ? '還沒有精選貼文' : '還沒有貼文', S.cSub === 'featured' ? '社群管理員可以把喜歡的貼文設為精選' : can ? '按右下角的 + 發第一篇' : S.cSub === 'fan' && c.my.status !== 'active' ? '加入社群後就能在粉絲區發文' : '') };
+    S.list = { action: 'listPosts', params: { communityId: c.id, tab: S.cSub }, kind: 'card', preset, empty: emptyBox('comment', S.cSub === 'featured' ? '還沒有精選貼文' : '還沒有貼文', S.cSub === 'featured' ? '社群管理員可以把喜歡的貼文設為精選' : can ? '按右下角的 + 發第一篇' : S.cSub === 'fan' && c.my.status !== 'active' ? '加入社群後就能在粉絲區發文' : '') };
     fab.hidden = !can; fab.dataset.kind = 'post'; fab.dataset.section = S.cSub;
     loadList(true);
   } else if (tab === 'media') {
-    box.innerHTML = '<div id="list">' + skel(1, 240) + '</div>';
-    S.list = { action: 'listPosts', params: { communityId: c.id, tab: 'media' }, rid: S.rid, kind: 'media', empty: emptyBox('image', '還沒有照片', '貼文裡的照片會集中在這裡') };
+    const preset = lists.media || null;
+    box.innerHTML = '<div id="list">' + (preset ? '' : val(skel(1, 240))) + '</div>';
+    S.list = { action: 'listPosts', params: { communityId: c.id, tab: 'media' }, kind: 'media', preset, empty: emptyBox('image', '還沒有照片', '貼文裡的照片會集中在這裡') };
     loadList(true);
   } else {
     box.innerHTML = val(aboutTab(c));
@@ -1593,7 +1799,7 @@ ACT.applyMember = async el => {
     <div class="fld"><label for="am-u">遊戲 UID</label><input class="inp" id="am-u" name="gameUid" inputmode="numeric" maxlength="15" required value="${u.gameUid || ''}"></div>
     <div class="fld"><label for="am-note">想對隊長說的話（選填）</label><textarea class="inp" id="am-note" name="note" maxlength="100" style="min-height:70px"></textarea></div>
     <button class="btn primary block">送出申請</button></form>` });
-  h.q('#am').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); busy(h.q('#am button'), async () => { await api('applyMember', Object.assign({ id: c.id }, d)); h.close(); toast('申請已送出'); route(); }); };
+  h.q('#am').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); busy(h.q('#am button'), async () => { await api('applyMember', Object.assign({ id: c.id }, d)); h.close(); toast('申請已送出'); await refreshCommunity(); }); };
 };
 ACT.joinedMenu = () => {
   const c = S.c; if (!c) return; const pm = c.perm || {};
@@ -1601,7 +1807,7 @@ ACT.joinedMenu = () => {
     pm.role === 'follower' && !c.memberRequest && { label: '申請成為戰隊成員', icon: 'users', fn: () => ACT.applyMember() },
     pm.role !== 'owner' && { label: '退出社群', icon: 'door', danger: true, fn: async () => {
       if (!(await confirmBox('退出社群', '要退出「' + c.name + '」嗎？' + (c.joinMode === 'open' ? '' : '之後要再加入需要重新審核。'), '退出', true))) return;
-      try { await api('leaveCommunity', { id: c.id }); toast('已退出'); loadMe().catch(() => {}); route(); } catch (e) { toast(e.message, 'err'); }
+      try { await api('leaveCommunity', { id: c.id }); toast('已退出'); loadMe().catch(() => {}); await afterMembership(c.id, 'none'); } catch (e) { toast(e.message, 'err'); }
     } },
     pm.role === 'owner' && { label: '負責人要先移交社群才能退出', icon: 'alert', fn: () => go('#/c/' + c.id + '/manage/settings') }
   ]);
@@ -1619,12 +1825,21 @@ ACT.cMore = () => {
 
 /* ---------- 貼文詳細 ---------- */
 async function pagePost(id) {
-  const rid = newRid();
-  setPage(html`${topBar('貼文')}${skel(1, 260)}`, { nav: false });
-  let d;
-  try { d = await api('getPost', { id }); }
-  catch (e) { if (rid === S.rid) pageError(e, '#/'); return; }
-  if (rid !== S.rid) return;
+  newRid();
+  const hit = cachePeek('getPost', { id });
+  if (!hit) setPage(html`${topBar('貼文')}${skel(1, 260)}`, { nav: false });
+  const here = () => location.hash === '#/p/' + id;
+  try {
+    await swr('getPost', { id }, (d, cached) => {
+      if (!here()) return;
+      const ta = $('#r-in');
+      // 正在打回覆時只更新留言，不要把輸入框洗掉
+      if (!cached && ta && $('.pd') && (ta.value || document.activeElement === ta)) { S.pd = d; Object.assign(S.posts[d.post.id] || {}, d.post); $('#reps').innerHTML = val(repliesHtml(d.replies)); $('.rep-h').textContent = '回覆 ' + (d.post.replyCount || ''); return; }
+      drawPost(d, !cached && !!hit);
+    });
+  } catch (e) { if (here() && !hit) pageError(e, '#/'); else if (here() && e.code === 'NOT_FOUND') pageError(e, '#/'); }
+}
+function drawPost(d, keepScroll) {
   const p = d.post; S.posts[p.id] = p; S.pd = d; S.replyTo = null;
   const c = p.community || {};
   const right = html`<button class="icbtn" data-act="postMenu" data-id="${p.id}" aria-label="貼文選項">${icon('more')}</button>`;
@@ -1638,7 +1853,7 @@ async function pagePost(id) {
     </article>
     <div class="rep-h">回覆 ${p.replyCount ? p.replyCount : ''}</div>
     <div id="reps">${repliesHtml(d.replies)}</div>
-    <div class="rbar"><div class="in" id="rbar">${replyBar(d)}</div></div>`, { nav: false, rbar: true, title: p.title || c.name });
+    <div class="rbar"><div class="in" id="rbar">${replyBar(d)}</div></div>`, { nav: false, rbar: true, title: p.title || c.name, keepScroll });
   bindReplyBar();
 }
 function repliesHtml(list) {
@@ -1674,7 +1889,7 @@ ACT.replyCancel = () => { S.replyTo = null; $('#rto').hidden = true; };
 FORM.reply = (f, d, btn) => busy(btn || $('.send', f), async () => {
   const p = S.pd.post;
   await api('createReply', { postId: p.id, body: d.body, parentId: S.replyTo || '' });
-  const nd = await api('getPost', { id: p.id });
+  const nd = await fresh('getPost', { id: p.id });
   S.pd = nd; S.replyTo = null;
   $('#reps').innerHTML = val(repliesHtml(nd.replies));
   $('.rep-h').textContent = '回覆 ' + (nd.post.replyCount || '');
@@ -1683,21 +1898,27 @@ FORM.reply = (f, d, btn) => busy(btn || $('.send', f), async () => {
 });
 ACT.delReply = async el => {
   if (!(await confirmBox('刪除留言', '要刪除這則留言嗎？', '刪除', true))) return;
-  try { await api('deleteReply', { id: el.dataset.id }); toast('已刪除'); route(); } catch (e) { toast(e.message, 'err'); }
+  try { await api('deleteReply', { id: el.dataset.id }); toast('已刪除'); const id = S.pd && S.pd.post.id; if (id) { const nd = await fresh('getPost', { id }); S.pd = nd; $('#reps').innerHTML = val(repliesHtml(nd.replies)); $('.rep-h').textContent = '回覆 ' + (nd.post.replyCount || ''); } } catch (e) { toast(e.message, 'err'); }
 };
 ACT.repReply = el => reportSheet('reply', el.dataset.id);
 
 /* ---------- 通知 ---------- */
 const N_ICON = { request: 'inbox', result: 'shield', reply: 'comment', mention: 'comment', role: 'users', mute: 'alert', removed: 'alert', featured: 'star', report: 'flag', sanction: 'alert' };
 async function pageNotifications() {
-  const rid = newRid();
-  setPage(html`<header class="top"><h1>通知</h1></header><div id="nl">${skel(4, 64)}</div>`, { tab: 'noti', title: '通知' });
+  newRid();
+  const hit = cachePeek('listNotifications', {});
+  setPage(html`<header class="top"><h1>通知</h1></header><div id="nl">${hit ? '' : skel(4, 64)}</div>`, { tab: 'noti', title: '通知' });
   let d;
-  try { d = await api('listNotifications', {}); } catch (e) { if (rid === S.rid) $('#nl').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid) return;
-  S.notis = d.items; S.notiOff = d.items.length;
-  drawNotis(d.more);
-  if (d.unread) api('markRead', {}).then(r => setUnread(r.unread)).catch(() => {});
+  try {
+    d = await swr('listNotifications', {}, x => {
+      if (location.hash !== '#/notifications') return;
+      S.notis = x.items.slice(); S.notiOff = x.items.length; drawNotis(x.more);
+    });
+  } catch (e) { if (!hit && $('#nl')) $('#nl').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); return; }
+  if (d && d.unread) api('markRead', {}).then(r => {
+    setUnread(r.unread);
+    const c = cachePeek('listNotifications', {}); if (c) { c.items.forEach(n => { n.read = true; }); c.unread = 0; cacheSave(); }
+  }).catch(() => {});
 }
 function drawNotis(more) {
   const box = $('#nl'); if (!box) return;
@@ -1798,10 +2019,13 @@ ACT.deleteAccount = async () => {
 };
 const APP_STATUS = { pending: ['審核中', 'warn'], needfix: ['需補件', 'warn'], approved: ['通過', 'ok'], rejected: ['未通過', 'bad'], cancelled: ['已取消', ''] };
 async function pageMyApps() {
-  const rid = newRid();
-  setPage(html`${topBar('我的申請紀錄', { back: '#/me' })}<div id="al">${skel(3, 80)}</div>`, { tab: 'me', title: '我的申請紀錄' });
-  let d; try { d = await api('myApplications', {}); } catch (e) { if (rid === S.rid) $('#al').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid) return;
+  newRid();
+  const hit = cachePeek('myApplications', {});
+  setPage(html`${topBar('我的申請紀錄', { back: '#/me' })}<div id="al">${hit ? '' : skel(3, 80)}</div>`, { tab: 'me', title: '我的申請紀錄' });
+  try { await swr('myApplications', {}, d => { if (location.hash === '#/me/apps' && $('#al')) drawMyApps(d); }); }
+  catch (e) { if (!hit && $('#al')) $('#al').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawMyApps(d) {
   if (!d.items.length) { $('#al').innerHTML = val(emptyBox('inbox', '還沒有申請紀錄', '加入社群、申請社群、認證和標章的申請都會列在這裡。')); return; }
   $('#al').innerHTML = val(html`<div class="card mlist" style="margin-top:8px">${d.items.map(a => {
     const st = APP_STATUS[a.status] || [a.status, ''];
@@ -1813,7 +2037,7 @@ async function pageMyApps() {
 }
 ACT.cancelApp = async el => {
   if (!(await confirmBox('取消申請', '確定要取消這筆申請嗎？', '取消申請', true))) return;
-  try { await api('cancelApplication', { id: el.dataset.id }); toast('已取消'); loadMe().catch(() => {}); route(); } catch (e) { toast(e.message, 'err'); }
+  try { await api('cancelApplication', { id: el.dataset.id }); toast('已取消'); cacheDrop('myApplications', {}); loadMe().catch(() => {}); route(); } catch (e) { toast(e.message, 'err'); }
 };
 
 /* ---------- 申請社群 ---------- */
@@ -1888,10 +2112,13 @@ FORM.apply = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
 /* ---------- 處分與申訴 ---------- */
 const SANC = { warn: '警告', restrict: '限制發言', ban: '帳號停權', suspend: '社群停權', revokeVerify: '撤銷黃勾勾', revokePersonal: '撤銷藍勾勾' };
 async function pageAppeal() {
-  const rid = newRid();
-  setPage(html`${topBar('處分與申訴', { back: '#/me' })}<div id="sl">${skel(2, 100)}</div>`, { tab: 'me', title: '處分與申訴' });
-  let d; try { d = await api('mySanctions', {}); } catch (e) { if (rid === S.rid) $('#sl').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid) return;
+  newRid();
+  const hit = cachePeek('mySanctions', {});
+  setPage(html`${topBar('處分與申訴', { back: '#/me' })}<div id="sl">${hit ? '' : skel(2, 100)}</div>`, { tab: 'me', title: '處分與申訴' });
+  try { await swr('mySanctions', {}, d => { if (location.hash === '#/appeal' && $('#sl')) drawAppeal(d); }); }
+  catch (e) { if (!hit && $('#sl')) $('#sl').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawAppeal(d) {
   S.sancs = d.items;
   $('#sl').innerHTML = val(html`<p class="muted small pad" style="margin:4px 0 0">收到處分 7 天內可以申訴一次，會由另一位管理員複審。這裡列出最近 30 天的紀錄。</p>
     ${d.items.length ? html`<div class="card mlist" style="margin-top:12px">${d.items.map((s, i) => html`<div class="req" style="padding:14px 16px"><div class="top-r"><div class="nm"><b>${SANC[s.action] || s.action}${s.targetType === 'community' ? '（你的社群）' : ''}</b><span>${fdateFull(s.createdAt)}${s.expiresAt ? '・' + fdateFull(s.expiresAt) + ' 到期' : ''}</span></div><span class="tag ${s.status === 'active' ? 'bad' : ''}">${s.status === 'active' ? '生效中' : '已解除'}</span></div>
@@ -1902,7 +2129,7 @@ ACT.appeal = async el => {
   const s = S.sancs[Number(el.dataset.i)];
   const reason = await askText({ title: '提出申訴', note: '處分：' + (SANC[s.action] || s.action) + '（' + s.reason + '）', label: '申訴理由（至少 10 個字）', max: 500, min: 10, required: true, ok: '送出申訴' });
   if (!reason) return;
-  try { await api('createAppeal', { sanctionId: s.id, reason }); toast('申訴已送出'); route(); } catch (e) { toast(e.message, 'err'); }
+  try { await api('createAppeal', { sanctionId: s.id, reason }); toast('申訴已送出'); cacheDrop('mySanctions', {}); route(); } catch (e) { toast(e.message, 'err'); }
 };
 
 /* ---------- 社群規範 ---------- */
@@ -2022,6 +2249,7 @@ function mDecorate() {
     busy($('#dec-save'), async () => {
       const nc = await api('updateCommunity', { id: c.id, themeColor: D.themeColor, bgType: D.bgType, bgImageUrl: D.bgImageUrl, mask: D.mask, nameFont: D.nameFont, nameEffect: D.nameEffect, logoUrl: D.logoUrl, nameImageUrl: D.nameImageUrl, slogan: d.slogan, intro: d.intro, links });
       S.c = nc; toast('佈置已儲存');
+      communityChanged(c.id, nc);
       loadMe().catch(() => {});
     });
   };
@@ -2036,8 +2264,10 @@ ACT.decNameImgRm = el => { S.dec.nameImageUrl = ''; $('#dec-nimg').innerHTML = v
 /* 審核 */
 async function mRequests() {
   const rid = S.rid;
-  let d; try { d = await api('communityRequests', { id: S.c.id }); } catch (e) { if (S.mtab === 'requests') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid || S.mtab !== 'requests' || !$('#mbox')) return;
+  try { await swr('communityRequests', { id: S.c.id }, d => { if (rid === S.rid && S.mtab === 'requests' && $('#mbox')) drawRequests(d); }); }
+  catch (e) { if (rid === S.rid && S.mtab === 'requests') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawRequests(d) {
   S.reqs = d.items;
   const badge = $('.mtabs [data-tab=requests] .badge'); if (badge) { badge.hidden = !d.items.length; badge.textContent = d.items.length; }
   if (!d.items.length) { $('#mbox').innerHTML = val(emptyBox('inbox', '沒有待審核的申請', '有人申請加入社群或申請成為戰隊成員時，你會收到 Gmail 和網站通知。')); return; }
@@ -2048,7 +2278,7 @@ async function mRequests() {
 async function reviewReq(i, decision, btn) {
   const a = S.reqs[i]; let note = '';
   if (decision === 'reject') { note = await askText({ title: '拒絕申請', label: '原因（選填，申請人會看到）', max: 100, ok: '拒絕' }); if (note === null) return; }
-  await busy(btn, async () => { await api('reviewRequest', { applicationId: a.id, decision, note }); toast(decision === 'approve' ? '已通過' : '已拒絕'); mRequests(); });
+  await busy(btn, async () => { await api('reviewRequest', { applicationId: a.id, decision, note }); cacheDrop('communityRequests', { id: S.c.id }); toast(decision === 'approve' ? '已通過' : '已拒絕'); mRequests(); });
 }
 ACT.reqOk = el => reviewReq(Number(el.dataset.i), 'approve', el);
 ACT.reqNo = el => reviewReq(Number(el.dataset.i), 'reject', el);
@@ -2064,10 +2294,13 @@ async function mMembers() {
   loadMembers();
 }
 ACT.memRole = el => { S.memRole = el.dataset.k; $$('#mbox .chips .chip').forEach(b => b.classList.toggle('on', b === el)); loadMembers(); };
-async function loadMembers() {
+async function loadMembers(force) {
   const rid = S.rid;
-  let d; try { d = await api('listMembers', { id: S.c.id, q: S.memQ || '', role: S.memRole }); } catch (e) { if ($('#mem-list')) $('#mem-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid || S.mtab !== 'members' || !$('#mem-list')) return;
+  if (force) cacheDropPrefix('listMembers');
+  try { await swr('listMembers', { id: S.c.id, q: S.memQ || '', role: S.memRole }, d => { if (rid === S.rid && S.mtab === 'members' && $('#mem-list')) drawMembers(d); }); }
+  catch (e) { if ($('#mem-list')) $('#mem-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawMembers(d) {
   S.mems = d.items;
   $('#mem-list').innerHTML = d.items.length ? val(html`<p class="tiny pad" style="margin:8px 0 0">共 ${d.total} 位</p><div class="jlist">${d.items.map((u, i) => html`<button class="jrow" style="width:100%;text-align:left" data-act="memMenu" data-i="${i}">${uAvatar(u, 42)}<span class="nm"><b>${u.nickname}${pBadge(u, 14)}${u.role !== 'follower' ? roleTag(u.role) : ''}${u.muteUntil ? html`<span class="tag bad" style="margin-left:6px">禁言中</span>` : ''}</b><span>${u.handle ? '@' + u.handle + '・' : ''}${fdateFull(u.joinedAt)} 加入</span></span>${u.role === 'owner' ? '' : icon('more', 20, 'go')}</button>`)}</div>`) : val(emptyBox('users', '找不到成員', ''));
 }
@@ -2075,16 +2308,16 @@ ACT.memMenu = el => {
   const u = S.mems[Number(el.dataset.i)], c = S.c, isOwner = c.perm.isOwner;
   if (u.role === 'owner' || u.id === S.me.user.id) return toast(u.role === 'owner' ? '負責人的身分要用「社群移交」變更' : '不能變更自己的身分');
   const canTouchAdmin = isOwner || u.role !== 'admin';
-  const set = role => async () => { try { await api('setMemberRole', { id: c.id, userId: u.id, role }); toast('已設為' + ROLE_LABEL[role]); loadMembers(); } catch (e) { toast(e.message, 'err'); } };
+  const set = role => async () => { try { await api('setMemberRole', { id: c.id, userId: u.id, role }); toast('已設為' + ROLE_LABEL[role]); loadMembers(true); } catch (e) { toast(e.message, 'err'); } };
   menu(u.nickname + '（' + ROLE_LABEL[u.role] + '）', [
     isOwner && u.role !== 'admin' && { label: '設為社群管理員', icon: 'shield', fn: set('admin') },
     canTouchAdmin && u.role !== 'member' && { label: '設為戰隊成員', icon: 'users', fn: set('member') },
     canTouchAdmin && u.role !== 'follower' && { label: '設為一般成員', icon: 'user', fn: set('follower') },
     canTouchAdmin && !u.muteUntil && { label: '禁言', icon: 'alert', fn: () => muteSheet(u) },
-    canTouchAdmin && u.muteUntil && { label: '解除禁言', icon: 'check', fn: async () => { try { await api('muteMember', { id: c.id, userId: u.id, unmute: true }); toast('已解除禁言'); loadMembers(); } catch (e) { toast(e.message, 'err'); } } },
+    canTouchAdmin && u.muteUntil && { label: '解除禁言', icon: 'check', fn: async () => { try { await api('muteMember', { id: c.id, userId: u.id, unmute: true }); toast('已解除禁言'); loadMembers(true); } catch (e) { toast(e.message, 'err'); } } },
     canTouchAdmin && { label: '移出社群', icon: 'door', danger: true, fn: async () => {
       if (!(await confirmBox('移出社群', '要把 ' + u.nickname + ' 移出社群嗎？對方之後要再加入需要審核。', '移出', true))) return;
-      try { await api('removeMember', { id: c.id, userId: u.id }); toast('已移出'); loadMembers(); } catch (e) { toast(e.message, 'err'); }
+      try { await api('removeMember', { id: c.id, userId: u.id }); toast('已移出'); loadMembers(true); } catch (e) { toast(e.message, 'err'); }
     } },
     !canTouchAdmin && { label: '只有負責人可以調整管理員', icon: 'lock', fn: () => {} }
   ]);
@@ -2093,14 +2326,16 @@ function muteSheet(u) {
   const h = sheet({ title: '禁言 ' + u.nickname, body: html`<div class="radio-list">${[[1, '1 天'], [7, '7 天'], [30, '30 天'], [0, '永久']].map(([d, l], i) => html`<label><input type="radio" name="md" value="${d}" ${i === 1 ? raw('checked') : ''}>${l}</label>`)}</div>
     <div class="fld" style="margin-top:12px"><label for="mu-r">原因（對方會看到）</label><input class="inp" id="mu-r" maxlength="100" placeholder="例如：洗版"></div>
     <div class="row-btns"><button class="btn ghost" data-close>取消</button><button class="btn danger" data-ok>禁言</button></div>` });
-  h.q('[data-ok]').onclick = e => busy(e.currentTarget, async () => { await api('muteMember', { id: S.c.id, userId: u.id, days: Number(h.q('input[name=md]:checked').value), reason: h.q('#mu-r').value }); h.close(); toast('已禁言'); loadMembers(); });
+  h.q('[data-ok]').onclick = e => busy(e.currentTarget, async () => { await api('muteMember', { id: S.c.id, userId: u.id, days: Number(h.q('input[name=md]:checked').value), reason: h.q('#mu-r').value }); h.close(); toast('已禁言'); loadMembers(true); });
 }
 
 /* 檢舉 */
 async function mReports() {
   const rid = S.rid;
-  let d; try { d = await api('communityReports', { id: S.c.id }); } catch (e) { if (S.mtab === 'reports') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid || S.mtab !== 'reports' || !$('#mbox')) return;
+  try { await swr('communityReports', { id: S.c.id }, d => { if (rid === S.rid && S.mtab === 'reports' && $('#mbox')) drawReports(d); }); }
+  catch (e) { if (rid === S.rid && S.mtab === 'reports') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawReports(d) {
   S.creps = d.items;
   const badge = $('.mtabs [data-tab=reports] .badge'); if (badge) { badge.hidden = !d.items.length; badge.textContent = d.items.length; }
   if (!d.items.length) { $('#mbox').innerHTML = val(emptyBox('flag', '沒有待處理的檢舉', '社群裡的貼文或留言被檢舉時，會出現在這裡。帳號和社群的檢舉由銳能處理。')); return; }
@@ -2111,7 +2346,7 @@ async function mReports() {
 async function handleCR(el, decision) {
   const r = S.creps[Number(el.dataset.i)];
   if (decision === 'delete' && !(await confirmBox('刪除內容', '確定要刪除被檢舉的' + (r.targetType === 'post' ? '貼文' : '留言') + '嗎？', '刪除', true))) return;
-  await busy(el, async () => { await api('handleCommunityReport', { reportId: r.id, decision }); toast(decision === 'delete' ? '已刪除內容' : '已保留'); mReports(); });
+  await busy(el, async () => { await api('handleCommunityReport', { reportId: r.id, decision }); cacheDrop('communityReports', { id: S.c.id }); toast(decision === 'delete' ? '已刪除內容' : '已保留'); mReports(); });
 }
 ACT.crDel = el => handleCR(el, 'delete');
 ACT.crKeep = el => handleCR(el, 'dismiss');
@@ -2119,8 +2354,10 @@ ACT.crKeep = el => handleCR(el, 'dismiss');
 /* 認證與標章 */
 async function mVerify() {
   const rid = S.rid;
-  let v; try { v = await api('verifyStatus', { id: S.c.id }); } catch (e) { if (S.mtab === 'verify') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); return; }
-  if (rid !== S.rid || S.mtab !== 'verify' || !$('#mbox')) return;
+  try { await swr('verifyStatus', { id: S.c.id }, v => { if (rid === S.rid && S.mtab === 'verify' && $('#mbox')) drawVerify(v); }); }
+  catch (e) { if (rid === S.rid && S.mtab === 'verify') $('#mbox').innerHTML = val(emptyBox('alert', '載入失敗', e.message)); }
+}
+function drawVerify(v) {
   S.vs = v;
   let state;
   if (v.verified) state = html`<div class="card vstate">${vIcon(36)}<div><b>已通過黃勾勾認證${v.hidden ? '（改名審核中，暫時隱藏）' : ''}</b><span>${fdateFull(v.verifiedAt)} 通過・黃勾勾不能買賣或轉讓</span></div></div>`;
@@ -2152,7 +2389,7 @@ ACT.copyCode = () => copyText(S.vs.verifyCode);
 FORM.verify = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
   if (!(await confirmBox('送出認證申請', '送出後，銳能管理員會在 3 個工作天內審核。審核期間請不要拿掉驗證碼。', '送出'))) return;
   await api('applyVerify', { id: S.c.id, method: d.method, socialUrl: d.socialUrl || '', note: d.note });
-  toast('認證申請已送出'); mVerify();
+  toast('認證申請已送出'); cacheDrop('verifyStatus', { id: S.c.id }); mVerify();
 });
 ACT.saveBadges = el => busy(el, async () => {
   const ids = $$('#mbox input[data-badge]:checked').map(i => i.dataset.badge);
@@ -2162,7 +2399,7 @@ ACT.saveBadges = el => busy(el, async () => {
 ACT.applyBadge = async el => {
   const note = await askText({ title: '申請「' + el.dataset.l + '」標章', note: el.dataset.k === 'veteran' ? '元老戰隊：參加滿 3 個賽季。請寫下參加過的賽季。' : '新銳戰隊：第一次參加賽季，賽季結束後失效。請寫下這次參加的賽季。', label: '補充說明', max: 200, required: true, ok: '送出申請' });
   if (!note) return;
-  try { await api('applyBadge', { id: S.c.id, badgeKey: el.dataset.k, note }); toast('標章申請已送出'); mVerify(); } catch (e) { toast(e.message, 'err'); }
+  try { await api('applyBadge', { id: S.c.id, badgeKey: el.dataset.k, note }); toast('標章申請已送出'); cacheDrop('verifyStatus', { id: S.c.id }); mVerify(); } catch (e) { toast(e.message, 'err'); }
 };
 
 /* 設定 */
@@ -2188,12 +2425,12 @@ async function mSettings() {
         : team.length ? html`<p class="small muted" style="margin:0 0 10px">把負責人交給戰隊成員或社群管理員，需要銳能審核。通過後你會變成社群管理員。</p><form class="form" style="padding:0" data-form="transfer"><div class="fld"><label for="st-to">交給</label><select class="inp" id="st-to" name="toUserId">${team.map(u => html`<option value="${u.id}">${u.nickname}（@${u.handle}）・${ROLE_LABEL[u.role]}</option>`)}</select></div><div class="fld"><label for="st-tr">原因（選填）</label><input class="inp" id="st-tr" name="reason" maxlength="200"></div><button class="btn ghost sm" style="align-self:flex-start">送出移交申請</button></form>`
         : html`<p class="small muted" style="margin:0">要先有戰隊成員或社群管理員，才能移交。</p>`}</section>` : html`<p class="small muted" style="margin:0">改名和移交社群只有負責人可以申請。</p>`}
   </div>`);
-  const save = async (patch, label) => { try { S.c = await api('updateCommunity', Object.assign({ id: c.id }, patch)); toast(label); } catch (e) { toast(e.message, 'err'); mSettings(); } };
+  const save = async (patch, label) => { try { S.c = await api('updateCommunity', Object.assign({ id: c.id }, patch)); toast(label); communityChanged(c.id, S.c); } catch (e) { toast(e.message, 'err'); mSettings(); } };
   $('#st-join').onchange = e => save({ joinMode: e.target.checked ? 'approval' : 'open' }, e.target.checked ? '加入改為需要審核' : '加入改為直接加入');
   $('#st-fan').onchange = e => save({ fanPosting: e.target.checked }, e.target.checked ? '已開放粉絲區發文' : '已關閉粉絲區發文');
   $('#st-dm').onchange = e => save({ dmClosed: !e.target.checked }, e.target.checked ? '已開放粉絲私訊' : '已關閉粉絲私訊');
 }
-FORM.keywords = (f, d, btn) => busy(btn, async () => { S.c = await api('updateCommunity', { id: S.c.id, keywords: d.keywords.split(/[,，、\n]/).map(s => s.trim()).filter(Boolean) }); toast('已儲存'); });
+FORM.keywords = (f, d, btn) => busy(btn, async () => { S.c = await api('updateCommunity', { id: S.c.id, keywords: d.keywords.split(/[,，、\n]/).map(s => s.trim()).filter(Boolean) }); toast('已儲存'); communityChanged(S.c.id, S.c); });
 FORM.rename = (f, d, btn) => busy(btn, async () => {
   if (!(await confirmBox('送出改名申請', '要把「' + S.c.name + '」改成「' + d.newName.trim() + '」嗎？' + (S.c.verified ? '審核期間黃勾勾會暫時隱藏。' : ''), '送出'))) return;
   await api('requestRename', { id: S.c.id, newName: d.newName, reason: d.reason }); toast('改名申請已送出'); mSettings();
@@ -2231,7 +2468,7 @@ function closeStories() {
     S.c.stories.unseen = v.touched[S.c.id];
     const h = $('.hav'); h.classList.toggle('st', !!S.c.stories.unseen); h.classList.toggle('seen', !S.c.stories.unseen);
   }
-  if (v.deleted && /^(#\/?|#\/c\/[\w-]+(\/\w+)?)?$/.test(location.hash)) setTimeout(route, 0);
+  if (v.deleted) { if (S.c && onCommunity(S.c.id)) setTimeout(refreshCommunity, 0); else if (/^(#\/?)?$/.test(location.hash)) setTimeout(route, 0); }
 }
 async function openStories(queue, opts = {}) {
   closeStories(); closeEditor();
@@ -2343,7 +2580,7 @@ function bindStory(v) {
     e.preventDefault();
     const inp = f.querySelector('input'), body = inp.value.trim(); if (!body || !v.data) return;
     const st = v.list[v.i], c = v.data.community;
-    busy(f.querySelector('button'), async () => { await api('dmSend', { communityId: c.id, storyId: st.id, body }); inp.value = ''; inp.blur(); toast('已傳送給「' + (c.shortName || c.name) + '」，可以到「訊息」查看'); });
+    busy(f.querySelector('button'), async () => { await api('dmSend', { communityId: c.id, storyId: st.id, body }); cacheDrop('dmInbox', {}); inp.value = ''; inp.blur(); toast('已傳送給「' + (c.shortName || c.name) + '」，可以到「訊息」查看'); });
   });
   let holdT = 0;
   el.addEventListener('pointerdown', e => { if (!e.target.closest('.st-tap')) return; holdT = setTimeout(() => { v.hold = true; }, 220); });
@@ -2614,7 +2851,10 @@ async function edPublish(btn) {
     await api('storyCreate', { communityId: e.c.id, imageUrl: up.url, alt: e.text.trim() });
     if (ED === e) closeEditor();
     toast('限時動態已發布，24 小時後會消失');
-    if (/^(#\/?|#\/c\/[\w-]+(\/\w+)?)?$/.test(location.hash)) route();
+    const cp = cachePeek('communityPage', { id: e.c.id });
+    if (cp) { const st = cp.community.stories || { count: 0, unseen: 0 }; cp.community.stories = { count: st.count + 1, unseen: st.unseen }; cacheSave(); }
+    if (S.c && onCommunity(S.c.id)) refreshCommunity();
+    else if (/^(#\/?)?$/.test(location.hash)) route();
   });
 }
 
@@ -2631,16 +2871,18 @@ function dayLabel(s) {
 }
 window.addEventListener('scroll', () => { if (S.dm && $('#dm-body')) S.dmStick = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140; }, { passive: true });
 async function pageInbox(box) {
-  const rid = newRid();
+  newRid();
   if (box) S.dmBox = box;
-  setPage(html`<header class="top"><h1>訊息</h1><button class="icbtn" data-act="dmNew" aria-label="傳訊息給社群">${icon('edit')}</button></header><div id="dm-seg"></div><div id="dm-list">${skel(4, 64)}</div>`, { tab: 'dm', title: '訊息' });
-  let d;
-  try { d = await api('dmInbox'); }
-  catch (e) { if (rid === S.rid && $('#dm-list')) $('#dm-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); return; }
-  if (rid !== S.rid) return;
-  S.inbox = d; setUnread(null, d.unread);
-  if (!S.dmBox || (S.dmBox !== 'mine' && !d.boxes.some(b => b.community.id === S.dmBox))) S.dmBox = (!d.mine.length && d.boxes.length) ? d.boxes[0].community.id : 'mine';
-  drawInbox();
+  const hit = cachePeek('dmInbox', {});
+  setPage(html`<header class="top"><h1>訊息</h1><button class="icbtn" data-act="dmNew" aria-label="傳訊息給社群">${icon('edit')}</button></header><div id="dm-seg"></div><div id="dm-list">${hit ? '' : skel(4, 64)}</div>`, { tab: 'dm', title: '訊息' });
+  try {
+    await swr('dmInbox', {}, d => {
+      if (!/^#\/dm(\/box\/[\w-]+)?$/.test(location.hash)) return;
+      S.inbox = d; setUnread(null, d.unread);
+      if (!S.dmBox || (S.dmBox !== 'mine' && !d.boxes.some(b => b.community.id === S.dmBox))) S.dmBox = (!d.mine.length && d.boxes.length) ? d.boxes[0].community.id : 'mine';
+      drawInbox();
+    });
+  } catch (e) { if (!hit && $('#dm-list')) $('#dm-list').innerHTML = val(emptyBox('alert', '載入失敗', e.message, html`<button class="btn ghost" data-act="reload">再試一次</button>`)); }
 }
 function threadRow(t) {
   const fan = t.side === 'user', who = fan ? t.community : t.user;
@@ -2683,17 +2925,30 @@ async function pageDmOpen(cid) {
     pageError(e, '#/c/' + cid); return;
   }
   if (rid !== S.rid) return;
+  cachePut('dmThread', { threadId: d.thread.id }, d);
   history.replaceState(null, '', '#/dm/' + d.thread.id);
   showThread(d);
 }
 async function pageThread(id) {
-  const rid = newRid();
-  if (!(S.dm && S.dm.id === id && $('#dm-body'))) setPage(threadSkel(), { nav: false, title: '訊息' });
+  newRid();
+  const here = () => location.hash === '#/dm/' + id;
+  const hit = cachePeek('dmThread', { threadId: id });
+  if (hit) showThread(hit);
+  else if (!(S.dm && S.dm.id === id && $('#dm-body'))) setPage(threadSkel(), { nav: false, title: '訊息' });
   let d;
-  try { d = await api('dmThread', { threadId: id }); }
-  catch (e) { if (rid === S.rid) pageError(e, '#/dm'); return; }
-  if (rid !== S.rid) return;
-  showThread(d);
+  try { d = await fresh('dmThread', { threadId: id }); }
+  catch (e) { if (here() && (!hit || ['NOT_FOUND', 'FORBIDDEN'].includes(e.code))) pageError(e, '#/dm'); return; }
+  if (!here()) return;
+  if (S.dm && S.dm.id === id && $('#dm-body')) applyThread(S.dm, d);
+  else showThread(d);
+}
+function applyThread(D, nd) {
+  const first = nd.messages[0];
+  const older = first ? D.msgs.filter(m => m.createdAt < first.createdAt) : [];
+  D.msgs = older.concat(nd.messages); D.t = nd.thread; D.ver = nd.thread.ver; D.idle = 0;
+  if (!older.length) D.more = nd.more;
+  redrawDm(false); drawDmBar();
+  refreshUnread();
 }
 function showThread(d) {
   stopDmPoll();
@@ -2764,6 +3019,7 @@ async function dmSend(payload, btn) {
     const r = await api('dmSend', Object.assign({ threadId: D.id }, payload));
     if (S.dm !== D) return;
     D.msgs.push(r.message); D.ver = (r.thread && r.thread.ver) || D.ver; D.idle = 0;
+    cacheDrop('dmInbox', {});
     if (payload.body) { const ta = $('#dm-in'); if (ta) { ta.value = ''; ta.style.height = ''; } }
     redrawDm(true);
   });
@@ -2794,14 +3050,9 @@ function startDmPoll() {
   dmTimer = setTimeout(tick, 4000);
 }
 async function reloadThread(D) {
-  const nd = await api('dmThread', { threadId: D.id });
-  if (S.dm !== D) return;
-  const first = nd.messages[0];
-  const older = first ? D.msgs.filter(m => m.createdAt < first.createdAt) : [];
-  D.msgs = older.concat(nd.messages); D.t = nd.thread; D.ver = nd.thread.ver; D.idle = 0;
-  if (!older.length) D.more = nd.more;
-  redrawDm(false); drawDmBar();
-  refreshUnread();
+  const nd = await fresh('dmThread', { threadId: D.id });
+  if (S.dm !== D || nd.__stale) return;
+  applyThread(D, nd);
 }
 ACT.dmOlder = el => busy(el, async () => {
   const D = S.dm; if (!D || !D.msgs.length) return;
@@ -2830,7 +3081,7 @@ ACT.dmMenu = () => {
 ACT.dmBlock = async () => {
   const D = S.dm; if (!D) return; const t = D.t, to = !t.blocked;
   if (to && !(await confirmBox('封鎖 ' + t.user.nickname, '封鎖後，對方不能再傳訊息給「' + t.community.name + '」，也不會收到通知。之後可以隨時解除。', '封鎖', true))) return;
-  try { const nt = await api('dmBlock', { threadId: D.id, blocked: to }); if (S.dm !== D) return; D.t.blocked = nt.blocked; D.t.status = nt.status; drawDmBar(); toast(to ? '已封鎖' : '已解除封鎖'); }
+  try { const nt = await api('dmBlock', { threadId: D.id, blocked: to }); cacheDrop('dmInbox', {}); if (S.dm !== D) return; D.t.blocked = nt.blocked; D.t.status = nt.status; drawDmBar(); toast(to ? '已封鎖' : '已解除封鎖'); }
   catch (e) { toast(e.message, 'err'); }
 };
 ACT.dmMsg = el => {
@@ -2843,7 +3094,7 @@ ACT.dmMsg = el => {
 };
 async function dmRetract(m) {
   if (!(await confirmBox('收回訊息', '收回後，對方會看到「訊息已收回」。', '收回', true))) return;
-  try { await api('dmDelete', { messageId: m.id }); m.deleted = true; m.body = ''; m.imageUrl = ''; m.story = null; redrawDm(false); }
+  try { await api('dmDelete', { messageId: m.id }); cacheDrop('dmInbox', {}); m.deleted = true; m.body = ''; m.imageUrl = ''; m.story = null; redrawDm(false); }
   catch (e) { toast(e.message, 'err'); }
 }
 ACT.dmImg = el => { const m = S.dm && S.dm.msgs[Number(el.dataset.i)]; if (m && m.imageUrl) viewer([imgSrc(m.imageUrl)], 0); };
@@ -2860,13 +3111,15 @@ ACT.dmPhoto = async el => {
 /* ---------- 公開個人檔案 ---------- */
 const TEAM_ROLE = { owner: '隊長', admin: '社群管理員', member: '戰隊成員' };
 async function pageProfile(handle) {
-  const rid = newRid();
-  const mine = S.me && String(S.me.user.handle || '').toLowerCase() === handle.toLowerCase();
-  setPage(html`${topBar('')}${skel(1, 220)}`, { tab: mine ? 'me' : '', title: '@' + handle });
-  let p;
-  try { p = await api('userProfile', { handle }); }
-  catch (e) { if (rid === S.rid) pageError(e, '#/'); return; }
-  if (rid !== S.rid) return;
+  newRid();
+  const key = { handle: handle.toLowerCase() };
+  const here = () => (location.hash || '').toLowerCase() === '#/u/' + key.handle;
+  const hit = cachePeek('userProfile', key);
+  if (!hit) { const mine = S.me && String(S.me.user.handle || '').toLowerCase() === key.handle; setPage(html`${topBar('')}${skel(1, 220)}`, { tab: mine ? 'me' : '', title: '@' + handle }); }
+  try { await swr('userProfile', key, (p, cached) => { if (here()) drawProfile(p, !cached && !!hit); }); }
+  catch (e) { if (here() && (!hit || e.code === 'NOT_FOUND')) pageError(e, '#/'); }
+}
+function drawProfile(p, keepScroll) {
   S.prof = p;
   setPage(html`${topBar('@' + p.handle, { back: p.isMe ? '#/me' : '#/', right: p.isMe ? '' : html`<button class="icbtn" data-act="profMenu" aria-label="更多">${icon('more')}</button>` })}
     <section class="uprof">${uAvatar(p, 92)}
@@ -2878,7 +3131,7 @@ async function pageProfile(handle) {
     </section>
     ${p.isMe ? html`<div class="pad row-btns"><a class="btn ghost" href="#/me/edit">編輯個人檔案</a>${p.verified ? html`<button class="btn ghost" data-act="profShare">分享</button>` : html`<a class="btn ghost" href="#/verify-me">${pIcon(16)}申請藍勾勾</a>`}</div>` : ''}
     ${p.teams.length ? html`<div class="sec-h"><h2>戰隊身分</h2></div><div class="jlist">${p.teams.map(t => html`<a class="jrow" href="#/c/${t.community.id}">${cAvatar(t.community, 44, 14)}<span class="nm"><b>${t.community.name}${t.community.verified ? vIcon(15) : ''}</b><span>${TEAM_ROLE[t.role] || ''}</span></span>${icon('go', 18, 'go')}</a>`)}</div>` : ''}`,
-  { tab: p.isMe ? 'me' : '', title: p.nickname });
+  { tab: p.isMe ? 'me' : '', title: p.nickname, keepScroll });
 }
 ACT.profShare = () => { const p = S.prof; if (!p) return; const url = shareUrl('#/u/' + p.handle); if (navigator.share) navigator.share({ title: p.nickname + '｜CREWVERSE', url }).catch(() => {}); else copyText(url); };
 ACT.profMenu = () => {
@@ -2892,12 +3145,13 @@ ACT.profMenu = () => {
 /* ---------- 個人認證（藍勾勾） ---------- */
 const PCAT_DESC = { player: '戰隊的正式選手。要先在戰隊社群裡成為「戰隊成員」。', creator: 'Free Fire 實況主、YouTuber 或其他創作者。要把驗證碼放在頻道或帳號簡介。', caster: '賽事賽評、主播或主持人。請寫下合作過的賽事或單位。', staff: '戰隊經理、教練或銳能工作人員。請寫下你的職務和單位。' };
 async function pageVerifyMe() {
-  const rid = newRid();
-  setPage(html`${topBar('個人認證', { back: '#/me' })}${skel(2, 140)}`, { tab: 'me', title: '個人認證' });
-  let v;
-  try { v = await api('personalVerifyStatus'); }
-  catch (e) { if (rid === S.rid) pageError(e, '#/me'); return; }
-  if (rid !== S.rid) return;
+  newRid();
+  const hit = cachePeek('personalVerifyStatus', {});
+  if (!hit) setPage(html`${topBar('個人認證', { back: '#/me' })}${skel(2, 140)}`, { tab: 'me', title: '個人認證' });
+  try { await swr('personalVerifyStatus', {}, (v, cached) => { if (location.hash === '#/verify-me') drawVerifyMe(v, !cached && !!hit); }); }
+  catch (e) { if (location.hash === '#/verify-me' && !hit) pageError(e, '#/me'); }
+}
+function drawVerifyMe(v, keepScroll) {
   S.pv = v;
   const passed = v.checks.filter(k => k.ok === true).length;
   let state;
@@ -2921,7 +3175,7 @@ async function pageVerifyMe() {
           <button class="btn primary block">送出認證申請</button>
         </form></section>` : ''}
       <p class="tiny" style="margin:0"><a href="#/rules" style="text-decoration:underline">查看個人認證的完整規範</a></p>
-    </div>`, { tab: 'me', title: '個人認證' });
+    </div>`, { tab: 'me', title: '個人認證', keepScroll });
   const f = $('form[data-form=pverify]');
   if (f) {
     const sync = () => {
@@ -2940,7 +3194,7 @@ FORM.pverify = (f, d, btn) => busy(btn || $('button.primary', f), async () => {
   if (!cat) throw new Error('請選擇你的身分');
   if (!(await confirmBox('送出個人認證申請', '銳能管理員會在 3 個工作天內審核，結果會寄到你的 Gmail。' + (cat.proof === 'social' ? '審核期間請不要拿掉驗證碼。' : ''), '送出'))) return;
   await api('applyPersonalVerify', { category: d.category, communityId: cat.proof === 'team' ? d.communityId : '', socialUrl: cat.proof === 'social' ? d.socialUrl : '', note: d.note || '' });
-  toast('認證申請已送出'); pageVerifyMe();
+  toast('認證申請已送出'); cacheDrop('personalVerifyStatus', {}); pageVerifyMe();
 });
 
 /* ---------- 啟動 ---------- */
@@ -2953,14 +3207,48 @@ async function boot() {
     try { await loadScript('cvs-preview.js'); }
     catch (e) { fatal('還沒有設定後端網址', '請把 Apps Script 部署後的網址貼到 cvs.html 最上方的 API_URL；或把 cvs-preview.js 放在同一個資料夾，先用預覽模式試用。'); return; }
   }
-  try { S.cfg = await api('config'); }
-  catch (e) { fatal('暫時連不上 CREWVERSE', e.message + '（如果你是管理員，請確認已經執行 setupCVS 並部署成網頁應用程式）'); return; }
+  try { S.cfg = JSON.parse(store.get('cvs_cfg') || 'null'); } catch (e) { S.cfg = null; }
+  const cfgP = api('config').then(c => { S.cfg = c; store.set('cvs_cfg', JSON.stringify(c)); return c; });
+  cfgP.catch(() => {});
+  let cachedMe = null;
+  if (S.token) { try { const o = JSON.parse(store.get('cvs_me') || 'null'); if (o && o.me && o.me.user) cachedMe = o.me; } catch (e) { cachedMe = null; } }
+  if (cachedMe) {
+    // 先用上次的資料把畫面畫出來，背景再確認登入狀態、拿最新資料
+    S.me = cachedMe; cacheLoad(cachedMe.user.id);
+    setUnread(S.me.unread, S.me.dmUnread); updateMeTab();
+    startApp();
+    loadMe().then(meRefreshed).catch(e => { if (!['AUTH', 'BANNED'].includes(e.code)) toast('網路不穩，先顯示上次的資料', 'err'); });
+    return;
+  }
+  if (!S.cfg) { try { await cfgP; } catch (e) { fatal('暫時連不上 CREWVERSE', e.message + '（如果你是管理員，請確認已經執行 setupCVS 並部署成網頁應用程式）'); return; } }
   if (S.token) { try { await loadMe(); } catch (e) { if (e.code !== 'AUTH' && e.code !== 'BANNED') { fatal('載入失敗', e.message); return; } } }
+  startApp();
+}
+function meRefreshed() {
+  if (!S.me) return;
+  if (S.me.user.needsProfile) { route(); return; }
+  const h = location.hash || '#/';
+  if (/^#\/?$/.test(h)) { const row = $('.myc'); if (row) row.innerHTML = val(myCommunitiesRow()); }
+  else if (h === '#/me') drawMe(true);
+}
+function startApp() {
   window.addEventListener('hashchange', () => { S.nav++; route(); });
   S.nav = 1;
   route();
   setInterval(() => { if (S.token && S.me && !document.hidden) refreshUnread(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && S.me) refreshUnread(); });
+  setTimeout(warmUp, 2500);
+}
+// 開站後在背景先準備常用的畫面：探索、通知、最常看的 2 個社群（5 分鐘內準備過就跳過）
+async function warmUp() {
+  if (!S.token || !S.me) return;
+  const top = (S.me.communities || []).slice().sort((a, b) => (b.lastPostAt || '') < (a.lastPostAt || '') ? -1 : 1).slice(0, 2);
+  const jobs = [['listCommunities', { filter: 'all' }], ['listNotifications', {}]].concat(top.map(c => ['communityPage', { id: c.id }]));
+  for (const [a, params] of jobs) {
+    if (!S.token || !S.me || document.hidden) return;
+    await prefetch(a, params);
+    await sleep(400);
+  }
 }
 boot();
 </script>
