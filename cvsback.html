@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0C">
+<meta name="robots" content="noindex, nofollow">
+<title>CREWVERSE 管理後台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD23F'/%3E%3Cpath d='M42 18a16 16 0 1 0 0 28' fill='none' stroke='%230A0A0C' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@700;900&display=swap">
+<style>
+:root{--bg:#0A0A0C;--s1:#141417;--s2:#1B1B20;--s3:#26262C;--line:#232328;--line2:#2E2E34;--line3:#3A3A40;--tx:#F4F4F5;--tx2:#A1A1AA;--tx3:#8A8A93;--ac:#FFD23F;--red:#FF5A5F;--green:#2BD07A;--orange:#FFB020;--font:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:default}
+input,textarea,select{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 版面 */
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;background:#0C0C0F}
+.brand{font-family:'Orbitron',var(--font);font-weight:900;font-size:18px;letter-spacing:1.5px;padding:4px 10px 0}
+.brand-sub{font-size:12px;color:var(--tx3);padding:0 10px 16px}
+.nav a,.nav button{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:12px;color:var(--tx2);font-size:14.5px;width:100%;text-align:left}
+.nav a:hover,.nav button:hover{background:var(--s2);color:var(--tx)}
+.nav a.on{background:var(--s3);color:var(--tx);font-weight:700}
+.nav .cnt{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center}
+.nav .sep{height:1px;background:var(--line);margin:10px 6px}
+.side .me{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--tx3);line-height:1.5;word-break:break-all}
+.side .me b{color:var(--tx);display:block;font-size:13.5px}
+.main{min-width:0;padding:0 28px 60px}
+.mtop{display:none}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 14px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:24px}
+.ph p{margin:4px 0 0;color:var(--tx2);font-size:13.5px}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:60;transform:translateX(-100%);transition:transform .2s;height:auto}
+  body.nav-open .side{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+  .main{padding:0 16px 60px}
+  .mtop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:40;background:rgba(10,10,12,.96);border-bottom:1px solid var(--line);margin:0 -16px;padding:6px 10px}
+  .mtop b{font-family:'Orbitron',var(--font);letter-spacing:1px}
+}
+
+/* 元件 */
+.icbtn{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:20px;color:var(--tx)}
+.icbtn:hover{background:var(--s2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:700;background:var(--s3);color:var(--tx);white-space:nowrap;position:relative}
+.btn.primary{background:var(--ac);color:#111}
+.btn.ok{background:var(--green);color:#06210F}
+.btn.ghost{background:none;border:1px solid var(--line3);color:#E4E4E7;font-weight:500}
+.btn.danger{background:var(--red);color:#fff}
+.btn.warn{background:none;border:1px solid rgba(255,176,32,.6);color:#FFC24D;font-weight:500}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px;border-radius:16px}
+.btn:disabled{opacity:.5}
+.btn.busy{color:transparent!important}
+.btn.busy::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid rgba(128,128,128,.4);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn.primary.busy::after,.btn.ok.busy::after{border-top-color:#111}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px}
+.grid-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.stat{padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-height:104px}
+.stat span{font-size:13px;color:var(--tx2)}
+.stat b{font-size:30px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+.stat small{font-size:12px;color:var(--tx3)}
+.stat.hot{border-color:rgba(255,210,63,.55);background:#16150F}
+.stat.bad{border-color:rgba(255,90,95,.5)}
+a.stat:hover{border-color:var(--line3)}
+.sec{margin-top:22px}
+.sec h2{margin:0 0 10px;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line2);color:#E4E4E7;font-size:13.5px;white-space:nowrap}
+.chip.on{background:var(--tx);border-color:var(--tx);color:#111;font-weight:700}
+.chip .n{min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.chip.on .n{background:#111;color:var(--ac)}
+.tag{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:7px;background:var(--s3);color:#D4D4D8;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.ok{background:rgba(43,208,122,.14);color:#5BE39A}
+.tag.warn{background:rgba(255,176,32,.14);color:#FFC24D}
+.tag.bad{background:rgba(255,90,95,.14);color:#FF8A8D}
+.tag.ac{background:rgba(255,210,63,.14);color:var(--ac)}
+.muted{color:var(--tx2)}
+.tiny{font-size:12px;color:var(--tx3)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line2);min-width:260px;flex:1;max-width:420px}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0}
+.search .ic{color:var(--tx3)}
+.inp{width:100%;min-height:40px;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);outline:0;font-size:14px;color:var(--tx)}
+.inp:focus{border-color:#71717A}
+textarea.inp{min-height:76px;resize:vertical;line-height:1.6}
+select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#A1A1AA 50%),linear-gradient(135deg,#A1A1AA 50%,transparent 50%);background-position:calc(100% - 16px) 17px,calc(100% - 11px) 17px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>label,.fld>.lbl{font-size:13px;font-weight:700;color:#E4E4E7}
+.fld .hint{font-size:12px;color:var(--tx3);line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+
+/* 列表 */
+.list{overflow:hidden}
+.lrow{display:grid;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:60px}
+.lrow:last-child{border-bottom:0}
+a.lrow:hover,button.lrow:hover{background:var(--s2)}
+button.lrow{width:100%;text-align:left}
+.lrow.head{min-height:40px;padding-top:8px;padding-bottom:8px;font-size:12px;color:var(--tx3);font-weight:700;background:#0F0F12}
+.lrow .who{display:flex;align-items:center;gap:10px;min-width:0}
+.lrow .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .who span{display:block;font-size:12.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-rows{grid-template-columns:minmax(200px,2fr) minmax(140px,1.4fr) 80px 110px 110px 120px}
+.u-rows{grid-template-columns:minmax(200px,2fr) minmax(180px,1.6fr) 90px 90px 110px 110px}
+.l-rows{grid-template-columns:150px minmax(160px,1.2fr) 150px minmax(200px,2.4fr)}
+.m-rows{grid-template-columns:150px minmax(160px,1.4fr) minmax(200px,2fr) 100px}
+@media(max-width:900px){.lrow:not(.head){grid-template-columns:1fr!important;gap:4px}.lrow.head{display:none}.lrow .hide-m{display:none}}
+.av{border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--s3);display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#CFE0FF}
+.cav{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;object-fit:cover;font-weight:900;line-height:1}
+.vchk{display:inline-block;vertical-align:-3px}
+
+/* 審核卡片 */
+.rc{padding:18px;margin-bottom:14px}
+.rc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-h .t{font-size:12.5px;color:var(--tx3);margin-left:auto}
+.rc h3{margin:12px 0 2px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc .sub{font-size:13px;color:var(--tx2)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;margin-top:14px;font-size:14px}
+.kv dt{color:var(--tx3)}
+.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
+@media(max-width:640px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.roster{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:420px}
+.roster div{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.roster div:last-child{border-bottom:0}
+.roster code{font-family:ui-monospace,monospace;color:var(--tx2)}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks div{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.checks .y{color:#5BE39A}.checks .n{color:#FF8A8D}
+.rc-act{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.rc-act .btns{display:flex;gap:8px;flex-wrap:wrap}
+.note-box{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:13.5px;color:#D4D4D8}
+.code{font-family:ui-monospace,monospace;color:var(--ac);font-weight:700;letter-spacing:.5px}
+.empty{padding:56px 20px;text-align:center;color:var(--tx2)}
+.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+.banner{padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;background:var(--s1);border:1px solid var(--line);margin-bottom:12px}
+.banner.warn{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.35);color:#FFD58A}
+.banner.bad{background:rgba(255,90,95,.08);border-color:rgba(255,90,95,.35);color:#FFB3B5}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+@media(max-width:1100px){.two{grid-template-columns:1fr}}
+.panel{padding:18px}
+.panel h2{margin:0 0 12px;font-size:16px}
+.mini-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.mini-row:last-child{border-bottom:0}
+.mini-row .grow{flex:1;min-width:0}
+.form{display:flex;flex-direction:column;gap:14px}
+.adm-row{display:grid;grid-template-columns:1fr 150px 40px;gap:8px;align-items:center}
+pre.json{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--tx2)}
+
+/* 登入 */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login .card{width:100%;max-width:420px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.login .brand{padding:0;font-size:24px}
+.or{display:flex;align-items:center;gap:12px;color:var(--tx3);font-size:12.5px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line2)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border-radius:23px;background:#fff;color:#1F1F1F;font-weight:700}
+.gbtn-wrap{min-height:44px;display:flex;justify-content:center}
+
+/* 視窗、提示 */
+.sheet-wrap{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.sheet{position:relative;width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;background:#141417;border:1px solid var(--line2);border-radius:20px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 4px 20px}
+.sheet-h h3{margin:0;font-size:17px}
+.sheet-b{padding:8px 20px 20px;overflow-y:auto}
+.row-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.radio-list{display:flex;flex-direction:column;gap:2px}
+.radio-list label{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer}
+.radio-list input{width:17px;height:17px;accent-color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:200;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:#F4F4F5;color:#111;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#FFE4E5;color:#7A0F12}
+.skel{height:120px;border-radius:18px;margin-bottom:12px;background:linear-gradient(90deg,var(--s1) 0%,var(--s2) 50%,var(--s1) 100%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.fatal{padding:90px 24px;text-align:center}
+.fatal b{display:block;font-size:17px;margin:14px 0 8px}
+.fatal p{color:var(--tx2);font-size:14px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<noscript><div class="fatal"><b>需要開啟 JavaScript</b></div></noscript>
+<div id="root"><div class="fatal"><div class="brand">CREWVERSE</div><p>載入中…</p></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =========================================================
+ *  CREWVERSE（CVS）管理後台 ・ V1.0.0
+ *  部署後把 Apps Script 網頁應用程式網址（/exec 結尾）貼在下面，跟 cvs.html 用同一個網址。
+ *  留空 = 預覽模式（需要同資料夾的 cvs-preview.js）。
+ * ========================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwk94NyIC0wLh3jrMEPMjrDtIDvi__eoXLnIhZ8aFCNjFsK-JRecppRaFSpsBP3bnEawg/exec';
+</script>
+<script>
+'use strict';
+const PREVIEW = !API_URL;
+const VERSION = '1.0.0';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
+const raw = s => new Raw(String(s == null ? '' : s));
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function val(v) { if (v instanceof Raw) return v.s; if (Array.isArray(v)) return v.map(val).join(''); if (v == null || v === false) return ''; return esc(v); }
+function html(str, ...vals) { let o = str[0]; for (let i = 0; i < vals.length; i++) o += val(vals[i]) + str[i + 1]; return new Raw(o); }
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } } };
+const S = { token: store.get('cvs_admin_token') || '', admin: null, cfg: null, dash: null, rid: 0 };
+function newRid() { return ++S.rid; }
+function imgSrc(u) { if (!u) return ''; return PREVIEW && window.CVSPreview ? CVSPreview.resolve(u) : u; }
+function safeUrl(u) { const s = String(u || ''); return /^https?:\/\//i.test(s) ? s : '#'; }
+function hexOk(h) { return /^#[0-9A-F]{6}$/i.test(h || '') ? h : '#3A3A40'; }
+function onColor(h) { const n = parseInt(hexOk(h).slice(1), 16); const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0536) ? '#FFFFFF' : '#0A0A0C'; }
+function initial(s) { const a = Array.from(String(s || '?').trim()); return (a[0] || '?').toUpperCase(); }
+function ms(s) { const t = Date.parse(s); return isNaN(t) ? 0 : t; }
+function fdt(s) { const t = ms(s); if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function fd(s) { const t = ms(s); if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
+function ago(s) { const t = ms(s); if (!t) return '—'; const x = (Date.now() - t) / 1000; if (x < 60) return '剛剛'; if (x < 3600) return Math.floor(x / 60) + ' 分鐘前'; if (x < 86400) return Math.floor(x / 3600) + ' 小時前'; if (x < 86400 * 30) return Math.floor(x / 86400) + ' 天前'; return fd(s); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error('無法載入 ' + src)); document.head.appendChild(s); }); }
+const ICONS = {
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>', inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M3.5 13.5h5l1 2h5l1-2h5"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.8c2 .6 3.4 2.4 4 5.2"/>', flag: '<path d="M5 21V4.5h11l-1.5 4 1.5 4H5"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/>', out: '<path d="M15 4.5h3.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H15"/><path d="m10 16 4-4-4-4M14 12H4.5"/>',
+  ext: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  back: '<path d="m15 5-7 7 7 7"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>', plus: '<path d="M12 5v14M5 12h14"/>', trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+};
+function icon(n, s = 20) { return raw('<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'); }
+function vIcon(s = 18) { return raw('<svg class="vchk" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" role="img" aria-label="已認證"><path fill="#FFD23F" d="M12 1.8l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1 3 1 3-2.6 1.9-.9 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1-3-1-3 2.6-1.9.9-3.1 3.2.2z"/><path d="m7.8 12.2 2.8 2.7 5.6-5.7" fill="none" stroke="#111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'); }
+function uAv(u, s = 36) { u = u || {}; if (u.avatarUrl) return html`<img class="av" src="${imgSrc(u.avatarUrl)}" alt="" style="width:${s}px;height:${s}px" referrerpolicy="no-referrer" loading="lazy">`; return html`<span class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .42)}px" aria-hidden="true">${initial(u.nickname)}</span>`; }
+function cAv(c, s = 38) { c = c || {}; const r = Math.round(s * .32); if (c.logoUrl) return html`<img class="cav" src="${imgSrc(c.logoUrl)}" alt="" style="width:${s}px;height:${s}px;border-radius:${r}px;background:#fff">`; const t = hexOk(c.themeColor); return html`<span class="cav" style="width:${s}px;height:${s}px;border-radius:${r}px;background:${t};color:${onColor(t)};font-size:${Math.round(s * .44)}px" aria-hidden="true">${initial(c.shortName || c.name)}</span>`; }
+
+let toastT = null;
+function toast(m, type) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (type === 'err' ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, type === 'err' ? 4500 : 2600); }
+function sheet({ title, body, onClose }) {
+  const w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = '<div class="sheet-bg" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sheet-h"><h3>' + esc(title) + '</h3><button class="icbtn" data-close aria-label="關閉">' + icon('close') + '</button></div><div class="sheet-b">' + val(body) + '</div></div>';
+  document.body.appendChild(w); document.body.classList.add('modal-open');
+  let closed = false; const prev = document.activeElement;
+  const h = { el: w, q: s => w.querySelector(s), qa: s => Array.from(w.querySelectorAll(s)), close() { if (closed) return; closed = true; w.remove(); if (!$('.sheet-wrap')) document.body.classList.remove('modal-open'); document.removeEventListener('keydown', key); if (onClose) onClose(); if (prev && prev.focus && prev.isConnected) prev.focus(); } };
+  function key(e) { if (e.key === 'Escape') h.close(); }
+  document.addEventListener('keydown', key);
+  w.addEventListener('click', e => { if (e.target.closest('[data-close]')) { e.preventDefault(); h.close(); } });
+  const f = w.querySelector('[autofocus]') || w.querySelector('.sheet-b input:not([type=radio]):not([type=checkbox]),.sheet-b textarea'); if (f) f.focus();
+  return h;
+}
+function confirmBox(title, text, ok = '確定', cls = 'primary') {
+  return new Promise(res => { let done = false; const h = sheet({ title, body: html`<p class="muted" style="margin:0;line-height:1.7">${text}</p><div class="row-btns"><button class="btn ghost" data-close>取消</button><button class="btn ${cls}" data-ok>${ok}</button></div>`, onClose: () => { if (!done) res(false); } }); h.q('[data-ok]').onclick = () => { done = true; res(true); h.close(); }; h.q('[data-ok]').focus(); });
+}
+function askText({ title, label, note = '', required = false, ok = '送出', cls = 'primary', max = 300, value = '' }) {
+  return new Promise(res => {
+    let done = false;
+    const h = sheet({ title, body: html`${note ? html`<p class="muted" style="margin:0 0 10px;line-height:1.6">${note}</p>` : ''}<div class="fld"><label for="ask">${label}</label><textarea class="inp" id="ask" maxlength="${max}">${value}</textarea></div><div class="row-btns"><button class="btn ghost" data-close>取消</button><button class="btn ${cls}" data-ok>${ok}</button></div>`, onClose: () => { if (!done) res(null); } });
+    h.q('[data-ok]').onclick = () => { const v = h.q('#ask').value.trim(); if (required && !v) { toast('請填寫' + label, 'err'); return; } done = true; res(v); h.close(); };
+  });
+}
+async function busy(btn, fn) { if (btn && btn.disabled) return; if (btn) { btn.disabled = true; btn.classList.add('busy'); } try { return await fn(); } catch (e) { toast(e.message || String(e), 'err'); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.classList.remove('busy'); } } }
+
+class ApiErr extends Error { constructor(m, c) { super(m); this.code = c; } }
+async function api(action, data = {}) {
+  const body = Object.assign({}, data, { action, token: S.token });
+  let res;
+  if (PREVIEW) res = await CVSPreview.call(body);
+  else {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+    try { const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl.signal }); res = await r.json(); }
+    catch (e) { throw new ApiErr(e.name === 'AbortError' ? '伺服器回應太慢，請再試一次' : '網路連線不穩，請再試一次', 'NET'); }
+    finally { clearTimeout(tm); }
+  }
+  if (!res || !res.ok) {
+    const err = new ApiErr((res && res.error) || '發生錯誤', res && res.code);
+    if ((err.code === 'AUTH' || err.code === 'FORBIDDEN') && S.admin && action !== 'adminLogout') { if (err.code === 'AUTH') { S.token = ''; S.admin = null; store.del('cvs_admin_token'); setTimeout(() => { toast(err.message, 'err'); route(); }, 0); } }
+    throw err;
+  }
+  return res.data;
+}
+
+/* ---------- 事件 ---------- */
+const ACT = {}, FORM = {};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const a = e.target.closest('a[href]'); if (a && a !== el && el.contains(a)) return; const fn = ACT[el.dataset.act]; if (!fn) return; e.preventDefault(); fn(el, e); });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); const fn = FORM[f.dataset.form]; if (fn) fn(f, Object.fromEntries(new FormData(f).entries()), e.submitter); });
+
+/* ---------- 標籤 ---------- */
+const APP_TYPES = [['community', '社群申請'], ['verify', '黃勾勾認證'], ['badge', '標章申請'], ['rename', '修改隊名'], ['transfer', '社群移交'], ['appeal', '申訴']];
+const ST = { pending: ['待審核', 'warn'], needfix: ['需補件', 'warn'], approved: ['已通過', 'ok'], rejected: ['未通過', 'bad'], cancelled: ['已取消', ''], open: ['待處理', 'warn'], resolved: ['已處分', 'ok'], dismissed: ['不處理', ''], active: ['正常', 'ok'], suspended: ['停權中', 'bad'], banned: ['停權中', 'bad'], deleted: ['已刪除', ''] };
+function stTag(s) { const x = ST[s] || [s, '']; return html`<span class="tag ${x[1]}">${x[0]}</span>`; }
+const ROLE = { owner: '隊長', admin: '社群管理員', member: '戰隊成員', follower: '一般成員' };
+const SANC = { warn: '警告', restrict: '限制發言', ban: '帳號停權', suspend: '社群停權', revokeVerify: '撤銷黃勾勾' };
+const LEVEL = { minor: '輕微', moderate: '中度', severe: '嚴重' };
+const ACTION_LABEL = { LOGIN_GOOGLE: 'Google 登入', LOGIN: '密碼登入', REGISTER: '註冊帳號', RESET_PASSWORD: '重設密碼', ADMIN_LOGIN: '登入後台', DELETE_ACCOUNT: '刪除帳號', APPLY_COMMUNITY: '申請社群', RESUBMIT_COMMUNITY: '社群申請補件', APPLY_VERIFY: '申請黃勾勾', APPLY_BADGE: '申請標章', REQUEST_RENAME: '申請改名', REQUEST_TRANSFER: '申請移交', DECORATE: '佈置社群', SET_ROLE: '變更成員身分', MUTE: '社群禁言', UNMUTE: '解除禁言', REMOVE_MEMBER: '移出成員', REMOVE_POST: '移除貼文', REVIEW_COMMUNITY: '審核社群申請', REVIEW_VERIFY: '審核黃勾勾', REVIEW_BADGE: '審核標章', REVIEW_RENAME: '審核改名', REVIEW_TRANSFER: '審核移交', REVIEW_APPEAL: '審核申訴', REVIEW_JOIN: '審核加入申請', REVIEW_MEMBER: '審核戰隊成員', SUSPEND_COMMUNITY: '停權社群', RESTORE_COMMUNITY: '恢復社群', REVOKE_VERIFY: '撤銷黃勾勾', GRANT_BADGE: '核發標章', REVOKE_BADGE: '撤銷標章', REVOKE_SANCTION: '撤銷處分', SAVE_SETTINGS: '儲存系統設定', SAVE_ADMINS: '更新管理員名單', USER_WARN: '警告使用者', USER_RESTRICT: '限制發言', USER_UNRESTRICT: '解除限制', USER_BAN: '停權帳號', USER_UNBAN: '解除停權', REPORT_DISMISS: '檢舉：不處理', REPORT_DELETE: '檢舉：刪除內容', REPORT_WARN: '檢舉：警告', REPORT_RESTRICT: '檢舉：限制發言', REPORT_BAN: '檢舉：停權', REPORT_SUSPEND: '檢舉：社群停權', REPORT_REVOKEVERIFY: '檢舉：撤銷黃勾勾', COMMUNITY_REPORT_DELETE: '社群處理檢舉：刪除', COMMUNITY_REPORT_DISMISS: '社群處理檢舉：保留' };
+const MAIL_ST = { SENT: ['已寄出', 'ok'], QUOTA: ['額度不足', 'bad'], FAIL: ['寄送失敗', 'bad'], OFF: ['寄信已關閉', 'warn'] };
+
+/* ---------- 版面 ---------- */
+const NAV = [['/', '總覽', 'home'], ['/reviews', '審核中心', 'inbox'], ['/reports', '檢舉', 'flag'], ['/communities', '社群', 'grid'], ['/users', '使用者', 'users'], ['/settings', '系統設定', 'settings'], ['/logs', '紀錄', 'list']];
+function shell(content, active) {
+  const d = S.dash || {};
+  const userUrl = (S.cfg && S.cfg.userAppUrl) || 'cvs.html';
+  $('#root').innerHTML = val(html`<div class="shell"><aside class="side" id="side"><div class="brand">CREWVERSE</div><div class="brand-sub">管理後台・V${VERSION}${PREVIEW ? '・預覽模式' : ''}</div>
+    <nav class="nav" aria-label="後台選單">${NAV.map(([p, l, ic]) => html`<a href="#${p}" class="${active === p ? 'on' : ''}">${icon(ic)}${l}${p === '/reviews' && d.pendingTotal ? html`<span class="cnt">${d.pendingTotal}</span>` : ''}${p === '/reports' && d.openReports ? html`<span class="cnt">${d.openReports}</span>` : ''}</a>`)}
+      <div class="sep"></div>
+      ${PREVIEW ? html`<button data-act="pvMail">${icon('mail')}預覽信箱</button>` : ''}
+      <a href="${userUrl}" target="_blank" rel="noopener">${icon('ext')}開啟使用者網站</a>
+      <button data-act="logout">${icon('out')}登出</button></nav>
+    <div class="me"><b>${S.admin.nickname}</b>${S.admin.email}<br>${S.admin.role === 'super' ? '最高管理員' : '管理員'}</div></aside>
+    <main class="main" id="main"><div class="mtop"><button class="icbtn" data-act="nav" aria-label="選單">${icon('menu')}</button><b>CREWVERSE</b><span class="tiny">管理後台</span></div>${content}</main></div>`);
+  document.body.classList.remove('nav-open');
+}
+ACT.nav = () => document.body.classList.toggle('nav-open');
+document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('#side') && !e.target.closest('[data-act=nav]')) document.body.classList.remove('nav-open'); });
+ACT.pvMail = () => { if (window.CVSPreview) CVSPreview.openMailbox(); };
+function pageHead(title, sub, right) { return html`<div class="ph"><div><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : ''}</div>${right || ''}</div>`; }
+function skel(n = 3) { return raw('<div class="skel"></div>'.repeat(n)); }
+function emptyBox(t, s) { return html`<div class="card empty"><b>${t}</b>${s || ''}</div>`; }
+async function refreshDash() { try { S.dash = await api('adminDashboard'); } catch (e) { /* ignore */ } paintCounts(); }
+function paintCounts() {
+  const d = S.dash || {};
+  $$('.nav a').forEach(a => {
+    const p = a.getAttribute('href').slice(1); const n = p === '/reviews' ? d.pendingTotal : p === '/reports' ? d.openReports : 0;
+    let c = a.querySelector('.cnt'); if (!n) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement('span'); c.className = 'cnt'; a.appendChild(c); } c.textContent = n;
+  });
+}
+
+/* ---------- 路由 ---------- */
+function route() {
+  $$('.sheet-wrap').forEach(w => w.remove()); document.body.classList.remove('modal-open');
+  if (!S.token || !S.admin) return pageLogin();
+  const path = decodeURIComponent((location.hash || '#/').slice(1)) || '/';
+  let m;
+  if (path === '/' || path === '') return pageDash();
+  if ((m = path.match(/^\/reviews(?:\/(\w+))?$/))) return pageReviews(m[1] || '');
+  if (path === '/reports') return pageReports();
+  if ((m = path.match(/^\/communities(?:\/([\w-]+))?$/))) return m[1] ? pageCommunity(m[1]) : pageCommunities();
+  if ((m = path.match(/^\/users(?:\/([\w-]+))?$/))) return m[1] ? pageUser(m[1]) : pageUsers();
+  if (path === '/settings') return pageSettings();
+  if (path === '/logs') return pageLogs();
+  shell(emptyBox('找不到這個頁面', ''), '');
+}
+
+/* ---------- 登入 ---------- */
+function pageLogin() {
+  $('#root').innerHTML = val(html`<div class="login"><div class="card">
+    <div><div class="brand">CREWVERSE</div><p class="muted" style="margin:4px 0 0">管理後台・只有管理員名單裡的帳號可以登入</p></div>
+    <div id="gbtn" class="gbtn-wrap"></div>
+    <div class="or">或使用 Email 與密碼</div>
+    <form class="form" data-form="login"><div class="fld"><label for="le">Email</label><input class="inp" id="le" name="email" type="email" autocomplete="email" required></div><div class="fld"><label for="lp">密碼</label><input class="inp" id="lp" name="password" type="password" autocomplete="current-password" required><span class="hint">要先在使用者網站用這個 Email 設定密碼。</span></div><button class="btn primary">登入後台</button></form>
+    ${PREVIEW ? html`<p class="tiny" style="margin:0;text-align:center">預覽模式：系統寄出的信放在 <button class="tiny" style="text-decoration:underline" data-act="pvMail">預覽信箱</button></p>` : ''}
+  </div></div>`);
+  setupGoogle();
+}
+FORM.login = (f, d, btn) => busy(btn, async () => afterLogin(await api('adminAuthPassword', d)));
+async function afterLogin(r) { S.token = r.token; store.set('cvs_admin_token', r.token); S.admin = r.admin; await boot2(); toast('歡迎，' + r.admin.nickname); }
+async function setupGoogle() {
+  const box = $('#gbtn'); if (!box) return;
+  if (PREVIEW) {
+    box.innerHTML = val(html`<button class="gbtn" data-act="pvGoogle">${icon('user')}使用 Google 帳號登入（預覽）</button>`);
+    return;
+  }
+  const cid = S.cfg && S.cfg.googleClientId;
+  if (!cid) { box.innerHTML = '<p class="tiny" style="margin:0">Google 登入尚未設定，請用 Email 登入。</p>'; return; }
+  try {
+    if (!window.google || !google.accounts) await loadScript('https://accounts.google.com/gsi/client');
+    const { nonce } = await api('authNonce');
+    google.accounts.id.initialize({ client_id: cid, nonce, ux_mode: 'popup', auto_select: false, use_fedcm_for_prompt: true, callback: async resp => { try { await afterLogin(await api('adminAuthGoogle', { credential: resp.credential })); } catch (e) { toast(e.message, 'err'); setupGoogle(); } } });
+    box.innerHTML = '';
+    google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'zh-TW', width: 320 });
+    setTimeout(() => { if ($('#gbtn')) setupGoogle(); }, 10 * 60 * 1000);
+  } catch (e) { box.innerHTML = '<p class="tiny" style="margin:0">Google 登入暫時無法使用，請改用 Email 登入。</p>'; }
+}
+ACT.pvGoogle = () => {
+  const list = CVSPreview.accounts.admin;
+  const h = sheet({ title: '選擇帳號（預覽）', body: html`<p class="muted" style="margin:0 0 8px">預覽模式不會連到真正的 Google。</p><div class="radio-list">${list.map((a, i) => html`<button class="btn ghost" style="justify-content:flex-start;margin-bottom:6px" data-i="${i}">${a.name}<span class="tiny">${a.email}・${a.desc}</span></button>`)}</div>` });
+  h.qa('[data-i]').forEach(b => { b.onclick = async () => { const a = list[Number(b.dataset.i)]; h.close(); try { const { nonce } = await api('authNonce'); await afterLogin(await api('adminAuthGoogle', { credential: CVSPreview.googleCredential(a.email, a.name, nonce) })); } catch (e) { toast(e.message, 'err'); } }; });
+};
+ACT.logout = async () => { if (!(await confirmBox('登出', '要登出管理後台嗎？', '登出'))) return; try { await api('adminLogout'); } catch (e) { /* ignore */ } S.token = ''; S.admin = null; store.del('cvs_admin_token'); route(); };
+
+/* ---------- 總覽 ---------- */
+async function pageDash() {
+  const rid = newRid();
+  shell(html`${pageHead('總覽', '今天需要處理的事情')}${skel(2)}`, '/');
+  await refreshDash();
+  if (rid !== S.rid) return;
+  const d = S.dash || {};
+  const p = d.pending || {};
+  $('#main').innerHTML = val(html`<div class="mtop"><button class="icbtn" data-act="nav" aria-label="選單">${icon('menu')}</button><b>CREWVERSE</b><span class="tiny">管理後台</span></div>
+    ${pageHead('總覽', '今天需要處理的事情', html`<button class="btn ghost sm" data-act="reload">重新整理</button>`)}
+    ${d.mailEnabled === false ? html`<div class="banner warn">目前在「系統設定」關閉了通知信，只有驗證碼信會寄出。</div>` : ''}
+    ${d.mailQuota >= 0 && d.mailQuota < 20 ? html`<div class="banner bad">今天的寄信額度只剩 ${d.mailQuota} 封。額度剩 10 封以內時，系統只會寄驗證碼信，審核通知會先停寄（網站內的通知照常）。</div>` : ''}
+    <div class="grid-stats">
+      <a class="card stat ${d.pendingTotal ? 'hot' : ''}" href="#/reviews"><span>待審核</span><b>${d.pendingTotal || 0}</b><small>${APP_TYPES.map(([k, l]) => p[k] ? l + ' ' + p[k] : '').filter(Boolean).join('・') || '目前都處理完了'}</small></a>
+      <a class="card stat ${d.openReports ? 'bad' : ''}" href="#/reports"><span>待處理檢舉</span><b>${d.openReports || 0}</b><small>依社群規範處分或不處理</small></a>
+      <a class="card stat" href="#/communities"><span>社群</span><b>${d.communities || 0}</b><small>已認證 ${d.verified || 0}・停權 ${d.suspended || 0}</small></a>
+      <a class="card stat" href="#/users"><span>使用者</span><b>${d.users || 0}</b><small>24 小時內新增 ${d.newUsers || 0}・停權 ${d.banned || 0}</small></a>
+      <div class="card stat"><span>24 小時內貼文</span><b>${d.postsToday || 0}</b><small>公告與貼文</small></div>
+      <a class="card stat ${d.mailFailures ? 'bad' : ''}" href="#/logs"><span>今日剩餘寄信額度</span><b>${d.mailQuota >= 0 ? d.mailQuota : '—'}</b><small>24 小時內沒寄出 ${d.mailFailures || 0} 封</small></a>
+      ${d.inactiveVerified ? html`<a class="card stat bad" href="#/communities" data-act="goInactive"><span>認證社群 90 天沒更新</span><b>${d.inactiveVerified}</b><small>依規範可以撤銷黃勾勾</small></a>` : ''}
+    </div>
+    <div class="sec"><h2>待審核項目</h2><div class="chips">${APP_TYPES.map(([k, l]) => html`<a class="chip" href="#/reviews/${k}">${l}${p[k] ? html`<span class="n">${p[k]}</span>` : ''}</a>`)}</div></div>
+    <p class="tiny" style="margin-top:24px">有新的申請或檢舉時，系統會寄 Gmail 給管理員名單裡的所有人；同類型的通知在設定的間隔內只寄一次，避免用完每日寄信額度。</p>`);
+}
+ACT.reload = () => route();
+ACT.goInactive = () => { S.cStatus = 'inactive'; location.hash = '#/communities'; };
+
+/* ---------- 審核中心 ---------- */
+async function pageReviews(type) {
+  const rid = newRid();
+  S.rType = type || ''; S.rStatus = S.rStatus || 'pending';
+  shell(html`${pageHead('審核中心', '社群申請、黃勾勾、標章、改名、移交與申訴')}<div id="rv-tabs"></div><div id="rv">${skel(2)}</div>`, '/reviews');
+  await refreshDash();
+  if (rid !== S.rid) return;
+  drawReviewTabs();
+  loadReviews();
+}
+function drawReviewTabs() {
+  const p = (S.dash && S.dash.pending) || {};
+  $('#rv-tabs').innerHTML = val(html`<div class="toolbar"><div class="chips"><a class="chip ${!S.rType ? 'on' : ''}" href="#/reviews">全部${S.dash && S.dash.pendingTotal ? html`<span class="n">${S.dash.pendingTotal}</span>` : ''}</a>${APP_TYPES.map(([k, l]) => html`<a class="chip ${S.rType === k ? 'on' : ''}" href="#/reviews/${k}">${l}${p[k] ? html`<span class="n">${p[k]}</span>` : ''}</a>`)}</div>
+    <div class="chips" style="margin-left:auto"><button class="chip ${S.rStatus === 'pending' ? 'on' : ''}" data-act="rStatus" data-s="pending">待審核</button><button class="chip ${S.rStatus === 'needfix' ? 'on' : ''}" data-act="rStatus" data-s="needfix">等待補件</button><button class="chip ${S.rStatus === 'done' ? 'on' : ''}" data-act="rStatus" data-s="done">已處理</button></div></div>`);
+}
+ACT.rStatus = el => { S.rStatus = el.dataset.s; drawReviewTabs(); loadReviews(); };
+async function loadReviews() {
+  const rid = S.rid, box = $('#rv'); box.innerHTML = val(skel(2));
+  let d; try { d = await api('adminApplications', { type: S.rType, status: S.rStatus }); } catch (e) { box.innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid || !$('#rv')) return;
+  S.apps = d.items;
+  if (!d.items.length) { box.innerHTML = val(emptyBox(S.rStatus === 'pending' ? '沒有待審核的申請' : '沒有資料', S.rStatus === 'pending' ? '有新的申請時，你會收到 Gmail 通知。' : '')); return; }
+  box.innerHTML = val(html`${d.items.map(appCard)}`);
+}
+function roster(list) { return html`<div class="roster">${(list || []).map((r, i) => html`<div><span>${i + 1}. ${r.name}</span><code>${r.uid || ''}</code></div>`)}</div>`; }
+function checksHtml(checks) { return html`<div class="checks">${(checks || []).map(k => html`<div><span class="${k.ok ? 'y' : 'n'}">${icon(k.ok ? 'check' : 'x', 18)}</span><span>${k.label}<br><span class="tiny">${k.detail}</span></span></div>`)}</div>`; }
+function appCard(a, i) {
+  const p = a.payload || {}, c = a.community, u = a.applicant || {};
+  const t = APP_TYPES.find(x => x[0] === a.type);
+  let title = '', body = '';
+  const applicant = html`<dt>申請人</dt><dd>${u.nickname || '—'}${u.handle ? '（@' + u.handle + '）' : ''}・${u.email || ''}${u.status && u.status !== 'active' ? html` ${stTag(u.status)}` : ''}</dd>`;
+  if (a.type === 'community') {
+    title = html`${p.logoUrl ? html`<img src="${imgSrc(p.logoUrl)}" alt="" style="width:34px;height:34px;border-radius:10px;object-fit:cover;background:#fff">` : ''}${p.name}<span class="muted" style="font-size:14px;font-weight:500">（${p.shortName}）</span>`;
+    body = html`<dl class="kv">${applicant}<dt>隊員（${(p.roster || []).length} 位）</dt><dd>${roster(p.roster)}</dd><dt>聯絡方式</dt><dd>${p.contactType} ${p.contactValue}</dd><dt>參賽紀錄</dt><dd>${(p.records || []).join('、') || '無'}</dd><dt>隊伍介紹</dt><dd>${p.intro || '—'}</dd></dl>`;
+  } else if (a.type === 'verify') {
+    title = html`${c ? cAv(c, 32) : ''}${c ? c.name : ''}`;
+    body = html`<dl class="kv">${applicant}<dt>社群</dt><dd>開通於 ${fd(c && c.approvedAt)}・${c ? c.followerCount : 0} 位成員${c && c.status !== 'active' ? html` ${stTag(c.status)}` : ''}</dd>
+      <dt>證明方式</dt><dd>${p.method === 'code' ? html`驗證碼 <span class="code">${p.code}</span>，放在：<a href="${safeUrl(p.socialUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">${p.socialUrl}</a><br><span class="tiny">請打開連結，確認簡介或公告裡有這組驗證碼。</span>` : html`參賽紀錄：${(p.records || []).join('、')}<br><span class="tiny">請比對銳能的賽事報名資料。</span>`}</dd>
+      ${p.note ? html`<dt>補充說明</dt><dd>${p.note}</dd>` : ''}
+      <dt>資格檢查${a.status === 'pending' ? '（即時）' : '（送出時）'}</dt><dd>${checksHtml(a.checks || p.checks)}</dd></dl>`;
+  } else if (a.type === 'badge') {
+    title = html`${c ? cAv(c, 32) : ''}${c ? c.name : ''}<span class="tag ac">${p.label}</span>`;
+    body = html`<dl class="kv">${applicant}<dt>參賽紀錄</dt><dd>${(c && c.records || []).join('、') || '無'}</dd><dt>補充說明</dt><dd>${p.note || '—'}</dd></dl>
+      ${a.status === 'pending' ? html`<div class="row2" style="margin-top:14px"><div class="fld"><label for="bl-${a.id}">標章名稱</label><input class="inp" id="bl-${a.id}" maxlength="30" value="${p.label}"><span class="hint">可以加上年份，例如「2027 新銳戰隊」。</span></div><div class="fld"><label for="be-${a.id}">到期日（選填）</label><input class="inp" id="be-${a.id}" type="date"><span class="hint">新銳戰隊不填會自動在 120 天後到期；其他留空 = 永久。</span></div></div>` : ''}`;
+  } else if (a.type === 'rename') {
+    title = html`${c ? cAv(c, 32) : ''}${p.oldName} → ${p.newName}`;
+    body = html`<dl class="kv">${applicant}<dt>原因</dt><dd>${p.reason || '—'}</dd><dt>黃勾勾</dt><dd>${c && c.verified ? '已認證（審核期間暫時隱藏）' : '未認證'}</dd></dl>`;
+  } else if (a.type === 'transfer') {
+    title = html`${c ? cAv(c, 32) : ''}${c ? c.name : ''}`;
+    body = html`<dl class="kv"><dt>目前負責人</dt><dd>${u.nickname}（@${u.handle}）・${u.email}</dd><dt>交給</dt><dd>${p.toNickname}（@${p.toHandle}）</dd><dt>原因</dt><dd>${p.reason || '—'}</dd></dl><p class="tiny" style="margin:10px 0 0">通過後原負責人會變成社群管理員；接手的人會收到 Gmail 通知。</p>`;
+  } else if (a.type === 'appeal') {
+    const s = a.sanction || {};
+    const mine = !!(s.byId && S.admin && s.byId === S.admin.id);
+    title = html`${u.nickname}的申訴`;
+    body = html`<dl class="kv">${applicant}<dt>處分</dt><dd>${SANC[s.action] || s.action}（${LEVEL[s.level] || s.level}）・${fdt(s.createdAt)}・由 ${s.by || '—'} 處理 ${s.status !== 'active' ? html`<span class="tag">已解除</span>` : ''}</dd><dt>處分原因</dt><dd>${s.reason || p.sanctionReason || '—'}</dd><dt>申訴理由</dt><dd>${p.reason}</dd></dl>
+      ${a.status === 'pending' ? html`<div class="note-box">${mine ? html`<b style="color:#FFC24D">這筆處分是你開的，請交給另一位管理員複審。</b><br>` : ''}申訴要由「開處分以外」的管理員複審。通過＝撤銷處分（停權、限制發言、社群停權、撤銷黃勾勾都會恢復）。</div>` : ''}`;
+  }
+  const done = a.status !== 'pending';
+  return html`<article class="card rc" id="app-${a.id}">
+    <div class="rc-h"><span class="tag ac">${t ? t[1] : a.type}</span>${stTag(a.status)}<span class="t">${done ? (a.reviewer ? a.reviewer + ' 於 ' : '') + fdt(a.reviewedAt) + ' 處理' : fdt(a.createdAt) + ' 送出・' + ago(a.createdAt)}</span></div>
+    <h3>${title}</h3>${c && a.type !== 'community' ? html`<a class="tiny" style="text-decoration:underline" href="#/communities/${c.id}">查看社群資料</a>` : ''}
+    ${body}
+    ${done || a.status === 'needfix' ? (a.reviewNote ? html`<div class="note-box">審核說明：${a.reviewNote}</div>` : '') : html`<div class="rc-act">
+      <div class="fld"><label for="nt-${a.id}">審核說明${a.type === 'community' ? '（退回補件或不通過時必填，申請人會看到）' : '（不通過時必填，申請人會看到）'}</label><textarea class="inp" id="nt-${a.id}" maxlength="500" style="min-height:64px"></textarea></div>
+      <div class="btns"><button class="btn ok" data-act="review" data-i="${i}" data-d="approve">${icon('check', 18)}通過</button>${a.type === 'community' ? html`<button class="btn warn" data-act="review" data-i="${i}" data-d="needfix">退回補件</button>` : ''}<button class="btn ghost" data-act="review" data-i="${i}" data-d="reject">不通過</button></div></div>`}
+  </article>`;
+}
+ACT.review = async el => {
+  const a = S.apps[Number(el.dataset.i)], d = el.dataset.d;
+  const note = ($('#nt-' + a.id) || {}).value || '';
+  if (d !== 'approve' && !note.trim()) { toast('請先寫審核說明，申請人會看到', 'err'); $('#nt-' + a.id).focus(); return; }
+  const p = a.payload || {};
+  const what = { community: '建立社群「' + p.name + '」，申請人會成為負責人', verify: '「' + (a.community && a.community.name) + '」會顯示黃勾勾', badge: '核發「' + (($('#bl-' + a.id) || {}).value || p.label) + '」標章', rename: '社群名稱改為「' + p.newName + '」', transfer: '負責人改為 ' + p.toNickname, appeal: '撤銷這筆處分' }[a.type];
+  const msg = d === 'approve' ? '通過後會' + what + '，並寄 Gmail 通知申請人。' : d === 'needfix' ? '申請人會收到 Gmail，修改後可以重新送出。' : '申請人會收到 Gmail 和你寫的原因。' + (a.type === 'community' || a.type === 'verify' ? '30 天後才能再申請。' : '');
+  if (!(await confirmBox(d === 'approve' ? '確認通過' : d === 'needfix' ? '退回補件' : '確認不通過', msg, d === 'approve' ? '通過' : d === 'needfix' ? '退回補件' : '不通過', d === 'approve' ? 'ok' : d === 'needfix' ? 'warn' : 'danger'))) return;
+  await busy(el, async () => {
+    const body = { id: a.id, decision: d, note };
+    if (a.type === 'badge') { body.label = ($('#bl-' + a.id) || {}).value || ''; const e = ($('#be-' + a.id) || {}).value; if (e) body.expiresAt = e + 'T23:59:59+08:00'; }
+    await api('adminReview', body);
+    toast(d === 'approve' ? '已通過，已寄信通知申請人' : d === 'needfix' ? '已退回補件' : '已設為不通過');
+    await refreshDash(); drawReviewTabs(); loadReviews();
+  });
+};
+
+/* ---------- 檢舉 ---------- */
+const DECISIONS = [['dismiss', '不處理（沒有違規）'], ['delete', '只刪除內容'], ['warn', '警告（輕微）'], ['restrict', '限制發言（中度）'], ['ban', '帳號停權（嚴重）'], ['suspend', '社群停權（嚴重）'], ['revokeVerify', '撤銷黃勾勾（中度）']];
+async function pageReports() {
+  const rid = newRid();
+  S.repSt = S.repSt || 'open';
+  shell(html`${pageHead('檢舉', '社群管理員可以處理社群裡的貼文和留言；帳號與社群的處分由這裡決定')}<div class="toolbar"><div class="chips"><button class="chip ${S.repSt === 'open' ? 'on' : ''}" data-act="repSt" data-s="open">待處理</button><button class="chip ${S.repSt === 'done' ? 'on' : ''}" data-act="repSt" data-s="done">已處理</button></div></div><div id="rp">${skel(2)}</div>`, '/reports');
+  refreshDash();
+  loadReports(rid);
+}
+ACT.repSt = el => { S.repSt = el.dataset.s; pageReports(); };
+async function loadReports(rid) {
+  let d; try { d = await api('adminReports', { status: S.repSt }); } catch (e) { $('#rp').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid || !$('#rp')) return;
+  S.reps = d.items;
+  if (!d.items.length) { $('#rp').innerHTML = val(emptyBox(S.repSt === 'open' ? '沒有待處理的檢舉' : '沒有資料', '')); return; }
+  const TT = { post: '貼文', reply: '留言', user: '帳號', community: '社群' };
+  $('#rp').innerHTML = val(html`${d.items.map((r, i) => html`<article class="card rc">
+    <div class="rc-h"><span class="tag bad">${r.reason}</span><span class="tag">${TT[r.targetType]}</span>${stTag(r.status)}${r.priorReports ? html`<span class="tag warn">同一內容另有 ${r.priorReports} 筆檢舉</span>` : ''}<span class="t">${fdt(r.createdAt)}・${ago(r.createdAt)}</span></div>
+    <dl class="kv"><dt>被檢舉內容</dt><dd>${r.snapshot}</dd>${r.detail ? html`<dt>補充說明</dt><dd>${r.detail}</dd>` : ''}
+      <dt>被檢舉人</dt><dd>${r.target ? html`<a href="#/users/${r.target.id}" style="text-decoration:underline">${r.target.nickname}${r.target.handle ? '（@' + r.target.handle + '）' : ''}</a>` : '—'}</dd>
+      ${r.community ? html`<dt>社群</dt><dd><a href="#/communities/${r.community.id}" style="text-decoration:underline">${r.community.name}</a></dd>` : ''}
+      <dt>檢舉人</dt><dd>${r.reporter ? r.reporter.nickname + (r.reporter.handle ? '（@' + r.reporter.handle + '）' : '') : '—'}</dd></dl>
+    ${r.status === 'open' ? html`<div class="rc-act"><div class="row2"><div class="fld"><label for="rd-${r.id}">處理方式</label><select class="inp" id="rd-${r.id}">${DECISIONS.filter(([k]) => (k === 'suspend' || k === 'revokeVerify') ? !!(r.community || r.targetType === 'community') : k === 'delete' ? (r.targetType === 'post' || r.targetType === 'reply') : true).map(([k, l]) => html`<option value="${k}">${l}</option>`)}</select></div>
+        <div class="fld" id="rdd-${r.id}" hidden><label for="rdays-${r.id}">天數</label><select class="inp" id="rdays-${r.id}"><option value="7">7 天</option><option value="1">1 天</option><option value="3">3 天</option><option value="30">30 天</option><option value="0" data-ban>永久</option></select></div></div>
+      ${r.targetType === 'post' || r.targetType === 'reply' ? html`<label class="check"><input type="checkbox" id="rdel-${r.id}" checked>同時刪除被檢舉的內容</label>` : ''}
+      <div class="fld"><label for="rn-${r.id}">處分原因（被處分的人會看到；不處理可以留空）</label><textarea class="inp" id="rn-${r.id}" maxlength="300" style="min-height:60px" placeholder="例如：在社群內販售遊戲帳號（社群規範第 2 條）"></textarea></div>
+      <div class="btns"><button class="btn primary" data-act="handleRep" data-i="${i}">送出處理</button></div></div>`
+      : html`<div class="note-box">處理結果：${(DECISIONS.find(x => x[0] === r.action) || [0, r.action])[1]}${r.handledScope === 'community' ? '（社群管理員）' : ''}${r.note ? '・' + r.note : ''}・${fdt(r.handledAt)}</div>`}
+  </article>`)}`);
+  d.items.forEach(r => {
+    const sel = $('#rd-' + r.id); if (!sel) return;
+    const upd = () => { const v = sel.value; $('#rdd-' + r.id).hidden = !(v === 'restrict' || v === 'ban'); const days = $('#rdays-' + r.id); days.querySelector('[data-ban]').hidden = v !== 'ban'; if (v !== 'ban' && days.value === '0') days.value = '7'; };
+    sel.addEventListener('change', upd); upd();
+  });
+}
+ACT.handleRep = async el => {
+  const r = S.reps[Number(el.dataset.i)];
+  const decision = $('#rd-' + r.id).value, note = $('#rn-' + r.id).value.trim();
+  if (!['dismiss', 'delete'].includes(decision) && !note) { toast('處分需要寫原因', 'err'); $('#rn-' + r.id).focus(); return; }
+  const label = (DECISIONS.find(x => x[0] === decision) || [])[1];
+  if (!(await confirmBox('確認處理', '處理方式：' + label + (['warn', 'restrict', 'ban', 'suspend', 'revokeVerify'].includes(decision) ? '。被處分的人會收到通知，7 天內可以申訴。' : '。'), '送出', decision === 'dismiss' ? 'primary' : 'danger'))) return;
+  await busy(el, async () => {
+    const del = $('#rdel-' + r.id);
+    await api('adminHandleReport', { id: r.id, decision, note, days: Number(($('#rdays-' + r.id) || {}).value || 0), deleteContent: !!(del && del.checked) });
+    toast('已處理'); await refreshDash(); loadReports(S.rid);
+  });
+};
+
+/* ---------- 社群 ---------- */
+async function pageCommunities() {
+  const rid = newRid();
+  S.cStatus = S.cStatus || '';
+  shell(html`${pageHead('社群', '搜尋社群、停權、撤銷黃勾勾、核發標章')}
+    <div class="toolbar"><label class="search">${icon('search', 18)}<span class="sr">搜尋社群</span><input id="cq" placeholder="隊名、簡稱或 ID" value="${S.cQ || ''}"></label>
+    <div class="chips">${[['', '全部'], ['active', '正常'], ['suspended', '停權中'], ['verified', '已認證'], ['inactive', '認證但 90 天沒更新']].map(([k, l]) => html`<button class="chip ${S.cStatus === k ? 'on' : ''}" data-act="cSt" data-s="${k}">${l}</button>`)}</div></div><div id="cl">${skel(2)}</div>`, '/communities');
+  let t = null; $('#cq').addEventListener('input', e => { S.cQ = e.target.value; clearTimeout(t); t = setTimeout(() => loadCommunities(S.rid), 300); });
+  loadCommunities(rid);
+}
+ACT.cSt = el => { S.cStatus = el.dataset.s; pageCommunities(); };
+async function loadCommunities(rid) {
+  let d; try { d = await api('adminCommunities', { q: S.cQ || '', status: S.cStatus }); } catch (e) { $('#cl').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid || !$('#cl')) return;
+  if (!d.items.length) { $('#cl').innerHTML = val(emptyBox('找不到社群', '')); return; }
+  $('#cl').innerHTML = val(html`<div class="card list"><div class="lrow head c-rows"><span>社群</span><span>負責人</span><span>成員</span><span>狀態</span><span>開通</span><span>最後公告</span></div>
+    ${d.items.map(c => html`<a class="lrow c-rows" href="#/communities/${c.id}"><span class="who">${cAv(c, 38)}<span style="min-width:0"><b>${c.name} ${c.verified ? vIcon(16) : ''}</b><span>${c.shortName}・${c.id}</span></span></span><span class="who"><span style="min-width:0"><b style="font-weight:500">${c.owner.nickname}</b><span>${c.owner.handle ? '@' + c.owner.handle : ''}</span></span></span><span>${c.followerCount} 位</span><span>${stTag(c.status)}</span><span class="hide-m">${fd(c.approvedAt)}</span><span class="${c.verified && c.inactiveDays >= 90 ? '' : 'muted'}" style="${c.verified && c.inactiveDays >= 90 ? raw('color:#FF8A8D') : ''}">${c.lastPostAt ? ago(c.lastPostAt) : '沒有'}${c.verified && c.inactiveDays >= 90 ? '（' + c.inactiveDays + ' 天）' : ''}</span></a>`)}</div>`);
+}
+async function pageCommunity(id) {
+  const rid = newRid();
+  shell(html`${pageHead('社群資料', '')}${skel(2)}`, '/communities');
+  let d; try { d = await api('adminCommunity', { id }); } catch (e) { if (rid === S.rid) $('#main').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid) return;
+  S.cd = d; const c = d.community;
+  const userUrl = ((S.cfg && S.cfg.userAppUrl) || 'cvs.html') + '#/c/' + c.id;
+  $('#main').innerHTML = val(html`<div class="mtop"><button class="icbtn" data-act="nav" aria-label="選單">${icon('menu')}</button><b>CREWVERSE</b></div>
+    <div class="ph"><div style="display:flex;gap:14px;align-items:center"><a class="icbtn" href="#/communities" aria-label="返回">${icon('back')}</a>${cAv(c, 56)}<div><h1 style="display:flex;align-items:center;gap:8px">${c.name}${c.verified ? vIcon(22) : ''}</h1><p>${c.shortName}・${c.id}・${stTag(c.status)}${c.statusReason ? '・' + c.statusReason : ''}</p></div></div>
+      <div class="chips"><a class="btn ghost sm" href="${userUrl}" target="_blank" rel="noopener">${icon('ext', 16)}在網站查看</a>${c.status === 'active' ? html`<button class="btn danger sm" data-act="cSuspend">停權社群</button>` : html`<button class="btn ok sm" data-act="cRestore">恢復社群</button>`}${c.verified ? html`<button class="btn warn sm" data-act="cRevoke">撤銷黃勾勾</button>` : ''}<button class="btn primary sm" data-act="cGrant">核發標章</button></div></div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card panel"><h2>基本資料</h2><dl class="kv" style="margin-top:0"><dt>負責人</dt><dd>${d.owner ? html`<a href="#/users/${d.owner.id}" style="text-decoration:underline">${d.owner.nickname}（@${d.owner.handle}）</a>・${d.owner.email}` : '—'}</dd><dt>申請時的聯絡方式</dt><dd>${d.contact ? d.contact.type + ' ' + d.contact.value : '—'}</dd><dt>開通</dt><dd>${fdt(c.approvedAt)}</dd><dt>黃勾勾</dt><dd>${c.verified ? fdt(c.verifiedAt) + ' 通過' + (c.verifiedHidden ? '（改名審核中，暫時隱藏）' : '') : '未認證'}</dd><dt>成員</dt><dd>${c.followerCount} 位・加入方式：${c.joinMode === 'open' ? '直接加入' : '需要審核'}</dd><dt>貼文／檢舉</dt><dd>${d.posts} 則公告與貼文・被檢舉 ${d.reports} 次</dd><dt>最後公告或戰隊貼文</dt><dd>${c.lastPostAt ? fdt(c.lastPostAt) : '沒有'}</dd><dt>參賽紀錄</dt><dd>${(c.records || []).join('、') || '無'}</dd><dt>驗證碼</dt><dd><span class="code">${c.verifyCode}</span></dd><dt>隊員</dt><dd>${roster(c.roster)}</dd></dl></section>
+        <section class="card panel"><h2>管理與戰隊成員</h2>${d.team.map(u => html`<div class="mini-row">${uAv(u, 30)}<span class="grow"><a href="#/users/${u.id}">${u.nickname}</a> <span class="tiny">@${u.handle}</span></span><span class="tag">${ROLE[u.role]}</span></div>`)}</section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card panel"><h2>黃勾勾資格</h2>${checksHtml(d.checks)}</section>
+        <section class="card panel"><h2>標章</h2>${d.badges.length ? d.badges.map(b => html`<div class="mini-row"><span class="grow"><b>${b.label}</b><br><span class="tiny">${fd(b.grantedAt)} 核發${b.expiresAt ? '・' + fd(b.expiresAt) + ' 到期' : '・永久'}${b.status === 'revoked' ? '・已撤銷' + (b.revokeReason ? '（' + b.revokeReason + '）' : '') : ''}</span></span>${b.status === 'active' ? html`<button class="btn ghost sm" data-act="bRevoke" data-id="${b.id}">撤銷</button>` : html`<span class="tag">已撤銷</span>`}</div>`) : html`<p class="muted" style="margin:0">還沒有標章</p>`}</section>
+        <section class="card panel"><h2>處分紀錄</h2>${d.sanctions.length ? d.sanctions.map(s => html`<div class="mini-row"><span class="grow"><b>${SANC[s.action] || s.action}</b>・${s.reason}<br><span class="tiny">${fdt(s.createdAt)}</span></span>${s.status === 'active' ? html`<span class="tag bad">生效中</span>` : html`<span class="tag">已解除</span>`}</div>`) : html`<p class="muted" style="margin:0">沒有處分紀錄</p>`}</section>
+      </div></div>`);
+}
+ACT.cSuspend = async () => { const c = S.cd.community; const r = await askText({ title: '停權「' + c.name + '」', note: '停權期間社群不會出現在列表，成員不能發文；負責人會收到 Gmail，7 天內可以申訴。', label: '停權原因（負責人會看到）', required: true, ok: '停權', cls: 'danger' }); if (r === null) return; try { await api('adminSetCommunityStatus', { id: c.id, status: 'suspended', reason: r }); toast('已停權'); pageCommunity(c.id); } catch (e) { toast(e.message, 'err'); } };
+ACT.cRestore = async () => { const c = S.cd.community; if (!(await confirmBox('恢復社群', '要恢復「' + c.name + '」嗎？負責人會收到 Gmail。', '恢復', 'ok'))) return; try { await api('adminSetCommunityStatus', { id: c.id, status: 'active' }); toast('已恢復'); pageCommunity(c.id); } catch (e) { toast(e.message, 'err'); } };
+ACT.cRevoke = async () => { const c = S.cd.community; const r = await askText({ title: '撤銷黃勾勾', note: '負責人會收到 Gmail；30 天後可以重新申請。', label: '撤銷原因', required: true, ok: '撤銷', cls: 'danger' }); if (r === null) return; try { await api('adminRevokeVerify', { id: c.id, reason: r }); toast('已撤銷黃勾勾'); pageCommunity(c.id); } catch (e) { toast(e.message, 'err'); } };
+ACT.bRevoke = async el => { const r = await askText({ title: '撤銷標章', label: '原因（選填）', ok: '撤銷', cls: 'danger' }); if (r === null) return; try { await api('adminRevokeBadge', { badgeId: el.dataset.id, reason: r }); toast('已撤銷標章'); pageCommunity(S.cd.community.id); } catch (e) { toast(e.message, 'err'); } };
+ACT.cGrant = () => {
+  const c = S.cd.community, types = S.cd.badgeTypes;
+  const h = sheet({ title: '核發標章給「' + c.name + '」', body: html`<form class="form" id="gb"><div class="fld"><label for="gb-k">標章類型</label><select class="inp" id="gb-k" name="badgeKey">${types.map(t => html`<option value="${t.key}">${t.label}</option>`)}</select></div>
+    <div class="fld"><label for="gb-l">顯示名稱</label><input class="inp" id="gb-l" name="label" maxlength="30" placeholder="例如：2027 冬季盃冠軍"><span class="hint">季盃冠軍和 RAA 得主請寫上屆別或年份。</span></div>
+    <div class="fld"><label for="gb-e">到期日（選填）</label><input class="inp" id="gb-e" name="expiresAt" type="date"><span class="hint">官方合作寫合作結束日；留空 = 永久。</span></div>
+    <div class="row-btns"><button type="button" class="btn ghost" data-close>取消</button><button class="btn primary">核發並寄信通知</button></div></form>` });
+  const sel = h.q('#gb-k'), lb = h.q('#gb-l');
+  const fill = () => { const t = types.find(x => x.key === sel.value); lb.value = sel.value === 'champion' || sel.value === 'raa' ? '' : t.label; };
+  sel.onchange = fill; fill();
+  h.q('#gb').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); busy(h.q('#gb .btn.primary'), async () => { await api('adminGrantBadge', { communityId: c.id, badgeKey: d.badgeKey, label: d.label, expiresAt: d.expiresAt ? d.expiresAt + 'T23:59:59+08:00' : '' }); h.close(); toast('已核發，已寄信通知負責人'); pageCommunity(c.id); }); };
+};
+
+/* ---------- 使用者 ---------- */
+async function pageUsers() {
+  const rid = newRid();
+  S.uSt = S.uSt || '';
+  shell(html`${pageHead('使用者', '搜尋帳號、警告、限制發言或停權')}
+    <div class="toolbar"><label class="search">${icon('search', 18)}<span class="sr">搜尋使用者</span><input id="uq" placeholder="Email、暱稱、@ID、遊戲 UID" value="${S.uQ || ''}"></label><div class="chips">${[['', '全部'], ['active', '正常'], ['banned', '停權中']].map(([k, l]) => html`<button class="chip ${S.uSt === k ? 'on' : ''}" data-act="uSt" data-s="${k}">${l}</button>`)}</div></div><div id="ul">${skel(2)}</div>`, '/users');
+  let t = null; $('#uq').addEventListener('input', e => { S.uQ = e.target.value; clearTimeout(t); t = setTimeout(() => loadUsers(S.rid), 300); });
+  loadUsers(rid);
+}
+ACT.uSt = el => { S.uSt = el.dataset.s; pageUsers(); };
+async function loadUsers(rid) {
+  let d; try { d = await api('adminUsers', { q: S.uQ || '', status: S.uSt }); } catch (e) { $('#ul').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid || !$('#ul')) return;
+  if (!d.items.length) { $('#ul').innerHTML = val(emptyBox('找不到使用者', '')); return; }
+  const PV = { google: 'Google', password: '密碼', both: 'Google＋密碼' };
+  $('#ul').innerHTML = val(html`<p class="tiny" style="margin:0 0 8px">共 ${d.total} 位${d.total > d.items.length ? '，顯示最新的 ' + d.items.length + ' 位，請用搜尋縮小範圍' : ''}</p><div class="card list"><div class="lrow head u-rows"><span>使用者</span><span>Email</span><span>登入方式</span><span>狀態</span><span>加入</span><span>最後登入</span></div>
+    ${d.items.map(u => html`<a class="lrow u-rows" href="#/users/${u.id}"><span class="who">${uAv(u, 36)}<span style="min-width:0"><b>${u.nickname}${u.isAdmin ? html` <span class="tag ac">管理員</span>` : ''}</b><span>${u.handle ? '@' + u.handle : '尚未設定 @ID'}${u.gameUid ? '・UID ' + u.gameUid : ''}</span></span></span><span style="word-break:break-all">${u.email || '—'}</span><span class="hide-m">${PV[u.provider] || u.provider}</span><span>${stTag(u.status)}${u.restrictUntil ? html` <span class="tag warn">限制發言</span>` : ''}</span><span class="hide-m">${fd(u.createdAt)}</span><span class="hide-m">${ago(u.lastLoginAt)}</span></a>`)}</div>`);
+}
+async function pageUser(id) {
+  const rid = newRid();
+  shell(html`${pageHead('使用者資料', '')}${skel(2)}`, '/users');
+  let d; try { d = await api('adminUser', { id }); } catch (e) { if (rid === S.rid) $('#main').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid) return;
+  S.ud = d; const u = d.user;
+  const restricted = u.restrictUntil && ms(u.restrictUntil) > Date.now();
+  $('#main').innerHTML = val(html`<div class="mtop"><button class="icbtn" data-act="nav" aria-label="選單">${icon('menu')}</button><b>CREWVERSE</b></div>
+    <div class="ph"><div style="display:flex;gap:14px;align-items:center"><a class="icbtn" href="#/users" aria-label="返回">${icon('back')}</a>${uAv(u, 56)}<div><h1>${u.nickname}</h1><p>${u.handle ? '@' + u.handle + '・' : ''}${u.email}・${stTag(u.status)}${restricted ? html` <span class="tag warn">限制發言到 ${fd(u.restrictUntil)}</span>` : ''}</p></div></div>
+      ${u.status === 'deleted' ? '' : html`<div class="chips"><button class="btn ghost sm" data-act="uAct" data-a="warn">警告</button>${restricted ? html`<button class="btn ghost sm" data-act="uAct" data-a="unrestrict">解除限制</button>` : html`<button class="btn warn sm" data-act="uAct" data-a="restrict">限制發言</button>`}${u.status === 'banned' ? html`<button class="btn ok sm" data-act="uAct" data-a="unban">解除停權</button>` : html`<button class="btn danger sm" data-act="uAct" data-a="ban">停權</button>`}</div>`}</div>
+    ${u.status === 'banned' ? html`<div class="banner bad">停權原因：${u.banReason || '—'}・${u.banUntil && u.banUntil.slice(0, 4) !== '9999' ? fd(u.banUntil) + ' 解除' : '永久'}</div>` : ''}
+    <div class="two"><section class="card panel"><h2>基本資料</h2><dl class="kv" style="margin-top:0"><dt>使用者 ID</dt><dd>${u.id}</dd><dt>登入方式</dt><dd>${{ google: 'Google', password: '密碼', both: 'Google＋密碼' }[u.provider] || u.provider}</dd><dt>遊戲 UID</dt><dd>${u.gameUid || '—'}</dd><dt>簡介</dt><dd>${u.bio || '—'}</dd><dt>加入</dt><dd>${fdt(u.createdAt)}</dd><dt>最後登入</dt><dd>${fdt(u.lastLoginAt)}</dd><dt>貼文</dt><dd>${d.posts} 則・被檢舉 ${d.reportsAgainst} 次</dd></dl></section>
+      <div style="display:flex;flex-direction:column;gap:16px"><section class="card panel"><h2>加入的社群</h2>${d.memberships.length ? d.memberships.map(m => html`<div class="mini-row"><span class="grow"><a href="#/communities/${m.communityId}">${m.name}</a></span><span class="tag">${ROLE[m.role]}</span>${m.muteUntil && ms(m.muteUntil) > Date.now() ? html`<span class="tag bad">禁言中</span>` : ''}</div>`) : html`<p class="muted" style="margin:0">沒有加入社群</p>`}</section>
+      <section class="card panel"><h2>處分紀錄</h2>${d.sanctions.length ? d.sanctions.map(s => html`<div class="mini-row"><span class="grow"><b>${SANC[s.action] || s.action}</b>（${LEVEL[s.level] || s.level}）・${s.reason}<br><span class="tiny">${fdt(s.createdAt)}${s.expiresAt ? '・' + fd(s.expiresAt) + ' 到期' : ''}</span></span>${s.status === 'active' ? html`<span class="tag bad">生效中</span>` : html`<span class="tag">已解除</span>`}</div>`) : html`<p class="muted" style="margin:0">沒有處分紀錄</p>`}</section></div></div>`);
+}
+ACT.uAct = async el => {
+  const u = S.ud.user, a = el.dataset.a;
+  if (a === 'unban' || a === 'unrestrict') { if (!(await confirmBox(a === 'unban' ? '解除停權' : '解除限制發言', '要解除 ' + u.nickname + ' 的' + (a === 'unban' ? '停權' : '限制發言') + '嗎？', '解除', 'ok'))) return; try { await api('adminSetUserStatus', { id: u.id, op: a }); toast('已解除'); pageUser(u.id); } catch (e) { toast(e.message, 'err'); } return; }
+  const title = { warn: '警告', restrict: '限制發言', ban: '停權帳號' }[a];
+  const h = sheet({ title: title + '：' + u.nickname, body: html`<form class="form" id="ua">${a !== 'warn' ? html`<div class="fld"><label for="ua-d">天數</label><select class="inp" id="ua-d" name="days">${(a === 'ban' ? [[7, '7 天'], [30, '30 天'], [0, '永久']] : [[1, '1 天'], [3, '3 天'], [7, '7 天'], [30, '30 天']]).map(([v, l], i) => html`<option value="${v}" ${(a === 'restrict' ? v === 7 : i === 0) ? raw('selected') : ''}>${l}</option>`)}</select></div>` : ''}
+    <div class="fld"><label for="ua-r">原因（使用者會看到）</label><textarea class="inp" id="ua-r" name="reason" maxlength="300" required></textarea></div>
+    <p class="tiny" style="margin:0">${a === 'ban' ? '停權後所有登入會立刻失效，並寄 Gmail 通知。' : a === 'restrict' ? '期間不能發文和回覆，會寄 Gmail 通知，7 天內可以申訴。' : '使用者會在網站內收到警告通知。'}</p>
+    <div class="row-btns"><button type="button" class="btn ghost" data-close>取消</button><button class="btn ${a === 'warn' ? 'warn' : 'danger'}">${title}</button></div></form>` });
+  h.q('#ua').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); busy(h.q('#ua .btn:not(.ghost)'), async () => { await api('adminSetUserStatus', { id: u.id, op: a, days: Number(d.days || 0), reason: d.reason }); h.close(); toast('已處理'); pageUser(u.id); }); };
+};
+
+/* ---------- 系統設定 ---------- */
+async function pageSettings() {
+  const rid = newRid();
+  shell(html`${pageHead('系統設定', '')}${skel(2)}`, '/settings');
+  let d; try { d = await api('adminSettings'); } catch (e) { if (rid === S.rid) $('#main').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid) return;
+  S.set = d; const s = d.settings, n = s.siteNotice || {};
+  const sup = d.role === 'super';
+  $('#main').innerHTML = val(html`<div class="mtop"><button class="icbtn" data-act="nav" aria-label="選單">${icon('menu')}</button><b>CREWVERSE</b></div>${pageHead('系統設定', '修改後按該區塊的儲存')}
+    <div class="two"><div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card panel"><h2>網站公告</h2><form class="form" data-form="setNotice"><label class="check"><input type="checkbox" name="on" ${n.on ? raw('checked') : ''}>在使用者網站上方顯示公告</label><div class="fld"><label for="sn-t">公告內容（120 字內）</label><textarea class="inp" id="sn-t" name="text" maxlength="120">${n.text || ''}</textarea></div><div class="fld"><label for="sn-l">連結（選填，https:// 開頭）</label><input class="inp" id="sn-l" name="link" value="${n.link || ''}"></div><button class="btn primary sm" style="align-self:flex-start">儲存公告</button></form></section>
+      <section class="card panel"><h2>Gmail 通知</h2><form class="form" data-form="setMail"><label class="check"><input type="checkbox" name="mailEnabled" ${s.mailEnabled !== false ? raw('checked') : ''}>寄送通知信（審核通知、審核結果、處分通知）</label><p class="tiny" style="margin:-6px 0 0">驗證碼信一定會寄出，不受這個開關影響。</p>
+        <div class="fld"><label for="sm-t">同類型通知的寄信間隔（分鐘）</label><input class="inp" id="sm-t" name="throttleMinutes" type="number" min="0" max="1440" value="${s.throttleMinutes}" style="max-width:160px"><span class="hint">加入申請、檢舉等同一類的通知，在這段時間內只寄一封（信裡會寫目前共有幾筆待審核）。填 0 = 每一筆都寄。Gmail 免費帳號每天約 100 封、Google Workspace 約 1,500 封；額度剩 10 封以內時只寄驗證碼。</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm">儲存</button><button type="button" class="btn ghost sm" data-act="testMail">寄測試信給自己</button></div></form></section>
+      <section class="card panel"><h2>賽事選項</h2><form class="form" data-form="setEvents"><div class="fld"><label for="se">申請社群時可以勾選的銳能賽事（一行一個）</label><textarea class="inp" id="se" name="events" style="min-height:120px">${(s.events || []).join('\n')}</textarea><span class="hint">用來判斷黃勾勾的「參加過銳能賽事」。</span></div><button class="btn primary sm" style="align-self:flex-start">儲存賽事選項</button></form></section>
+      <section class="card panel"><h2>全站禁用字詞</h2><form class="form" data-form="setWords"><div class="fld"><label for="sw">用逗號或換行分開</label><textarea class="inp" id="sw" name="bannedWords" style="min-height:90px">${(s.bannedWords || []).join('、')}</textarea><span class="hint">暱稱、隊名、貼文和回覆含有這些字就無法送出。各社群也可以另外設定自己的禁用字詞。</span></div><button class="btn primary sm" style="align-self:flex-start">儲存禁用字詞</button></form></section>
+    </div><div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card panel"><h2>管理員名單</h2>${sup ? html`<form class="form" data-form="setAdmins"><div id="adm">${(s.admins || []).map(admRow)}</div><button type="button" class="btn ghost sm" data-act="addAdm" style="align-self:flex-start">${icon('plus', 16)}新增管理員</button><p class="tiny" style="margin:0">最高管理員可以管理這份名單；一般管理員可以審核、處理檢舉和修改其他設定。有新的申請或檢舉時，名單裡的每個人都會收到 Gmail。</p><button class="btn primary sm" style="align-self:flex-start">儲存名單</button></form>` : html`${(s.admins || []).map(a => html`<div class="mini-row"><span class="grow">${a.email}</span><span class="tag">${a.role === 'super' ? '最高管理員' : '管理員'}</span></div>`)}<p class="tiny">只有最高管理員可以修改名單。</p>`}</section>
+      <section class="card panel"><h2>網址</h2><form class="form" data-form="setUrls"><div class="fld"><label for="su-u">使用者網站</label><input class="inp" id="su-u" name="userAppUrl" value="${s.userAppUrl}"></div><div class="fld"><label for="su-a">管理後台</label><input class="inp" id="su-a" name="adminAppUrl" value="${s.adminAppUrl}"><span class="hint">信件裡的按鈕會連到這兩個網址。</span></div><button class="btn primary sm" style="align-self:flex-start">儲存網址</button></form></section>
+      <section class="card panel"><h2>Google 登入</h2><dl class="kv" style="margin-top:0"><dt>用戶端 ID</dt><dd style="word-break:break-all">${d.clientId || '未設定'}</dd><dt>來源</dt><dd>${d.clientIdSource}</dd></dl><p class="tiny" style="margin:10px 0 0">要修改請到 Apps Script 的 CONFIG.GOOGLE_CLIENT_ID 或指令碼屬性 GOOGLE_CLIENT_ID。網站網域要加進 Google Cloud 用戶端的「已授權的 JavaScript 來源」。</p></section>
+    </div></div>`);
+}
+function admRow(a) { return html`<div class="adm-row" style="margin-bottom:8px"><input class="inp" name="ae" type="email" value="${a.email || ''}" placeholder="gmail 帳號" aria-label="管理員 Email"><select class="inp" name="ar" aria-label="權限"><option value="admin" ${a.role !== 'super' ? raw('selected') : ''}>管理員</option><option value="super" ${a.role === 'super' ? raw('selected') : ''}>最高管理員</option></select><button type="button" class="icbtn" data-act="rmAdm" aria-label="移除">${icon('trash', 18)}</button></div>`; }
+ACT.addAdm = () => { $('#adm').insertAdjacentHTML('beforeend', val(admRow({ role: 'admin' }))); $$('#adm input').slice(-1)[0].focus(); };
+ACT.rmAdm = el => el.closest('.adm-row').remove();
+async function saveSet(btn, patch) { await busy(btn, async () => { S.set = await api('adminSaveSettings', { settings: patch }); toast('已儲存'); }); }
+FORM.setNotice = (f, d, b) => saveSet(b, { siteNotice: { on: !!f.querySelector('[name=on]').checked, text: d.text, link: d.link } });
+FORM.setMail = (f, d, b) => saveSet(b, { mailEnabled: !!f.querySelector('[name=mailEnabled]').checked, throttleMinutes: Number(d.throttleMinutes) });
+FORM.setEvents = (f, d, b) => saveSet(b, { events: d.events.split('\n').map(x => x.trim()).filter(Boolean) });
+FORM.setWords = (f, d, b) => saveSet(b, { bannedWords: d.bannedWords.split(/[,，、\n]/).map(x => x.trim()).filter(Boolean) });
+FORM.setUrls = (f, d, b) => saveSet(b, { userAppUrl: d.userAppUrl, adminAppUrl: d.adminAppUrl });
+FORM.setAdmins = (f, d, b) => busy(b, async () => {
+  const list = $$('#adm .adm-row').map(r => ({ email: r.querySelector('[name=ae]').value.trim(), role: r.querySelector('[name=ar]').value })).filter(x => x.email);
+  if (!(await confirmBox('更新管理員名單', '儲存後，名單以外的帳號會立刻失去後台權限。', '儲存'))) return;
+  S.set = await api('adminSaveAdmins', { admins: list }); toast('管理員名單已更新'); pageSettings();
+});
+ACT.testMail = el => busy(el, async () => { const r = await api('adminTestMail'); toast(r.sent ? '已寄出測試信到 ' + r.to : '沒有寄出，請到「紀錄」查看寄信狀態', r.sent ? '' : 'err'); });
+
+/* ---------- 紀錄 ---------- */
+async function pageLogs() {
+  const rid = newRid();
+  shell(html`${pageHead('紀錄', '操作紀錄與寄信紀錄')}<div class="toolbar"><label class="search">${icon('search', 18)}<span class="sr">搜尋紀錄</span><input id="lq" placeholder="操作、Email、對象 ID" value="${S.lQ || ''}"></label></div><div id="lg">${skel(2)}</div>`, '/logs');
+  let t = null; $('#lq').addEventListener('input', e => { S.lQ = e.target.value; clearTimeout(t); t = setTimeout(() => loadLogs(S.rid), 300); });
+  loadLogs(rid);
+}
+async function loadLogs(rid, off = 0) {
+  let d; try { d = await api('adminLogs', { q: S.lQ || '', offset: off }); } catch (e) { $('#lg').innerHTML = val(emptyBox('載入失敗', e.message)); return; }
+  if (rid !== S.rid || !$('#lg')) return;
+  $('#lg').innerHTML = val(html`<div class="sec" style="margin-top:0"><h2>寄信紀錄（最近 50 封）</h2>${d.mails.length ? html`<div class="card list"><div class="lrow head m-rows"><span>時間</span><span>收件者</span><span>主旨</span><span>狀態</span></div>${d.mails.map(m => { const st = MAIL_ST[m.status] || [m.status, '']; return html`<div class="lrow m-rows"><span class="tiny">${fdt(m.time)}</span><span style="word-break:break-all">${m.to}</span><span>${m.subject}${m.error ? html`<br><span class="tiny">${m.error}</span>` : ''}</span><span><span class="tag ${st[1]}">${st[0]}</span></span></div>`; })}</div>` : emptyBox('還沒有寄信紀錄', '')}</div>
+    <div class="sec"><h2>操作紀錄</h2>${d.items.length ? html`<div class="card list"><div class="lrow head l-rows"><span>時間</span><span>操作者</span><span>操作</span><span>內容</span></div>${d.items.map(l => html`<div class="lrow l-rows"><span class="tiny">${fdt(l.time)}</span><span style="word-break:break-all">${l.actorEmail || '—'}</span><span>${ACTION_LABEL[l.action] || l.action}</span><span class="tiny" style="word-break:break-all">${l.targetType ? l.targetType + ' ' + l.targetId : ''}${l.detail && l.detail !== '""' ? ' ・' + l.detail : ''}</span></div>`)}</div>
+      <div style="display:flex;gap:8px;margin-top:12px">${off > 0 ? html`<button class="btn ghost sm" data-act="logPage" data-o="${Math.max(0, off - 100)}">上一頁</button>` : ''}${d.more ? html`<button class="btn ghost sm" data-act="logPage" data-o="${off + 100}">下一頁</button>` : ''}</div>` : emptyBox('沒有紀錄', '')}</div>`);
+}
+ACT.logPage = el => loadLogs(S.rid, Number(el.dataset.o));
+
+/* ---------- 啟動 ---------- */
+async function boot2() {
+  try { S.admin = await api('adminMe'); } catch (e) { S.token = ''; S.admin = null; store.del('cvs_admin_token'); return route(); }
+  try { const st = await api('adminSettings'); S.cfg = Object.assign({}, S.cfg, { userAppUrl: st.settings.userAppUrl }); } catch (e) { /* ignore */ }
+  await refreshDash();
+  route();
+}
+async function boot() {
+  if (PREVIEW) { try { await loadScript('cvs-preview.js'); } catch (e) { $('#root').innerHTML = '<div class="fatal"><div class="brand">CREWVERSE</div><b>還沒有設定後端網址</b><p>請把 Apps Script 網址貼到 cvsback.html 最上方的 API_URL；或把 cvs-preview.js 放在同一個資料夾使用預覽模式。</p></div>'; return; } }
+  try { S.cfg = await api('config'); } catch (e) { $('#root').innerHTML = '<div class="fatal"><div class="brand">CREWVERSE</div><b>暫時連不上伺服器</b><p>' + esc(e.message) + '</p></div>'; return; }
+  window.addEventListener('hashchange', route);
+  if (S.token) await boot2(); else route();
+}
+boot();
+</script>
+</body>
+</html>
